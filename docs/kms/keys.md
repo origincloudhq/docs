@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 10
 tags: [kms, encryption]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-11-27
 availability: preview
 ---
 
@@ -55,7 +55,7 @@ A deleted key stays readable with GetKey, and is listed only when you ask for de
 
 ## Keys the platform manages
 
-Origin Cloud can create keys in your project for its own use of the project's data, such as a key tagged `origin:name=volumes` for your volumes' data keys. Such a key has `platformManaged` set. Ids of these keys are assigned like any other.
+Origin Cloud can create keys in your project for its own use of the project's data, such as a key tagged `origin:name=volumes` for your volumes' data keys, and the [default Secret Manager key](../secret-manager/encryption.md#the-default-secret-manager-key), tagged `origin:name=secretmanager`, for your secrets' values. Such a key has `platformManaged` set. Ids of these keys are assigned like any other.
 
 - You see it like any key of yours: with GetKey and ListKeys, with its grants, and with its entries in the audit log.
 - Only the platform makes, renews and deletes its grants: CreateGrant, RenewGrant and DeleteGrant on it answer `FORBIDDEN`, recorded with reason `platform_managed`. See [Grants](grants.md).
