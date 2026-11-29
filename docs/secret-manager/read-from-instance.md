@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 70
 tags: [secret-manager, instances, service-accounts, api]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-29
 availability: preview
 ---
 
@@ -56,6 +56,9 @@ origin iam list-role-bindings --organization <org-id> \
 ```
 
 ## Read the secret on the instance
+
+
+### Read the secret from your program
 
 On the instance, get the service account's access token from the metadata service, then read the value. The platform's Debian images include Python and not `curl`, so this example uses Python's standard library:
 

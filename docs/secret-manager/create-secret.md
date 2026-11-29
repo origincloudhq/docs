@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 50
 tags: [secret-manager, secrets, api]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-29
 availability: preview
 ---
 
@@ -36,6 +36,7 @@ Create a secret under the id your software will use for it, then add its first v
 
    The response is the secret, `ACTIVE`, with `kmsKey` naming the project's default Secret Manager key in the region. The first secret of a project in a region creates that key. See [Encryption and the default key](encryption.md).
 
+
    An id already taken, also by a deleted secret in its recovery window, is refused with `CONFLICT`. An id that doesn't fit the rules is refused with `BAD_REQUEST`.
 
 ## Add the first value
@@ -57,6 +58,7 @@ Create a secret under the id your software will use for it, then add its first v
    ```
 
    The response is the version, `projects/<project-id>/regions/eu-central1/secrets/billing-db-password/versions/1`, `ENABLED`. It's now `latest`. The response never holds the value.
+
 
    A value over 64 KiB, or an empty one, is refused with `BAD_REQUEST`.
 

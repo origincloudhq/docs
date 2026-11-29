@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, secret-manager, secrets]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-29
 availability: preview
 ---
 
@@ -17,7 +17,7 @@ Secret Manager keeps the values your software needs but shouldn't carry: a datab
 
 An instance that runs as a service account reads its secrets with the credential the platform gives it, so no password, key or token sits on the machine, in its image or in its snapshots.
 
-> **Note:** Secret Manager is a preview (`v1beta1`): names and fields may still change. The `origin` CLI, the SDKs and the Terraform provider don't offer it yet; use the REST API.
+> **Note:** Secret Manager is a preview (`v1beta1`): names and fields may still change. Use it with the Terraform provider from v0.39.0, the SDKs, the MCP tools or the REST API. See [Tools](reference/index.md#tools).
 
 The following diagram shows how the parts relate.
 

@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 100
 tags: [secret-manager, reference, api]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-29
 availability: preview
 ---
 
@@ -15,9 +15,35 @@ availability: preview
 
 For explanations, follow the links back to the concept and task pages.
 
-## CLI
+## Tools
 
-> **Not yet available.** The `origin` CLI has no `secretmanager` commands yet, and the SDKs and the Terraform provider don't offer Secret Manager yet. Use the REST API.
+
+### Terraform
+
+The Terraform provider `origincloud` has Secret Manager from v0.39.0:
+
+| Name | Kind | Is |
+|---|---|---|
+| `origincloud_secret_manager_secret` | Resource | A secret, with its tags. |
+| `origincloud_secret_manager_secret_version` | Resource | A version. `enabled` disables and enables it in place; a new value is a new version, which replaces the resource. |
+| `origincloud_secret_manager_secret_version` | Data source | A version by number, or `latest`, with its value in `payload`. |
+| `origincloud_secret_manager_secrets`, `origincloud_secret_manager_secret_versions` | Data sources | A project's secrets in a region, and a secret's versions, without values. |
+
+**A value Terraform handles can end up in its state, in plain text**, where anyone who can read the state can read it:
+
+- The version resource's `payload` is stored in the state. Set `payload_wo` instead, a write-only argument, with `payload_wo_version`, which you change to add a new value: the value is sent to the API and never stored in the plan or the state. Write-only arguments need Terraform 1.11 or OpenTofu 1.11, or later. Set exactly one of `payload` and `payload_wo`.
+- The version data source stores the `payload` it reads in the state of the configuration that reads it. Read values from your software, rather than through Terraform, where you can.
+
+The provider's documentation lists every argument.
+
+### SDKs
+
+The Go SDK from v0.71.0, the Rust SDK from v0.69.0 and the TypeScript SDK from v0.71.0 have a Secret Manager client, with every method of the [API](#api-methods).
+
+### MCP tools
+
+The `secretmanager` toolset of the [hosted MCP server](../../platform/access/hosted-mcp.md) manages secrets and versions. It has no tool that reads a value: a value read by a tool would reach the agent's conversation. Read values from your software instead.
+
 
 ## Call the Secret Manager API
 
