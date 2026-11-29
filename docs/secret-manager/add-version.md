@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 60
 tags: [secret-manager, secrets, api]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-29
 availability: preview
 ---
 
@@ -32,6 +32,7 @@ curl -sS -X POST \
   -d "{\"payload\": {\"data\": \"$(base64 -w0 < new-db-password.txt)\"}}"
 ```
 
+
 The response names the new version by its number, one above the secret's newest, and it's `ENABLED`. It's `latest` from now on. The older versions stay as they are: software that reads them by number keeps getting their values.
 
 ## Read a value
@@ -43,6 +44,7 @@ curl -sS "https://secretmanager.origincloudapis.eu/v1beta1/projects/<project-id>
   -H "$(origin id token --as-header --raw)" \
   | jq -r '.payload.data' | base64 -d
 ```
+
 
 To read the newest enabled version, name `latest` instead of a number: `.../versions/latest:access`. The response's `secretVersion` names the version it read, by its number.
 
