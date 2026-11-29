@@ -135,7 +135,7 @@ If the error says the size `must be greater or equal than used snapshot size`, a
 
 **Resolution:**
 1. Delete the failed volume.
-2. Import again with `--size-gib` at least the image's virtual size, with a self-contained, unencrypted qcow2 or raw image (converting it to a new qcow2 image writes one), or from a faster or reachable source. See [Import a disk image as a volume](../volumes/import.md).
+2. Import again with `--size-gib` at least the image's virtual size, with a self-contained, unencrypted qcow2 or raw image (`qemu-img convert -O qcow2` writes one), or from a faster or reachable source. See [Import a disk image as a volume](../volumes/import.md).
 
 ## Request refused with PRODUCT_UNAVAILABLE
 
