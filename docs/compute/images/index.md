@@ -6,7 +6,7 @@ page_type: overview
 parent: home
 nav_order: 30
 tags: [overview, compute, images]
-last_reviewed: 2026-11-03
+last_reviewed: 2026-11-29
 ---
 
 # Images
@@ -42,11 +42,12 @@ The account an instance launched from the image logs in as. Every image has a `d
 
 ## Image fields
 
-Three image fields are typed enums in the API. Each has exactly one value. Handle the value you get, and let a value your client doesn't recognize surface rather than defaulting it away.
+Three image fields are typed enums in the API. Handle the value you get, and let a value your client doesn't recognize surface rather than defaulting it away.
 
 | Field | Value | Meaning |
 |---|---|---|
-| `status` | `AVAILABLE` | The image can be launched from. An image becomes visible only once its contents are in place, and there is no other status. An image that couldn't be created never appears. |
+| `status` | `AVAILABLE` | The image can be launched from. An image becomes visible only once its contents are in place, and an image that couldn't be created never appears. Your own images are always `AVAILABLE`. |
+| | `DEPRECATED`, `OBSOLETE` | A platform-provided image a newer one replaced in its family: still launchable by name while `DEPRECATED`, refused once `OBSOLETE`. See [Replaced images](image-families.md#replaced-images). |
 | `architecture` | `X86_64` | The CPU architecture the image's contents are built for. An instance launched from it runs on a machine of that architecture. |
 | `platform` | `LINUX_UNIX` | The operating-system family. It covers every Linux and UNIX-like distribution. |
 

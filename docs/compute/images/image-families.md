@@ -7,7 +7,7 @@ parent: images
 nav_order: 10
 tags: [compute, images]
 related: [images, instances-launch]
-last_reviewed: 2026-11-21
+last_reviewed: 2026-11-29
 ---
 
 # Image families
@@ -29,6 +29,30 @@ origin compute list-public-images --zone eu-central1-az1
 A family resolves separately per CPU architecture. With `X86_64` as the only architecture, a family resolves to one image.
 
 A new image is published into a family first and designated current afterward, so a family can briefly have a newer image that isn't current yet. A family that has no current image refuses launches with "no image is currently published for this family".
+
+## Replaced images
+
+When a newer image becomes a family's current image, the one it replaces is deprecated. A deprecated image stays launchable by name for a retention period, 90 days, and is then obsolete. A public image's `state` tells you where it is:
+
+| `state` | Launch by family | Launch by image |
+|---|---|---|
+| `AVAILABLE` | Only if it's the current image (`familyCurrent: true`) | Works |
+| `DEPRECATED` | Never | Works |
+| `OBSOLETE` | Never | Refused with `FAILED_PRECONDITION`, naming the image's family |
+
+```mermaid
+stateDiagram-v2
+    accTitle: A public image's states
+    accDescr: An image is available when published, deprecated once a newer image becomes current, and obsolete after the retention period; a deprecated image made current again is available.
+    [*] --> AVAILABLE: published
+    AVAILABLE --> DEPRECATED: a newer image becomes current
+    DEPRECATED --> OBSOLETE: retention period passes
+    DEPRECATED --> AVAILABLE: made current again
+```
+
+A replaced image's `deprecateTime` says when it was replaced and `obsoleteTime` when it becomes obsolete. Both are unset on an image that hasn't been replaced. The platform can make a deprecated image current again, for example to undo a faulty update; it is then `AVAILABLE` with both times cleared.
+
+An obsolete image only stops new launches. Instances already launched from it keep running, and a stopped one still starts. If you pin an image with `--image`, move to the family's current image before its `obsoleteTime`.
 
 ## Family metadata
 
