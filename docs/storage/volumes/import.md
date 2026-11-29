@@ -20,11 +20,11 @@ Import a disk image when you've built one yourself and want it as a volume's ini
 - Permission `pvs.volume.create` on the project, the same permission as creating a volume. See [Roles](../../iam/roles.md).
 - An active organization, a billing account that can pay, and enough volume storage quota for the full size you ask for. See [Create a volume](create.md#before-you-begin).
 - A disk image at an HTTP(S) URL. The platform sends a plain `GET` request with no credentials, so the URL itself must grant access.
-- The image's virtual size. This is the size of the disk the image represents, not the size of the file you download. For a compressed or sparse image the file is much smaller. For a qcow2 image, a disk image tool reports it as the virtual size.
+- The image's virtual size. This is the size of the disk the image represents, not the size of the file you download. For a compressed or sparse image the file is much smaller. For a qcow2 image, `qemu-img info` shows it as `virtual size`.
 
 ## Choose the image and size
 
-The platform detects the image format and converts it. Two formats are accepted: qcow2 (also compressed qcow2) and raw. Convert an image in another format, such as VMDK, VHDX or VHD, to qcow2 with a disk image tool first. A qcow2 image must be self-contained: one with a backing file or an external data file is refused, and so is an encrypted image. A disk image tool shows whether an image has a backing file or a data file; converting it to a new qcow2 image writes a self-contained copy. Host the image file itself, not an archive of it such as `.gz` or `.xz`.
+The platform detects the image format and converts it. Two formats are accepted: qcow2 (also compressed qcow2) and raw. Convert an image in another format, such as VMDK, VHDX or VHD, with `qemu-img convert -O qcow2` first. A qcow2 image must be self-contained: one with a backing file or an external data file is refused, and so is an encrypted image. `qemu-img info` shows `backing file` or `data file` for an image that has one; `qemu-img convert -O qcow2` writes a self-contained copy. Host the image file itself, not an archive of it such as `.gz` or `.xz`.
 
 `--size-gib` is the size of the volume you get. It's what the disk becomes, what counts against your quota, and what you're billed for:
 
