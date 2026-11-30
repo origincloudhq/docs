@@ -87,7 +87,7 @@ Paths EC2 has and this list doesn't answer `404`.
 
 ## Boot configuration
 
-cloud-init's NoCloud datasource reads the instance's boot configuration from `http://169.254.169.254/nocloud/`. The instance's firmware names that address in its system serial number, `ds=nocloud-net;s=http://169.254.169.254/nocloud/`, so cloud-init finds it with no configuration disk. See [Guest environment](../instances/guest-environment.md).
+cloud-init's NoCloud datasource reads the instance's boot configuration from `http://169.254.169.254/nocloud/`. The instance's firmware names that address in its system serial number, `ds=nocloud;s=http://169.254.169.254/nocloud/;dsmode=net`, so cloud-init finds it with no configuration disk. See [Guest environment](../instances/guest-environment.md).
 
 | Path | Value |
 |---|---|
