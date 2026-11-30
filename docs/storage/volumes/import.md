@@ -7,7 +7,7 @@ page_type: task
 parent: volumes
 nav_order: 40
 tags: [storage, volumes, images, cli, api]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-11-30
 ---
 
 # Import a disk image as a volume
@@ -30,6 +30,7 @@ The platform detects the image format and converts it. Two formats are accepted:
 
 - An image whose virtual size is smaller than `--size-gib` leaves you the extra space.
 - An image whose virtual size is larger than `--size-gib` is refused. The import fails and the volume ends in `ERROR`, because the platform can't shrink your image without destroying part of it.
+
 
 ## Import the image
 
@@ -54,6 +55,8 @@ The platform detects the image format and converts it. Two formats are accepted:
 
    The request returns an operation. Read the volume until it reports `AVAILABLE`.
 
+
+
    Add `--storage-class` or `volume.storageClass` to choose a class other than the default, and `--tag` to tag the volume. See [Storage classes](storage-classes.md).
 
 2. Optional: verify the volume.
@@ -61,6 +64,8 @@ The platform detects the image format and converts it. Two formats are accepted:
    ```sh
    origin pvs get-volume --volume <volume-id>
    ```
+
+
 
 ## Time limits
 
@@ -73,6 +78,7 @@ An import must finish within 25 minutes, including downloading, converting, and 
 ## If the import fails
 
 A failed import fails the command and leaves the volume in `ERROR`, and the volume's `stateReason` names the cause:
+
 
 **`the operation failed (ERR_IMPORT_IMAGE_TOO_LARGE)`**  
 The image's virtual size is larger than the volume's `sizeGib`. Delete the volume and import again with a larger size.
