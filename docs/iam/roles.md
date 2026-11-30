@@ -14,7 +14,7 @@ last_reviewed: 2026-11-30
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has twenty-one built-in roles. You can't create your own. Each section lists the role's ID, where you can assign it, and every permission it grants. A role's full name is `//iam.origincloudapis.eu/` followed by its ID, such as `//iam.origincloudapis.eu/roles/iam.editor`; `origin iam get-role` and the REST API's `GetRole` take a role by its ID, and a role binding's `role`, in the CLI and the REST API, takes its full name. Permission keys have the form `<service>.<resource>.<action>`; the tables group them by `<service>.<resource>`. For how roles, scopes and permissions work together, see [Access model](access-model.md).
+Origin Cloud has twenty-three built-in roles. You can't create your own. Each section lists the role's ID, where you can assign it, and every permission it grants. A role's full name is `//iam.origincloudapis.eu/` followed by its ID, such as `//iam.origincloudapis.eu/roles/iam.editor`; `origin iam get-role` and the REST API's `GetRole` take a role by its ID, and a role binding's `role`, in the CLI and the REST API, takes its full name. Permission keys have the form `<service>.<resource>.<action>`; the tables group them by `<service>.<resource>`. For how roles, scopes and permissions work together, see [Access model](access-model.md).
 
 | ID | Name | For |
 |---|---|---|
@@ -25,6 +25,7 @@ Origin Cloud has twenty-one built-in roles. You can't create your own. Each sect
 | [`roles/iam.service-account-token-creator`](#rolesiamservice-account-token-creator) | Service Account Token Creator | Getting short-lived tokens of the organization's service accounts, by impersonating them |
 | [`roles/dns.editor`](#rolesdnseditor) | DNS Editor | Managing the record sets of a project's hosted zones |
 | [`roles/pvs.csi-driver`](#rolespvscsi-driver) | PVS CSI Driver | A Kubernetes cluster's CSI driver: a project's volumes and snapshots, and attaching volumes to its instances |
+| [`roles/pvs.image-importer`](#rolespvsimage-importer) | PVS Image Importer | Importing a disk image into a project's volume and turning it into a protected snapshot, with nothing in compute |
 | [`roles/kms.admin`](#roleskmsadmin) | KMS Admin | Managing a project's KMS keys, without using them |
 | [`roles/kms.viewer`](#roleskmsviewer) | KMS Viewer | Reading a project's KMS keys and public keys |
 | [`roles/kms.encrypter-decrypter`](#roleskmsencrypter-decrypter) | KMS Encrypter/Decrypter | Encrypting and decrypting with a project's KMS keys |
@@ -200,6 +201,19 @@ To install the driver and give the cluster's nodes this role, see [Install the O
 | `compute.instance` | `get`, `list`, `attach`, `detach` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `protect`, `unprotect` |
 | `pvs.volume` | `get`, `list`, `create`, `update`, `delete` |
+
+## roles/pvs.image-importer
+
+For a program that turns a disk image into a protected snapshot, such as a pipeline that publishes images. It imports a volume from an image URL (an import is a volume create), reads the volume and the import's operation, snapshots the volume, reads and protects the snapshot, and deletes volumes and unprotected snapshots it no longer needs. An operation is read with its resource's `get`.
+
+It can't list volumes or snapshots, resize a volume, or unprotect a snapshot, so a protected snapshot stays until someone with another role unprotects it. It holds nothing in compute: it can't read, attach to or change any instance.
+
+**Scope:** org-wide or one project. Bind it on the project the images are imported into.
+
+| Resource | Actions |
+|---|---|
+| `pvs.snapshot` | `get`, `create`, `delete`, `protect` |
+| `pvs.volume` | `get`, `create`, `delete` |
 
 ## roles/kms.admin
 
