@@ -7,7 +7,7 @@ parent: instances
 nav_order: 60
 tags: [compute, instances, cli, api]
 related: [instances-instance-types, instances-lifecycle, reference-cli]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 ---
 
 # Launch an instance
@@ -156,7 +156,7 @@ One of the interface's security groups must allow inbound TCP port 22 from your 
 
 ## Launch from a recipe with the API
 
-A launch can also take a recipe of the instance: its type, image or image family, key pair, and optionally its login user, boot volume, service account, tags, network interface and [local disks](../instance-storage/local-disks.md). Where the recipe gives the interface as a spec, a subnet and security groups, the launch creates the interface for the instance. You don't create one beforehand.
+A launch can also take a recipe of the instance: its type, image or image family, key pair, and optionally its login user, boot volume, service account, tags, network interface, [local disks](../instance-storage/local-disks.md) and [user data](user-data.md) for cloud-init. Where the recipe gives the interface as a spec, a subnet and security groups, the launch creates the interface for the instance. You don't create one beforehand.
 
 Send the recipe as `launchTemplateData` to the `:launch` method of the zone's instances:
 
@@ -216,6 +216,7 @@ For other problems, see [Troubleshoot Compute](../troubleshooting/index.md).
 
 ## Next steps
 
+- [Configure the instance at launch with user-data](user-data.md), to install software or run a script at first boot
 - [Attach a volume](../instance-storage/attach-detach.md)
 - [Associate a floating IP](../../network/internet-access/floating-ips.md)
 - [Stop and start an instance](stop-start.md)

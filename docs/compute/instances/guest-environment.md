@@ -7,12 +7,12 @@ parent: instances
 nav_order: 50
 tags: [compute, instances, images]
 related: [images, key-pairs, images-create]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 ---
 
 # Guest environment
 
-At first boot, the platform hands the guest a short configuration through cloud-init. It creates the login user with your SSH key and points the guest's clock at the platform's time service. Everything else inside the guest comes from the image.
+At first boot, the platform hands the guest a short configuration through cloud-init. It creates the login user with your SSH key and points the guest's clock at the platform's time service. Everything else inside the guest comes from the image, and from the [user data](user-data.md) you launch it with.
 
 cloud-init reads that configuration over the network, from the [instance metadata service](../reference/metadata-service.md#boot-configuration). The instance's firmware carries the system serial number `ds=nocloud;s=http://169.254.169.254/nocloud/;dsmode=net`, which tells cloud-init's NoCloud datasource where to look, so the instance has no configuration disk. The image needs cloud-init with the NoCloud datasource, which the platform-provided images and the common distributions' cloud images include.
 
