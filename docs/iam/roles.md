@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-30
 ---
 
 # Built-in roles
@@ -71,6 +71,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `kms.grant` | `get`, `list`, `create`, `update`, `delete` |
 | `kms.key` | `get`, `list`, `create`, `update`, `delete`, `undelete`, `rotate`, `retire_context`, `encrypt`, `decrypt`, `generate_data_key`, `sign`, `get_public_key` |
 | `network.acl` | `get`, `list`, `create`, `update`, `delete` |
+| `network.customer_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `network.resolver_policy` | `get`, `list`, `create`, `update`, `set_default`, `delete`, `attach` |
 | `network.floating_ip` | `get`, `list`, `create`, `attach`, `detach`, `delete` |
 | `network.interface` | `get`, `list`, `create`, `delete`, `attach` |
@@ -80,6 +81,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.security_group` | `get`, `list`, `create`, `update`, `delete` |
 | `network.subnet` | `get`, `list`, `create`, `update`, `delete` |
 | `network.vpc` | `get`, `list`, `create`, `delete` |
+| `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `update`, `protect`, `unprotect` |
 | `pvs.volume` | `get`, `list`, `create`, `delete`, `update` |
@@ -115,6 +117,7 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `kms.grant` | `get`, `list` |
 | `kms.key` | `get`, `list` |
 | `network.acl` | `get`, `list` |
+| `network.customer_gateway` | `get`, `list` |
 | `network.resolver_policy` | `get`, `list` |
 | `network.floating_ip` | `get`, `list` |
 | `network.interface` | `get`, `list` |
@@ -124,6 +127,7 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `network.security_group` | `get`, `list` |
 | `network.subnet` | `get`, `list` |
 | `network.vpc` | `get`, `list` |
+| `network.vpn_gateway` | `get`, `list` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list` |
 | `pvs.volume` | `get`, `list` |
