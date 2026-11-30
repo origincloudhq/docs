@@ -61,6 +61,9 @@ A volume's `encryption` says how it is encrypted at rest. It is read-only, and a
 
 The volume's data key itself is never shown. See [Encryption at rest](../../platform/encryption-at-rest.md) for what is encrypted and who holds the keys, and [KMS](../../kms/index.md) for how keys and grants work.
 
+## Source digest field
+
+A volume made by `ImportVolume` shows `sourceSha256`: the SHA-256 of the file it was imported from, as the URL served it and before any conversion, in 64 lowercase hexadecimal digits. It is read-only, and empty while the import runs and on a volume that wasn't imported. `ImportVolume` takes the same field as an optional input: a file with another digest fails the import. See [Check the file's SHA-256](../volumes/import.md#check-the-files-sha-256).
 
 ## Status values
 

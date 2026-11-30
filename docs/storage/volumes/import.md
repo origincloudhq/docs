@@ -31,6 +31,28 @@ The platform detects the image format and converts it. Two formats are accepted:
 - An image whose virtual size is smaller than `--size-gib` leaves you the extra space.
 - An image whose virtual size is larger than `--size-gib` is refused. The import fails and the volume ends in `ERROR`, because the platform can't shrink your image without destroying part of it.
 
+## Check the file's SHA-256
+
+The platform computes the SHA-256 of the file exactly as the URL serves it, before converting anything, while it downloads it. It downloads the file only once, so the digest is of the same bytes that end up in your volume. The volume shows that digest as `sourceSha256` on every import.
+
+If you pass the digest you expect as `sourceSha256`, a file with any other digest fails the import, and you don't get a usable volume. This protects you from a file that was replaced or corrupted at the source or on the way. The value is 64 lowercase hexadecimal digits, with no prefix such as `sha256:`. Any other value is refused with [`BAD_REQUEST`](../../platform/reference/errors.md#bad_request) before anything is created.
+
+Vendors publish their images' digests in a checksum file next to the images, usually named `SHA256SUMS`. Each line is a digest followed by a file name, and the name may start with `*`:
+
+```text
+<64-hex-digest> *my-image.qcow2
+```
+
+To get the digest of one file, take the line for that file name from the checksum file of the same release as your URL:
+
+```sh
+curl -fsS https://example.com/releases/1.0/SHA256SUMS \
+  | awk '$2 == "*my-image.qcow2" || $2 == "my-image.qcow2" { print $1 }'
+```
+
+Take the checksum file from the same dated or versioned release directory as the image. A "current" or "latest" directory can move on to a new release between the moment you read the digest and the import. If the vendor signs the checksum file, as with `SHA256SUMS.gpg`, check the signature first. A matching digest proves only that you got the file the checksum file names.
+
+For an image you built yourself, `sha256sum my-image.qcow2` prints its digest.
 
 ## Import the image
 
@@ -55,6 +77,17 @@ The platform detects the image format and converts it. Two formats are accepted:
 
    The request returns an operation. Read the volume until it reports `AVAILABLE`.
 
+   To have the import check the file's SHA-256, add the digest you expect as `sourceSha256`. See [Check the file's SHA-256](#check-the-files-sha-256).
+
+   ```sh
+   curl -sS -X POST \
+     https://pvs.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/volumes:import \
+     -H "$(origin id token --as-header --raw)" \
+     -H "Content-Type: application/json" \
+     -d '{"volume": {"sizeGib": 20}, "sourceUrl": "https://example.com/images/my-image.qcow2", "sourceSha256": "<64-hex-digest>"}'
+   ```
+
+   Leave out `sourceSha256` to take the file as it's served.
 
 
    Add `--storage-class` or `volume.storageClass` to choose a class other than the default, and `--tag` to tag the volume. See [Storage classes](storage-classes.md).
@@ -65,7 +98,18 @@ The platform detects the image format and converts it. Two formats are accepted:
    origin pvs get-volume --volume <volume-id>
    ```
 
+   To read the digest of the file the volume was imported from, read the volume with the REST API:
 
+   ```sh
+   curl -sS -H "$(origin id token --as-header --raw)" \
+     https://pvs.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/volumes/<volume-id>
+   ```
+
+   `sourceSha256` is the SHA-256 of the file as it was served. It's the digest you passed, if you passed one. `sourceSha256` is empty while the import is still running, and on a volume that wasn't imported.
+
+## Size limit in eu-central1-az1
+
+In `eu-central1-az1`, an import's source file can be at most 32 GiB, measured as the file is downloaded, not as the image's virtual size. The platform stores the file temporarily while it converts it into your encrypted volume, and that space is limited. A larger file fails the import permanently, and the volume ends in `ERROR` with the `stateReason` `the import source is larger than this zone's import limit of 32 GiB`. Retrying doesn't help. Shrink the file first, for example with `qemu-img convert -O qcow2 -c`, which writes a compressed qcow2 image.
 
 ## Time limits
 
@@ -79,6 +123,14 @@ An import must finish within 25 minutes, including downloading, converting, and 
 
 A failed import fails the command and leaves the volume in `ERROR`, and the volume's `stateReason` names the cause:
 
+**`the source file's SHA-256 is <actual>, not the expected <expected> (ERR_SOURCE_SHA256_MISMATCH)`**  
+The file the URL served isn't the one whose digest you passed. Nothing of it is written to a usable volume. Check that the digest is from the checksum file of the same release as your URL, and that the URL doesn't redirect to another file, such as a newer release's. If the digest is from the right release and the import still fails, the source served a different file: don't use it. The operation's error names both digests too. Delete the volume before you import again.
+
+**`the import source is larger than this zone's import limit of 32 GiB`**  
+The source file is larger than the zone's [size limit](#size-limit-in-eu-central1-az1). Delete the volume, shrink the file, and import again.
+
+**`other imports kept the space for the import's source`**  
+Other imports in the zone used the space for source files the whole time your import was retried. Delete the volume and import again later.
 
 **`the operation failed (ERR_IMPORT_IMAGE_TOO_LARGE)`**  
 The image's virtual size is larger than the volume's `sizeGib`. Delete the volume and import again with a larger size.
