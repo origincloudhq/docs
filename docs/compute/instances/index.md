@@ -6,7 +6,7 @@ page_type: overview
 parent: home
 nav_order: 10
 tags: [overview, compute, instances]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 ---
 
 # Instances
@@ -53,6 +53,7 @@ What the platform sets up inside the guest: the login user, time synchronization
 ## What you can do
 
 - [Launch an instance](launch.md)
+- [Configure an instance at launch with user-data](user-data.md): install software or run a script at first boot
 - [Stop and start an instance](stop-start.md)
 - [Choose what a guest shutdown does](shutdown-behavior.md): stop the instance, or terminate it
 - [Change an instance's type](change-type.md)
