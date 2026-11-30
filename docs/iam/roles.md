@@ -81,6 +81,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.security_group` | `get`, `list`, `create`, `update`, `delete` |
 | `network.subnet` | `get`, `list`, `create`, `update`, `delete` |
 | `network.vpc` | `get`, `list`, `create`, `delete` |
+| `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete` |
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `update`, `protect`, `unprotect` |
@@ -127,6 +128,7 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `network.security_group` | `get`, `list` |
 | `network.subnet` | `get`, `list` |
 | `network.vpc` | `get`, `list` |
+| `network.vpn_connection` | `get`, `list` |
 | `network.vpn_gateway` | `get`, `list` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list` |
