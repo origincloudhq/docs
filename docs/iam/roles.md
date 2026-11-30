@@ -14,7 +14,7 @@ last_reviewed: 2026-11-30
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has twenty-three built-in roles. You can't create your own. Each section lists the role's ID, where you can assign it, and every permission it grants. A role's full name is `//iam.origincloudapis.eu/` followed by its ID, such as `//iam.origincloudapis.eu/roles/iam.editor`; `origin iam get-role` and the REST API's `GetRole` take a role by its ID, and a role binding's `role`, in the CLI and the REST API, takes its full name. Permission keys have the form `<service>.<resource>.<action>`; the tables group them by `<service>.<resource>`. For how roles, scopes and permissions work together, see [Access model](access-model.md).
+Origin Cloud has twenty-four built-in roles. You can't create your own. Each section lists the role's ID, where you can assign it, and every permission it grants. A role's full name is `//iam.origincloudapis.eu/` followed by its ID, such as `//iam.origincloudapis.eu/roles/iam.editor`; `origin iam get-role` and the REST API's `GetRole` take a role by its ID, and a role binding's `role`, in the CLI and the REST API, takes its full name. Permission keys have the form `<service>.<resource>.<action>`; the tables group them by `<service>.<resource>`. For how roles, scopes and permissions work together, see [Access model](access-model.md).
 
 | ID | Name | For |
 |---|---|---|
@@ -34,6 +34,7 @@ Origin Cloud has twenty-three built-in roles. You can't create your own. Each se
 | [`roles/kms.grant-issuer`](#roleskmsgrant-issuer) | KMS Grant Issuer | Making and deleting grants on a project's KMS keys, nothing else |
 | [`roles/kms.volume-keys-agent`](#roleskmsvolume-keys-agent) | KMS Volume Keys Agent | Creating a project's KMS keys and generating data keys with them, for storage's service agent |
 | [`roles/kms.secret-keys-agent`](#roleskmssecret-keys-agent) | KMS Secret Keys Agent | Creating a project's KMS keys, generating data keys with them and decrypting those, for Secret Manager's service agent |
+| [`roles/kms.vpn-keys-agent`](#roleskmsvpn-keys-agent) | KMS VPN Keys Agent | Creating a project's KMS keys and generating data keys with them, for network's service agent |
 | [`roles/secretmanager.admin`](#rolessecretmanageradmin) | Secret Manager Admin | Full control of a project's secrets, including reading their values |
 | [`roles/secretmanager.editor`](#rolessecretmanagereditor) | Secret Manager Editor | Managing a project's secrets and versions, without reading their values |
 | [`roles/secretmanager.secretAccessor`](#rolessecretmanagersecretaccessor) | Secret Manager Secret Accessor | Reading the values of secrets, for a workload |
@@ -296,6 +297,16 @@ For the platform's service that keeps your secrets' keys. Every organization bin
 | Resource | Actions |
 |---|---|
 | `kms.key` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `decrypt` |
+
+## roles/kms.vpn-keys-agent
+
+For the platform's service that keeps your VPN connections' keys. Every organization binds it org-wide to network's service agent, `//iam.origincloudapis.eu/serviceAgents/network`; see [Service agents](service-agents.md). It creates a key, reads it, enables it, undeletes it, generates data keys with it and retires an encryption context on it, and nothing else: it can't list, rotate or delete a key, encrypt or decrypt with one, nor touch its grants. Site-to-site VPN, which isn't available yet, will use it to create each project's VPN keys key and encrypt each VPN connection's key material under a data key generated with it. Retiring an encryption context makes any ciphertext made under it unopenable for good; see [Retired encryption contexts](../kms/reference/index.md#retired-encryption-contexts). The KMS lets a service agent read, use and change only the keys the platform manages for your projects, and refuses it on your own keys.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `kms.key` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `retire_context` |
 
 ## roles/secretmanager.admin
 
