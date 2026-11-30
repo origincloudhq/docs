@@ -53,6 +53,8 @@ Three image fields are typed enums in the API. Handle the value you get, and let
 
 Platform-provided images also carry the family they belong to and whether the family currently resolves to that image: `family` and `isFamilyCurrent` in the API, `imageFamily` and `familyCurrent` in `list-public-images`. The CLI prints an image's status as `state`.
 
+A platform-provided image also records the file it was made from: `sourceUri`, the URL the file was downloaded from, and `sourceSha256`, that file's SHA-256 as it was downloaded, before any conversion. For an image of a vendor's release, `sourceUri` is the vendor's URL of that build, and you can compare `sourceSha256` with the vendor's published checksum file, such as Ubuntu's `SHA256SUMS`. Neither ever changes. Both are empty on an image that doesn't record a source.
+
 ## What you can do
 
 - [Create an image](create.md) from one of your volumes
