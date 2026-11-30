@@ -137,6 +137,26 @@ If the error says the size `must be greater or equal than used snapshot size`, a
 1. Delete the failed volume.
 2. Import again with `--size-gib` at least the image's virtual size, with a self-contained, unencrypted qcow2 or raw image (`qemu-img convert -O qcow2` writes one), or from a faster or reachable source. See [Import a disk image as a volume](../volumes/import.md).
 
+## Import fails with ERR_SOURCE_SHA256_MISMATCH
+
+**Symptom:** `import-volume` fails, and the volume reports `ERROR` with `stateReason` `the source file's SHA-256 is <actual>, not the expected <expected> (ERR_SOURCE_SHA256_MISMATCH)`.
+
+**Cause:** The file the URL served has another SHA-256 than the `sourceSha256` you passed. The digest is often from another release than the URL. It can also be from a "current" directory that moved on to a new release, or the URL redirects to another file. Otherwise the source served a different file than the vendor published.
+
+**Resolution:**
+1. Delete the failed volume. It holds nothing of the file, so there's nothing in it to snapshot or inspect.
+2. Take the digest from the checksum file of the same release as the URL, and check the checksum file's signature if the vendor signs it. See [Check the file's SHA-256](../volumes/import.md#check-the-files-sha-256).
+3. If the digest is right and the import still fails, don't use that source.
+
+## Import fails because the source is larger than the zone's import limit
+
+**Symptom:** `import-volume` fails, and the volume reports `ERROR` with `stateReason` `the import source is larger than this zone's import limit of 32 GiB`.
+
+**Cause:** In `eu-central1-az1`, an import's source file can be at most 32 GiB as downloaded. The failure is permanent, so retrying the same file fails again.
+
+**Resolution:**
+1. Delete the failed volume.
+2. Shrink the file, for example with `qemu-img convert -O qcow2 -c`, and import again. See [Size limit in eu-central1-az1](../volumes/import.md#size-limit-in-eu-central1-az1).
 
 ## Request refused with PRODUCT_UNAVAILABLE
 
