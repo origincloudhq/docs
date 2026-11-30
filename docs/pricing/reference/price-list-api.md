@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 10
 tags: [reference, pricing, api]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-30
 ---
 
 # Price list API
@@ -118,6 +118,8 @@ The families appear in the following order. Traffic in `gb` is counted in decima
 | `dns_query` | `dns.query` | – | `queries` |
 | `secretmanager_secret_version` | `secretmanager.secret_version` | – | `seconds` |
 | `secretmanager_access` | `secretmanager.access` | – | `requests` |
+| `kms_key_version` | `kms.key_version` | – | `seconds` |
+| `kms_request` | `kms.request` | – | `requests` |
 
 ### compute_instance
 
@@ -182,6 +184,14 @@ The time each version of a secret is kept, enabled or disabled, from its creatio
 ### secretmanager_access
 
 Each access to a secret version's payload that's answered with the payload, in any zone of the region. Refused accesses and reads of metadata aren't billed.
+
+### kms_key_version
+
+The time each version of a KMS key is kept, enabled or disabled, from its creation until the key's deletion is scheduled. A key whose deletion is cancelled counts again from then. See [KMS](../../kms/index.md#pricing).
+
+### kms_request
+
+Each `Encrypt`, `Decrypt`, `GenerateDataKey` and `Sign` the KMS answers, in any zone of the region, billed to the organization that owns the key, including requests Origin Cloud services make on your behalf. Key management and refused requests aren't billed. See [KMS](../../kms/index.md#pricing).
 
 ## Response headers
 

@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, kms, encryption]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-30
 availability: preview
 ---
 
@@ -83,6 +83,21 @@ Each method needs a `kms.key.*` or `kms.grant.*` permission on the key's project
 - `roles/kms.secret-keys-agent`: create, read, enable and undelete keys, generate data keys with them and decrypt those data keys, nothing else. Every organization holds its org-wide binding to Secret Manager's service agent, which creates each project's [default Secret Manager key](../secret-manager/encryption.md#the-default-secret-manager-key) with it and encrypts and decrypts your secrets' data keys, on the keys the platform manages only.
 
 See [Permissions and roles](reference/index.md#permissions-and-roles).
+
+## Pricing
+
+The KMS bills two things:
+
+- **Key versions:** the time each version of a key is kept, enabled or disabled, from its creation until you schedule the key's deletion. A key scheduled for deletion isn't billed; if you [cancel the deletion](disable-delete.md), its versions are billed again from then. Rotating a key adds a version, so a key rotated once is billed for two versions from then on.
+- **Requests:** each `Encrypt`, `Decrypt`, `GenerateDataKey` and `Sign` that the KMS answers, in any zone of the region. Creating, reading, listing, updating, rotating and deleting keys, reading public keys, managing grants and refused requests aren't billed.
+
+Requests are billed to the organization and project that own the key, whoever makes them. When an Origin Cloud service uses a key of your project on your behalf, its requests are billed to you like your own. These services use your project's keys:
+
+- [Secret Manager](../secret-manager/index.md) generates and decrypts each secret version's data key with the secret's key, by default the [default Secret Manager key](../secret-manager/encryption.md#the-default-secret-manager-key).
+- Block storage generates each volume's data key with your project's volumes key, and the host that attaches a volume decrypts it under a [grant](grants.md).
+- Site-to-site VPN connections keep their key material encrypted under a data key from the KMS.
+
+See the [price list](../pricing/reference/price-list-api.md#kms_key_version).
 
 ## Related services
 
