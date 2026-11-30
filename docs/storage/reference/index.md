@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 30
 tags: [storage, reference, cli, api]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-11-30
 ---
 
 # Storage reference
@@ -60,6 +60,7 @@ A volume's `encryption` says how it is encrypted at rest. It is read-only, and a
 | `encryption.kmsKey` | The full name of the KMS key that wraps the volume's data key, such as `//kms.origincloudapis.eu/projects/<project-id>/regions/<region>/keys/<key-id>`. |
 
 The volume's data key itself is never shown. See [Encryption at rest](../../platform/encryption-at-rest.md) for what is encrypted and who holds the keys, and [KMS](../../kms/index.md) for how keys and grants work.
+
 
 ## Status values
 
