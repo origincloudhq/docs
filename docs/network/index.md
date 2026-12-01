@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, networking, vpc]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-01
 ---
 
 # What is Origin Cloud Network?
@@ -44,6 +44,9 @@ Internet Gateways, route tables, NAT gateways and Floating IPs decide whether an
 **Traffic control**  
 Stateful security groups on each network interface and stateless network ACLs on each subnet. See [Traffic control](traffic-control/index.md).
 
+**Site-to-site VPN**  
+Encrypted IPsec or WireGuard tunnels between a VPC and your office or data center. See [Site-to-site VPN](site-to-site-vpn/index.md).
+
 **DNS**  
 Every instance gets an internal hostname that other instances in its VPC can resolve. Resolver policies decide where other queries are relayed. See [DNS](dns/index.md). For zones and records of your own domains, public or private, see the [DNS guide](../dns/index.md).
 
@@ -59,7 +62,7 @@ VPCs, subnets, network interfaces, gateways, route tables, Floating IPs, ACLs, s
 
 Every instance needs a network interface in a subnet, so you use Network whenever you run Compute. Create your own VPCs when you want to choose the address range, keep workloads apart, or decide yourself which subnets reach the internet, or use your project's [default VPC](vpcs/default-vpc.md).
 
-Network doesn't connect two VPCs to each other, and it doesn't give instances IPv6 internet access. Traffic between the internet and your instances is IPv4 only, through a Floating IP or a NAT gateway.
+Network doesn't connect two VPCs to each other. Over IPv4, traffic between the internet and your instances goes through a Floating IP or a NAT gateway; over IPv6, an instance's own address is public.
 
 ## Related services
 
@@ -70,6 +73,8 @@ Network doesn't connect two VPCs to each other, and it doesn't give instances IP
 ## Pricing
 
 VPCs, subnets, route tables, ACLs, security groups and resolver policies cost nothing by themselves. Floating IPs and NAT gateways are billed while you hold them, and traffic from your VPC to the internet is billed. Allocating a Floating IP and creating a NAT gateway require a payment method; see [Add a payment method](../platform/billing/payment-method.md). For prices, see [Pricing](../pricing/index.md).
+
+VPN connections are billed per hour from creation to deletion, and traffic through their tunnels per GB, on top of the Floating IP each connection holds; VPN gateways and customer gateways cost nothing. See [Site-to-site VPN](site-to-site-vpn/index.md#pricing).
 
 ## On origincloud.eu
 

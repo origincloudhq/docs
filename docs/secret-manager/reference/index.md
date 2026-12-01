@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 100
 tags: [secret-manager, reference, api]
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 availability: preview
 ---
 
@@ -17,6 +17,18 @@ For explanations, follow the links back to the concept and task pages.
 
 ## Tools
 
+### CLI
+
+[`origin secretmanager` commands](cli.md) lists every command with its flags. The `origin` CLI has `origin secretmanager` from v4.0.0. Secrets and versions are regional: `--project` and `--region` default as for every command; see [Use the CLI](../../platform/access/cli.md#set-a-default-project-zone-and-region).
+
+| Commands | Do |
+|---|---|
+| `create-secret`, `get-secret`, `list-secrets`, `update-secret`, `delete-secret`, `restore-secret` | Manage secrets. `delete-secret` asks for `--yes`. |
+| `add-secret-version` | Adds a version. Its value is read byte for byte from `--data-file PATH`, or `-` for standard input; no argument takes the value. `--parent` takes the secret's full name. |
+| `access-secret-version` | Reads a version's value and writes it byte for byte to standard output, or to `--out-file PATH`, created readable by you alone; an existing file is refused unless you give `--overwrite`. The value is never part of the printed response, in any `--output` format. |
+| `get-secret-version`, `list-secret-versions`, `disable-secret-version`, `enable-secret-version`, `destroy-secret-version` | Manage versions, never their values. |
+
+On an instance that runs as a service account, with no login session, the commands call as that service account with the credential of the metadata service. See [Read a secret from an instance](../read-from-instance.md#read-the-secret-with-the-cli).
 
 ### Terraform
 
@@ -44,6 +56,7 @@ The Go SDK from v0.71.0, the Rust SDK from v0.69.0 and the TypeScript SDK from v
 
 The `secretmanager` toolset of the [hosted MCP server](../../platform/access/hosted-mcp.md) manages secrets and versions. It has no tool that reads a value: a value read by a tool would reach the agent's conversation. Read values from your software instead.
 
+The [MCP server of the `origin` CLI](../../platform/access/mcp.md), `origin mcp serve`, has the same toolset from v4.0.0, also without the tool that reads a value.
 
 ## Call the Secret Manager API
 

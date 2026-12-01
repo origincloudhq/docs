@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 60
 tags: [secret-manager, secrets, api]
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 availability: preview
 ---
 
@@ -32,6 +32,13 @@ curl -sS -X POST \
   -d "{\"payload\": {\"data\": \"$(base64 -w0 < new-db-password.txt)\"}}"
 ```
 
+With the `origin` CLI v4.0.0 or later, `add-secret-version` reads the value byte for byte from a file, or from standard input with `--data-file -`, so no argument and no shell variable holds it:
+
+```sh
+origin secretmanager add-secret-version \
+  --parent //secretmanager.origincloudapis.eu/projects/<project-id>/regions/eu-central1/secrets/billing-db-password \
+  --data-file new-db-password.txt
+```
 
 The response names the new version by its number, one above the secret's newest, and it's `ENABLED`. It's `latest` from now on. The older versions stay as they are: software that reads them by number keeps getting their values.
 
@@ -45,6 +52,12 @@ curl -sS "https://secretmanager.origincloudapis.eu/v1beta1/projects/<project-id>
   | jq -r '.payload.data' | base64 -d
 ```
 
+With the `origin` CLI v4.0.0 or later, `access-secret-version` writes the value, and nothing else, to standard output, or to a file only you can read with `--out-file`:
+
+```sh
+origin secretmanager access-secret-version --project <project-id> --region eu-central1 \
+  --secret billing-db-password --version 2 --out-file db-password.txt
+```
 
 To read the newest enabled version, name `latest` instead of a number: `.../versions/latest:access`. The response's `secretVersion` names the version it read, by its number.
 

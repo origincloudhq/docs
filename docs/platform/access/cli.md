@@ -8,7 +8,7 @@ parent: access
 nav_order: 10
 tags: [cli, getting-started]
 related: [reference-cli, access-api]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-11-30
 ---
 
 # Use the CLI
@@ -371,7 +371,7 @@ For connecting a client and how the tools behave, see [Use Origin Cloud from an 
 | Key | Environment variable | Effect |
 |---|---|---|
 | `default-username` | `ORIGINCLOUD_USERNAME` | Pre-fills the username on the browser login page. You can still change it there. |
-| `output-format` | `ORIGINCLOUD_OUTPUT_FORMAT` | The output format: `table`, `wide`, `json` or `name`. Without it, `table` on a terminal and `json` when the output goes to a pipe or a file. `--output` overrides it. |
+| `output-format` | `ORIGINCLOUD_OUTPUT_FORMAT` | The output format: `table`, `wide`, `json` or `name`. Without it, `table`, whether the output goes to a terminal, a pipe or a file. `--output` overrides it. |
 | `default-project` | `ORIGINCLOUD_PROJECT` | The project when `--project` isn't given. |
 | `default-zone` | `ORIGINCLOUD_ZONE` | The zone when `--zone` isn't given. Lists don't use it. |
 | `region` | `ORIGINCLOUD_REGION` | The region when `--region` isn't given, and the region whose API endpoint the `compute`, `network` and `pvs` commands call. Without it, the region of the default zone. |
@@ -382,7 +382,7 @@ The profile is stored in `~/.config/origincloud/default-profile.json`, or under 
 
 ## Read the output
 
-On a terminal, a command prints a resource as its fields, one per line, and a list as a table. Piped or redirected, it prints JSON: the resource or list as the API returns it, with its fields in camel case, such as `sizeGib`, so you can pipe it into a tool such as `jq`. `--output` picks the format: `table`, `wide` (a table of every field that fits), `json`, or `name`, the resource names alone, one per line, to pass to the next command. Login prompts and messages go to standard error. An empty list prints as `[]` in JSON.
+A command prints a resource as its fields, one per line, and a list as a table, on a terminal and piped or redirected alike. For a script, ask for JSON with `-o json`, or set `ORIGINCLOUD_OUTPUT_FORMAT=json` once for a whole job: it prints the resource or list as the API returns it, with its fields in camel case, such as `sizeGib`, so you can pipe it into a tool such as `jq`. Before v4.0.0, piped or redirected output was JSON without asking; a script that pipes into `jq` without `-o json` needs it now. `--output` picks the format: `table`, `wide` (a table of every field that fits), `json`, or `name`, the resource names alone, one per line, to pass to the next command. Login prompts and messages go to standard error. An empty list prints as `[]` in JSON.
 
 - On success, a command exits with `0`.
 - On failure, it exits with `1`. In the table formats, it prints `error:` with the API's error code and message on standard error. In JSON, it prints a failure envelope on standard output; the `description` carries the API's error code and message, and `reason` the code alone:

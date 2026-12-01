@@ -6,7 +6,7 @@ page_type: concept
 parent: internet-access
 nav_order: 10
 tags: [networking, internet-access]
-last_reviewed: 2026-11-16
+last_reviewed: 2026-12-01
 ---
 
 # Route tables
@@ -34,6 +34,8 @@ A route sends traffic for a destination to a target. A route table decides only 
 
 A NAT gateway translates IPv4 only, so a `::/0` route to a NAT gateway is refused. A table holds at most one route per destination.
 
+A route can also send an IPv4 prefix to a VPN gateway of the VPC, the VPC's end of a site-to-site VPN: its target is `vpnGateway`, and its destination is any IPv4 prefix except the default route that doesn't overlap the VPC's own IPv4 range, such as your office's `192.168.0.0/16`. It gives the subnet no internet access; it decides which subnets use the tunnel. IPv6 destinations aren't taken. See [Which subnets use a tunnel](../site-to-site-vpn/how-it-works.md#which-subnets-use-a-tunnel).
+
 ## How internet access is decided
 
 The platform decides internet access per subnet and address family, from the subnet's own route table:
@@ -42,7 +44,7 @@ The platform decides internet access per subnet and address family, from the sub
 |---|---|
 | `0.0.0.0/0` to the Internet Gateway | IPv4 traffic passes between the subnet and the internet, in both directions. |
 | `0.0.0.0/0` to a NAT gateway | The same for IPv4. Outbound connections from instances without a Floating IP leave from the gateway's address. |
-| `::/0` to the Internet Gateway | IPv6 traffic passes between the subnet and the internet, in both directions. See [IPv6 addresses](../vpcs/addressing.md#ipv6-addresses) for what works today. |
+| `::/0` to the Internet Gateway | IPv6 traffic passes between the subnet and the internet, in both directions. Instances in a VPC with a private IPv6 range of your own still don't reach the internet over IPv6; see [IPv6 and the internet](../vpcs/addressing.md#ipv6-and-the-internet). |
 | No default route for a family | That family's traffic between the subnet and the internet is refused, in both directions. |
 
 A subnet with no route table has no internet access for either family. Other subnets of the VPC don't change this: a private subnet stays private next to a public one, including for its instances' Floating IPs and IPv6 addresses. Traffic between subnets of the VPC doesn't depend on route tables.
@@ -101,6 +103,9 @@ origin network delete-route-table-association --subnet <subnet-id> \
 - A route that names an Internet Gateway of another VPC.
 - A route that names a NAT gateway of another VPC, or one that no longer exists.
 - Deleting a NAT gateway or an Internet Gateway while a route other than the main table's still names it.
+- A route that names a VPN gateway of another VPC, or names it in another zone than its own.
+- A route to a VPN gateway whose destination is the default route, an IPv6 prefix, or overlaps the VPC's IPv4 range.
+- Deleting a VPN gateway while a route still names it.
 
 ## Related
 

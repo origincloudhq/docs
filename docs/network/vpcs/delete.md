@@ -6,7 +6,7 @@ page_type: task
 parent: vpcs
 nav_order: 50
 tags: [networking, vpc, cli]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-01
 ---
 
 # Delete a subnet or VPC
@@ -68,6 +68,8 @@ Deleting a subnet doesn't return its range to the VPC, even if it was the VPC's 
    ```
 
    If the command is refused, the message names what the VPC still holds.
+
+   A VPC with a VPN gateway can't be deleted either. Delete each gateway's VPN connections, the routes to it and the gateway first; see [Delete a site-to-site VPN](../site-to-site-vpn/delete.md).
 
 3. Verify that the VPC no longer appears:
 

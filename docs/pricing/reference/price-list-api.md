@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 10
 tags: [reference, pricing, api]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 ---
 
 # Price list API
@@ -120,6 +120,8 @@ The families appear in the following order. Traffic in `gb` is counted in decima
 | `secretmanager_access` | `secretmanager.access` | – | `requests` |
 | `kms_key_version` | `kms.key_version` | – | `seconds` |
 | `kms_request` | `kms.request` | – | `requests` |
+| `network_vpn_data_processed` | `network.vpn_data_processed` | – | `gb` |
+| `network_vpn_connection` | `network.vpn_connection` | – | `seconds` |
 
 ### compute_instance
 
@@ -136,10 +138,12 @@ The time a NAT gateway exists. The Floating IP that the gateway holds is billed 
 ### network_vpc_egress
 
 Traffic from a VPC to the internet, in decimal gigabytes.
+Traffic from a VPC into a VPN tunnel is billed here too, on top of `network_vpn_data_processed`.
 
 ### network_vpc_ingress
 
 Traffic from the internet into a VPC, in decimal gigabytes.
+Traffic out of a VPN tunnel into a VPC is billed here too, on top of `network_vpn_data_processed`.
 
 ### network_vpc_internal
 
@@ -192,6 +196,14 @@ The time each version of a KMS key is kept, enabled or disabled, from its creati
 ### kms_request
 
 Each `Encrypt`, `Decrypt`, `GenerateDataKey` and `Sign` the KMS answers, in any zone of the region, billed to the organization that owns the key, including requests Origin Cloud services make on your behalf. Key management and refused requests aren't billed. See [KMS](../../kms/index.md#pricing).
+
+### network_vpn_data_processed
+
+Traffic through a VPN gateway's tunnels, in both directions, in decimal gigabytes: the packets inside the tunnels, not the encrypted packets between the gateway and the customer gateway. The list price is 0.01 EUR per GB at this page's last review; the price list itself is authoritative. See [Site-to-site VPN](../../network/site-to-site-vpn/index.md#pricing).
+
+### network_vpn_connection
+
+The time a VPN connection exists, from its creation to its deletion, whether its tunnel is up or down and including while no host can serve its VPN gateway (`UNPLACEABLE`). The Floating IP that the connection ends on is billed separately under `network_floating_ip`. VPN gateways cost nothing. The list price is 0.04 EUR per hour at this page's last review; the price list itself is authoritative. See [Site-to-site VPN](../../network/site-to-site-vpn/index.md#pricing).
 
 ## Response headers
 

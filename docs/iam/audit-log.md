@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 70
 tags: [iam, audit, api]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-11-30
 ---
 
 # Audit log
@@ -186,6 +186,7 @@ flowchart TD
 > **Note:** The log is written while you read it. A page can show an entry that an earlier page showed. De-duplicate on `name` if you need each entry exactly once.
 
 - It serves a recent window of the log: 90 days by default, which the platform can set longer. An older entry is answered with `NOT_FOUND`.
+- One zone of the region answers the log's reads, whichever zone your request reaches, so an entry shows as soon as it's recorded. While that zone is unreachable, reading the log is refused with `SERVICE_UNAVAILABLE` and can be retried. The rest of the IAM API is still answered.
 - The actor and a target that is a principal are full names, as a role binding's `member` is: `//iam.origincloudapis.eu/users/<user-id>`, `//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<id>`, `//iam.origincloudapis.eu/serviceAgents/<name>` for a platform service agent acting in your organization ([Service agents](service-agents.md)), or `//iam.origincloudapis.eu/services/<service>` for a change the platform made itself, such as `//iam.origincloudapis.eu/services/kms` for the KMS destroying a deleted key's material. An entry names an account, never an address, so a later change of address doesn't change it.
 - A role in `details` has its role name, such as `roles/iam.editor`.
 

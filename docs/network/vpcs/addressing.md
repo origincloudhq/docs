@@ -7,7 +7,7 @@ page_type: concept
 parent: vpcs
 nav_order: 10
 tags: [networking, vpc]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 ---
 
 # VPC and subnet addressing
@@ -52,16 +52,16 @@ Instances learn their IPv6 default router from router advertisements, which name
 
 ### IPv6 and the internet
 
-IPv6 works between instances inside the VPC. It doesn't work between an instance and the internet, in either direction. What an outbound IPv6 connection to an internet address does depends on the VPC's IPv6 range, its `ipv6CidrBlock`:
+IPv6 works between instances inside the VPC. Whether it also works between an instance and the internet depends on the VPC's IPv6 range, its `ipv6CidrBlock`:
 
-| VPC IPv6 range | Outbound IPv6 to the internet |
+| VPC IPv6 range | IPv6 to and from the internet |
 |---|---|
-| A private range (unique local, starting with `fc` or `fd`) | Refused immediately with an ICMPv6 "administratively prohibited" error. Clients that fall back to IPv4, such as browsers, `curl` and package managers, then connect over IPv4 without waiting. |
-| Any other range | Gets no answer. A client waits for its connection timeout before it falls back to IPv4. |
+| Assigned by the platform (globally routable) | Works in both directions, without a Floating IP or NAT: an instance's IPv6 address is public. The subnet needs a `::/0` route to the Internet Gateway, and the subnet's network ACL and the instance's security groups must allow the traffic. |
+| A private range (unique local, starting with `fc` or `fd`) | Not routed. An outbound connection is refused immediately with an ICMPv6 "administratively prohibited" error. Clients that fall back to IPv4, such as browsers, `curl` and package managers, then connect over IPv4 without waiting. |
 
-A subnet whose route table has no `::/0` route to the Internet Gateway, or that has no route table, gets the immediate refusal whatever the VPC's range.
+A subnet whose route table has no `::/0` route to the Internet Gateway, or that has no route table, gets the immediate refusal whatever the VPC's range, and nothing from the internet reaches its instances over IPv6.
 
-To avoid the wait, configure the guest to prefer IPv4 for internet destinations, for example with a `precedence ::ffff:0:0/96 100` line in `/etc/gai.conf` on Linux.
+Because an instance's IPv6 address is reachable from the internet once the subnet routes `::/0` to the Internet Gateway, its security groups decide what comes in. The [default security group](../traffic-control/security-groups.md#default-security-group) allows SSH, HTTP, HTTPS and ICMP from anywhere over IPv6 too, so an instance that uses it accepts those from the internet without a Floating IP.
 
 ## When address space runs out
 

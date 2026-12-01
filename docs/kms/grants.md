@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 15
 tags: [kms, encryption]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-11-30
 availability: preview
 ---
 
@@ -47,7 +47,7 @@ A grant is kept by the zone of its host. Making, renewing and using it keep work
 List a key's grants with `ListGrants`. It needs `kms.grant.list` on the key's project, which Viewer, KMS Viewer and KMS Admin hold:
 
 ```bash
-curl -H "Authorization: Bearer $(origin id token | jq -r .token)" \
+curl -H "$(origin id token --as-header --raw)" \
   "https://kms.origincloudapis.eu/v1beta1/projects/<project-id>/regions/<region>/keys/<key-id>/grants"
 ```
 
@@ -58,7 +58,7 @@ The list holds every grant that hasn't expired, in every zone of the region. A g
 Delete a grant to end it at once. It needs `kms.grant.delete`, which KMS Admin holds:
 
 ```bash
-curl -X DELETE -H "Authorization: Bearer $(origin id token | jq -r .token)" \
+curl -X DELETE -H "$(origin id token --as-header --raw)" \
   "https://kms.origincloudapis.eu/v1beta1/projects/<project-id>/regions/<region>/keys/<key-id>/grants/<grant-id>"
 ```
 

@@ -6,7 +6,7 @@ page_type: concept
 parent: internet-access
 nav_order: 20
 tags: [networking, internet-access, billing]
-last_reviewed: 2026-11-22
+last_reviewed: 2026-12-01
 ---
 
 # Floating IPs
@@ -36,6 +36,8 @@ You work with a Floating IP through these commands:
 - `create-floating-ip-association` points it at a network interface. A Floating IP serves one interface at a time; associating one that's already associated, or that backs a NAT gateway, is refused with `FAILED_PRECONDITION`.
 - `delete-floating-ip-association` removes the association. The address stays allocated.
 - `delete-floating-ip` releases the address. It's refused while the address is associated or a NAT gateway uses it.
+
+A Floating IP a VPN connection holds, the tunnel's public address, can be neither associated with a network interface nor released, and no NAT gateway can use it. Delete the VPN connection first; the address stays allocated. See [Site-to-site VPN](../site-to-site-vpn/index.md).
 
 For example, to give an instance a public address, allocate one, find the instance's network interface with `origin compute get-instance` or `list-network-interfaces`, and associate the address with it:
 

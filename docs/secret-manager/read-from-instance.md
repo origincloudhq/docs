@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 70
 tags: [secret-manager, instances, service-accounts, api]
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 availability: preview
 ---
 
@@ -57,6 +57,16 @@ origin iam list-role-bindings --organization <org-id> \
 
 ## Read the secret on the instance
 
+### Read the secret with the CLI
+
+With the `origin` CLI v4.0.0 or later installed on the instance and no login session, it calls as the instance's service account, with the credential of the metadata service. Give the project and region, or set them in the environment (`ORIGINCLOUD_PROJECT`, `ORIGINCLOUD_REGION`):
+
+```sh
+origin secretmanager access-secret-version --project <project-id> --region eu-central1 \
+  --secret billing-db-password --version latest --out-file /run/billing/db-password
+```
+
+The value is written byte for byte to the file, which only the user that ran the command can read, and appears nowhere else; without `--out-file`, it goes to standard output. Put the file in a directory held in memory, such as one under `/run`, so the value isn't written to the instance's disk.
 
 ### Read the secret from your program
 

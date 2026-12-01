@@ -99,7 +99,7 @@ Every permission is checked on the key's project. Owner holds them all; Viewer h
 | `roles/kms.grant-issuer` | grants: `create`, `delete` | Storage's service agent, on the keys the platform manages |
 | `roles/kms.volume-keys-agent` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `retire_context` | Storage's service agent, on the keys the platform manages |
 | `roles/kms.secret-keys-agent` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `decrypt` | Secret Manager's service agent, on the keys the platform manages |
-| `roles/kms.vpn-keys-agent` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `retire_context` | Network's service agent, on the keys the platform manages |
+| `roles/kms.vpn-keys-agent` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `decrypt`, `retire_context` | Network's service agent, on the keys the platform manages |
 
 The permissions are `kms.key.<action>` and `kms.grant.<action>`. Owner holds `kms.key.retire_context` too, so an owner can bind `roles/kms.volume-keys-agent` or `roles/kms.vpn-keys-agent` again, but the KMS refuses a retire from anyone but a platform service agent. See [Built-in roles](../../iam/roles.md) and [Assign roles](../../iam/assign-roles.md).
 
