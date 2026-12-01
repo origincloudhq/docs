@@ -7,7 +7,7 @@ page_type: troubleshooting
 parent: home
 nav_order: 60
 tags: [networking, troubleshooting]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-01
 ---
 
 # Troubleshoot Network
@@ -29,11 +29,11 @@ last_reviewed: 2026-11-26
 
 ## IPv6 connections to the internet fail or hang
 
-**Symptom:** An instance trying to reach an internet address over IPv6 either gets an immediate ICMPv6 `administratively prohibited` error, which many clients report as `Permission denied`, or waits until the connection times out.
+**Symptom:** An instance trying to reach an internet address over IPv6 gets an immediate ICMPv6 `administratively prohibited` error, which many clients report as `Permission denied`, or waits until the connection times out.
 
-**Cause:** Instances can't reach the internet over IPv6. Which of the two you see depends on the VPC's IPv6 range, and on the subnet's route table: without a `::/0` route to the Internet Gateway, the connection is refused immediately.
+**Cause:** An immediate refusal: the subnet's route table has no `::/0` route to the Internet Gateway, or the VPC has a private IPv6 range of your own, which isn't routed to the internet. A timeout: the subnet's network ACL or the instance's security groups don't allow the traffic, in either direction.
 
-**Resolution:** Let the client fall back to IPv4, or configure the guest to prefer IPv4. Don't retry over IPv6. See [VPC and subnet addressing](../vpcs/addressing.md#ipv6-addresses).
+**Resolution:** Add a `::/0` route to the Internet Gateway to the subnet's route table, and check the network ACL and security groups. A VPC with a private IPv6 range reaches the internet over IPv4 only; clients fall back to IPv4 by themselves. See [VPC and subnet addressing](../vpcs/addressing.md#ipv6-and-the-internet).
 
 ## Instances in different subnets can't reach each other
 
@@ -69,6 +69,8 @@ last_reviewed: 2026-11-26
 3. For a NAT gateway, remove the routes that name it, then delete it. See [Delete a NAT gateway](../internet-access/nat-gateways.md#delete-a-nat-gateway).
 4. For a VPC, delete what it still holds. See [Delete a VPC](../vpcs/delete.md#delete-a-vpc).
 5. Run the delete again.
+
+`delete-vpc` is also refused while the VPC has a VPN gateway. Delete each gateway's connections, the routes to it and the gateway first; see [Delete a site-to-site VPN](../site-to-site-vpn/delete.md).
 
 ## A connection to a Floating IP from inside the VPC hangs
 

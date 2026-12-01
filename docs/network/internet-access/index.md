@@ -6,7 +6,7 @@ page_type: overview
 parent: home
 nav_order: 20
 tags: [networking, internet-access]
-last_reviewed: 2026-11-03
+last_reviewed: 2026-11-30
 ---
 
 # Internet access
@@ -27,7 +27,7 @@ flowchart LR
   igw <--> inet[Internet]
 ```
 
-Internet traffic is IPv4 only. Instances can't use IPv6 to or from the internet; see [VPC and subnet addressing](../vpcs/addressing.md#ipv6-addresses).
+The diagram shows IPv4. Over IPv6 an instance needs neither: its IPv6 address is public, and the subnet's `::/0` route to the Internet Gateway carries its traffic in both directions; see [IPv6 and the internet](../vpcs/addressing.md#ipv6-and-the-internet).
 
 An instance with a Floating IP always uses it, even in a subnet routed through a NAT gateway. An instance with neither has no internet access. In a VPC you create, you add the default route to the Internet Gateway yourself; see [Create a VPC and subnets](../vpcs/create.md#build-a-network-that-reaches-the-internet). On both paths, the subnet's network ACL and the instance's security groups must also allow the traffic; see [Traffic control](../traffic-control/index.md).
 

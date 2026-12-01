@@ -58,7 +58,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `admin.support_case` | `list`, `get`, `create`, `update` |
 | `admin.usage` | `list` |
 | `compute.image` | `get`, `list`, `create`, `delete`, `update` |
-| `compute.instance` | `get`, `list`, `update`, `launch`, `terminate`, `start`, `stop`, `attach`, `detach` |
+| `compute.instance` | `get`, `list`, `update`, `launch`, `terminate`, `start`, `stop`, `attach`, `detach`, `get_user_data`, `set_user_data` |
 | `compute.key_pair` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.launch_template` | `get`, `list`, `create`, `update`, `delete` |
 | `dns.hosted_zone` | `get`, `list`, `create`, `update`, `delete`, `verify` |
@@ -83,7 +83,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.security_group` | `get`, `list`, `create`, `update`, `delete` |
 | `network.subnet` | `get`, `list`, `create`, `update`, `delete` |
 | `network.vpc` | `get`, `list`, `create`, `delete` |
-| `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete` |
+| `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete`, `rotate_key` |
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `update`, `protect`, `unprotect` |
@@ -93,7 +93,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 
 ## roles/viewer
 
-Read-only access: every `get` and `list` permission that Owner holds. A Viewer can list members, pending role bindings, service accounts and the audit log, but can't change anything. Viewer includes no billing account permission, and reads secrets' names and versions but never their values.
+Read-only access: every `get` and `list` permission that Owner holds. A Viewer can list members, pending role bindings, service accounts and the audit log, but can't change anything. Viewer includes no billing account permission, and reads secrets' names and versions but never their values, and reads instances but never their [user data](../compute/instances/user-data.md).
 
 **Scope:** org-wide or one project.
 
@@ -300,13 +300,13 @@ For the platform's service that keeps your secrets' keys. Every organization bin
 
 ## roles/kms.vpn-keys-agent
 
-For the platform's service that keeps your VPN connections' keys. Every organization binds it org-wide to network's service agent, `//iam.origincloudapis.eu/serviceAgents/network`; see [Service agents](service-agents.md). It creates a key, reads it, enables it, undeletes it, generates data keys with it and retires an encryption context on it, and nothing else: it can't list, rotate or delete a key, encrypt or decrypt with one, nor touch its grants. Site-to-site VPN, which isn't available yet, will use it to create each project's VPN keys key and encrypt each VPN connection's key material under a data key generated with it. Retiring an encryption context makes any ciphertext made under it unopenable for good; see [Retired encryption contexts](../kms/reference/index.md#retired-encryption-contexts). The KMS lets a service agent read, use and change only the keys the platform manages for your projects, and refuses it on your own keys.
+For the platform's service that keeps your VPN connections' keys. Every organization binds it org-wide to network's service agent, `//iam.origincloudapis.eu/serviceAgents/network`; see [Service agents](service-agents.md). It creates a key, reads it, enables it, undeletes it, generates data keys with it, decrypts those data keys and retires an encryption context on it, and nothing else: it can't list, rotate or delete a key, encrypt with one, nor touch its grants. Site-to-site VPN, which isn't available yet, will use it to create each project's VPN keys key, encrypt each VPN connection's key material under a data key generated with it, and decrypt that data key to hand the key material, encrypted again, to the host that runs the connection's tunnel. Retiring an encryption context makes any ciphertext made under it unopenable for good; see [Retired encryption contexts](../kms/reference/index.md#retired-encryption-contexts). The KMS lets a service agent read, use and change only the keys the platform manages for your projects, and refuses it on your own keys.
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
-| `kms.key` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `retire_context` |
+| `kms.key` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `decrypt`, `retire_context` |
 
 ## roles/secretmanager.admin
 

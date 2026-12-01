@@ -93,7 +93,7 @@ cloud-init's NoCloud datasource reads the instance's boot configuration from `ht
 |---|---|
 | `/nocloud/meta-data` | The instance id and hostname. |
 | `/nocloud/vendor-data` | The platform's cloud-config: the login user with your public key, time synchronization and the resolver. See [Guest environment](../instances/guest-environment.md). |
-| `/nocloud/user-data` | The instance's user data, byte for byte as its launch gave it, or empty for an instance launched without it. See [Configure an instance at launch with user-data](../instances/user-data.md). |
+| `/nocloud/user-data` | The instance's user data, byte for byte as its launch or its last change while stopped gave it, or empty for an instance without any. See [Configure an instance at launch with user-data](../instances/user-data.md). |
 
 ## Credentials
 

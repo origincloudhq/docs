@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 30
 tags: [quotas, reference, organizations, projects]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-01
 ---
 
 # Limits
@@ -118,6 +118,14 @@ For volume sizes, see [Volumes](../../storage/volumes/index.md).
 | Security groups | Not readable | Security groups | Create a security group |
 | Rules per network ACL | Not readable | Rules in one network ACL | Replace a network ACL's rules |
 | Rules per security group | Not readable | Ingress and egress rules of one security group, combined | Create a security group with rules, add a rule to one, or replace its rules |
+
+| Quota | Field | Counts | Checked when you |
+|---|---|---|---|
+| VPN gateways | Not readable | VPN gateways, 10 by default | Create a VPN gateway |
+| Customer gateways | Not readable | Customer gateways, 50 by default | Create a customer gateway |
+| VPN connections | Not readable | VPN connections, 50 by default | Create a VPN connection |
+
+For the limits of site-to-site VPN that no quota changes, such as one Floating IP per VPN connection, see [Site-to-site VPN reference](../../network/site-to-site-vpn/reference.md#limits).
 
 The quotas marked "Not readable" apply per organization and aren't returned by `organisationQuota`; the refusal message states the limit. The two rule quotas apply to each network ACL or security group separately.
 

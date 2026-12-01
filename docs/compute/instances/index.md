@@ -53,7 +53,7 @@ What the platform sets up inside the guest: the login user, time synchronization
 ## What you can do
 
 - [Launch an instance](launch.md)
-- [Configure an instance at launch with user-data](user-data.md): install software or run a script at first boot
+- [Configure an instance at launch with user-data](user-data.md): install software or run a script at first boot, read it back, and change it while stopped
 - [Stop and start an instance](stop-start.md)
 - [Choose what a guest shutdown does](shutdown-behavior.md): stop the instance, or terminate it
 - [Change an instance's type](change-type.md)

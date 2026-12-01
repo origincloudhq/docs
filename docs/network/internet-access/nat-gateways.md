@@ -7,7 +7,7 @@ page_type: task
 parent: internet-access
 nav_order: 40
 tags: [networking, internet-access, cli, billing]
-last_reviewed: 2026-11-15
+last_reviewed: 2026-12-01
 ---
 
 # Give a private subnet internet access with a NAT gateway
@@ -42,6 +42,8 @@ A NAT gateway translates IPv4 only. It's billed per hour, in addition to the Flo
    ```
 
    The command is refused if the subnet isn't public, if the Floating IP is associated with a network interface, if the Floating IP already backs another NAT gateway, or if you're at your NAT gateway quota.
+
+   It's also refused for a Floating IP that a VPN connection holds. A VPN connection can't hold a NAT gateway's Floating IP either: each needs an address of its own.
 
 ## Route the private subnet through the gateway
 

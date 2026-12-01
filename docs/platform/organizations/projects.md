@@ -6,7 +6,7 @@ page_type: task
 parent: organizations
 nav_order: 30
 tags: [projects, organizations, cli]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-01
 ---
 
 # Manage projects
@@ -100,6 +100,7 @@ Deleting a project is refused while it still owns any of these resources. Nothin
 - A VPC, including the project's default VPC.
 - A resolver policy other than the project's default one.
 - A hosted zone.
+- A VPN connection, VPN gateway or customer gateway. See [Delete a site-to-site VPN](../../network/site-to-site-vpn/delete.md).
 - A Secret Manager secret that isn't deleted. A deleted secret in its recovery window doesn't block: it's destroyed when the window ends.
 - A KMS key of yours that isn't `DELETED`. A key the platform manages doesn't block: it's deleted with the project.
 

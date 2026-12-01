@@ -7,7 +7,7 @@ parent: key-pairs
 nav_order: 10
 tags: [compute, key-pairs, cli, api]
 related: [key-pairs, instances-launch]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-11-30
 ---
 
 # Create a key pair
@@ -50,7 +50,7 @@ Both ways use `origin compute create-key-pair`: with `--public-key`, it imports 
 1. Generate the key pair, and save its private key to a file only you can read, in the same command:
 
    ```sh
-   origin compute create-key-pair --tag origin:name=my-key \
+   origin compute create-key-pair --tag origin:name=my-key -o json \
      | (umask 077; jq -r .privateKey > ~/.ssh/origin-cloud)
    ```
 
