@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 10
 tags: [iam, roles, security]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-02
 ---
 
 # Access model
@@ -33,7 +33,11 @@ A service agent is the identity one of the platform's own services acts as in yo
 
 ## Roles
 
-A role is a named, fixed set of permissions. Every role is built in: you can assign and revoke them, but you can't create, change or delete a role. Each role has a short ID such as `roles/owner` or `roles/iam.editor`. `origin iam get-role` and the REST API's `GetRole` take a role by its ID; a role binding's `role`, in the CLI and the REST API, takes its full name, such as `//iam.origincloudapis.eu/roles/iam.editor`. The [`list-roles`](reference/cli.md#list-roles) command shows every role with its permissions. For the full catalog, see [Built-in roles](roles.md).
+A role is a named, fixed set of permissions. Every role is built in: you can assign and revoke them, but you can't create, change or delete a role. Each role has a short ID such as `roles/owner` or `roles/iam.editor`.
+
+A role's name tells you who manages it. A name `roles/{role}`, with no organization or project in it, is a built-in role: Origin Cloud manages it, it changes with the platform, and you can't edit it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role, your own organization's; custom roles aren't available yet.
+
+`origin iam get-role` and the REST API's `GetRole` take a role by its ID; a role binding's `role`, in the CLI and the REST API, takes its full name, such as `//iam.origincloudapis.eu/roles/iam.editor`. The [`list-roles`](reference/cli.md#list-roles) command shows every role with its permissions. For the full catalog, see [Built-in roles](roles.md).
 
 ## Permissions
 

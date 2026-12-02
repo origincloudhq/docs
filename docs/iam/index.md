@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, iam, roles]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-02
 ---
 
 # What is Origin Cloud IAM?
@@ -33,6 +33,9 @@ A principal is a user, a service account, or a service agent: the identity one o
 
 **Built-in roles**  
 Owner, Viewer, IAM Editor and three billing roles, each with a fixed set of permissions. See [Built-in roles](roles.md).
+
+**Permissions**  
+Every permission the platform checks, with a title and a sentence on what it allows. See [Permissions](permissions.md).
 
 **Role assignments**  
 Grant a role to a user or service account org-wide or for one project, and revoke it again. See [Assign and revoke roles](assign-roles.md).
