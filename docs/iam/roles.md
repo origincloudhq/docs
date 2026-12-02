@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 ---
 
 # Built-in roles
@@ -82,6 +82,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.route_table` | `get`, `list`, `create`, `update`, `delete` |
 | `network.security_group` | `get`, `list`, `create`, `update`, `delete` |
 | `network.subnet` | `get`, `list`, `create`, `update`, `delete` |
+| `network.target_group` | `get`, `list`, `create`, `update`, `delete` |
 | `network.vpc` | `get`, `list`, `create`, `delete` |
 | `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete`, `rotate_key` |
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
@@ -129,6 +130,7 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `network.route_table` | `get`, `list` |
 | `network.security_group` | `get`, `list` |
 | `network.subnet` | `get`, `list` |
+| `network.target_group` | `get`, `list` |
 | `network.vpc` | `get`, `list` |
 | `network.vpn_connection` | `get`, `list` |
 | `network.vpn_gateway` | `get`, `list` |
