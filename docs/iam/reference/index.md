@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 80
 tags: [iam, reference, cli, api]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-02
 ---
 
 # IAM reference
@@ -43,7 +43,7 @@ A role is named `roles/<role>`, such as `roles/iam.editor`. A role binding takes
 | Method | HTTP | Does |
 |---|---|---|
 | `ListRoles`, `GetRole` | `GET /v1beta1/roles`, `GET /v1beta1/roles/<role>` | The built-in roles. Needs no permission. |
-| `ListPermissions`, `GetPermission` | `GET /v1beta1/permissions`, `GET /v1beta1/permissions/<key>` | Every permission. Needs no permission. |
+| `ListPermissions`, `GetPermission` | `GET /v1beta1/permissions`, `GET /v1beta1/permissions/<key>` | Every permission, with its `title` and `description`; see [Permissions](../permissions.md). Needs no permission. |
 | `TestIamPermissions` | `POST /v1beta1/organizations/<org-id>:testIamPermissions`, `POST /v1beta1/projects/<project-id>:testIamPermissions` | Which of the permissions you send you hold there, or, with `fullResourceName`, on one resource there. See [Check access](../check-access.md#using-the-api). |
 | `ListRoleBindings`, `GetRoleBinding` | `GET /v1beta1/organizations/<org-id>/roleBindings` | The organization's role bindings, active and pending, each with its `state`, each with its `resources`, optionally one member's, one project's or one service account's, or those that apply to one `resource`. A pending binding's `member` is `user:<email>`, which `member` filters by too. `organizations/-` lists your own active bindings, in every organization. See [Pending role bindings](../assign-roles.md#pending-role-bindings). |
 | `CreateRoleBinding` | `POST /v1beta1/organizations/<org-id>/roleBindings` | Grants a role to a member, org-wide, in one project or, for `roles/iam.service-account-token-creator` only, on one service account, optionally limited to a list of `resources` there ([Limit a binding to a list of resources](../assign-roles.md#limit-a-binding-to-a-list-of-resources)). With `member` `user:<email>`, binds the account that verified the address, or, when none has, creates an org-wide pending binding and emails the address an invitation, which also needs `iam.member.create`. `CONFLICT` when more than one account verified the address, or the address already holds a pending binding of the role. A retry with the same `requestId` returns the binding the first request created, pending or since activated. |

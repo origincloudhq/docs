@@ -14,34 +14,40 @@ last_reviewed: 2026-12-02
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has twenty-four built-in roles. You can't create your own. Each section lists the role's ID, where you can assign it, and every permission it grants. A role's full name is `//iam.origincloudapis.eu/` followed by its ID, such as `//iam.origincloudapis.eu/roles/iam.editor`; `origin iam get-role` and the REST API's `GetRole` take a role by its ID, and a role binding's `role`, in the CLI and the REST API, takes its full name. Permission keys have the form `<service>.<resource>.<action>`; the tables group them by `<service>.<resource>`. For how roles, scopes and permissions work together, see [Access model](access-model.md).
+Origin Cloud has twenty-six built-in roles. You can't create your own yet.
+
+A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own. Custom roles aren't available yet.
+
+Each section lists the role's ID, where you can assign it, and every permission it grants. A role's full name is `//iam.origincloudapis.eu/` followed by its ID, such as `//iam.origincloudapis.eu/roles/iam.editor`; `origin iam get-role` and the REST API's `GetRole` take a role by its ID, and a role binding's `role`, in the CLI and the REST API, takes its full name. Permission keys have the form `<service>.<resource>.<action>`; the tables group them by `<service>.<resource>`, and [Permissions](permissions.md) says what each one allows. For how roles, scopes and permissions work together, see [Access model](access-model.md).
 
 | ID | Name | For |
 |---|---|---|
-| [`roles/owner`](#rolesowner) | Owner | Full control of the organization, except billing accounts |
-| [`roles/viewer`](#rolesviewer) | Viewer | Read-only access to everything Owner can change |
-| [`roles/iam.editor`](#rolesiameditor) | IAM Editor | Assigning and revoking roles within its own permissions |
-| [`roles/iam.service-account-user`](#rolesiamservice-account-user) | Service Account User | Launching instances that run as the organization's service accounts |
+| [`roles/owner`](#rolesowner) | Owner | Full control of the organization's projects, resources and access, except billing accounts |
+| [`roles/viewer`](#rolesviewer) | Viewer | Read-only access to everything Owner can change; never a secret's value, an instance's user data or a billing account |
+| [`roles/iam.editor`](#rolesiameditor) | IAM Editor | Assigning and revoking roles, limited to roles whose permissions the holder already has; never Owner |
+| [`roles/iam.service-account-user`](#rolesiamservice-account-user) | Service Account User | Launching instances that run as the organization's service accounts; no tokens |
 | [`roles/iam.service-account-token-creator`](#rolesiamservice-account-token-creator) | Service Account Token Creator | Getting short-lived tokens of the organization's service accounts, by impersonating them |
-| [`roles/dns.editor`](#rolesdnseditor) | DNS Editor | Managing the record sets of a project's hosted zones |
+| [`roles/dns.editor`](#rolesdnseditor) | DNS Editor | A program that keeps DNS records in step, such as external-dns: a project's record sets; no zones created or deleted |
 | [`roles/pvs.csi-driver`](#rolespvscsi-driver) | PVS CSI Driver | A Kubernetes cluster's CSI driver: a project's volumes and snapshots, and attaching volumes to its instances |
-| [`roles/pvs.image-importer`](#rolespvsimage-importer) | PVS Image Importer | Importing a disk image into a project's volume and turning it into a protected snapshot, with nothing in compute |
-| [`roles/kms.admin`](#roleskmsadmin) | KMS Admin | Managing a project's KMS keys, without using them |
-| [`roles/kms.viewer`](#roleskmsviewer) | KMS Viewer | Reading a project's KMS keys and public keys |
-| [`roles/kms.encrypter-decrypter`](#roleskmsencrypter-decrypter) | KMS Encrypter/Decrypter | Encrypting and decrypting with a project's KMS keys |
-| [`roles/kms.signer`](#roleskmssigner) | KMS Signer | Signing with a project's KMS keys |
-| [`roles/kms.grant-delegate`](#roleskmsgrant-delegate) | KMS Grant Delegate | Letting the platform's hosts decrypt with a project's KMS keys, through grants |
-| [`roles/kms.grant-issuer`](#roleskmsgrant-issuer) | KMS Grant Issuer | Making and deleting grants on a project's KMS keys, nothing else |
-| [`roles/kms.volume-keys-agent`](#roleskmsvolume-keys-agent) | KMS Volume Keys Agent | Creating a project's KMS keys and generating data keys with them, for storage's service agent |
-| [`roles/kms.secret-keys-agent`](#roleskmssecret-keys-agent) | KMS Secret Keys Agent | Creating a project's KMS keys, generating data keys with them and decrypting those, for Secret Manager's service agent |
-| [`roles/kms.vpn-keys-agent`](#roleskmsvpn-keys-agent) | KMS VPN Keys Agent | Creating a project's KMS keys and generating data keys with them, for network's service agent |
-| [`roles/secretmanager.admin`](#rolessecretmanageradmin) | Secret Manager Admin | Full control of a project's secrets, including reading their values |
+| [`roles/pvs.image-importer`](#rolespvsimage-importer) | PVS Image Importer | A program that turns a disk image into a protected snapshot; nothing in compute |
+| [`roles/kms.admin`](#roleskmsadmin) | KMS Admin | Managing a project's KMS keys, without using them or making grants |
+| [`roles/kms.viewer`](#roleskmsviewer) | KMS Viewer | Reading a project's KMS keys, public keys and grants |
+| [`roles/kms.encrypter-decrypter`](#roleskmsencrypter-decrypter) | KMS Encrypter/Decrypter | A program that encrypts and decrypts with a project's KMS keys |
+| [`roles/kms.signer`](#roleskmssigner) | KMS Signer | A program that signs with a project's KMS keys |
+| [`roles/kms.grant-delegate`](#roleskmsgrant-delegate) | KMS Grant Delegate | Compute's service agent: grants that let a host decrypt with a project's KMS keys while a volume is attached there |
+| [`roles/kms.grant-issuer`](#roleskmsgrant-issuer) | KMS Grant Issuer | Storage's service agent: grants that let a worker use a key for one short job, such as formatting a volume |
+| [`roles/kms.volume-keys-agent`](#roleskmsvolume-keys-agent) | KMS Volume Keys Agent | Storage's service agent: each project's volumes key and the data keys of encrypted volumes |
+| [`roles/kms.secret-keys-agent`](#roleskmssecret-keys-agent) | KMS Secret Keys Agent | Secret Manager's service agent: each project's default Secret Manager key and the data keys of secret versions |
+| [`roles/kms.vpn-keys-agent`](#roleskmsvpn-keys-agent) | KMS VPN Keys Agent | Network's service agent: each project's VPN keys key and the data keys of VPN connections' key material |
+| [`roles/secretmanager.admin`](#rolessecretmanageradmin) | Secret Manager Admin | Full control of a project's secrets, including reading their values and deleting them for good |
 | [`roles/secretmanager.editor`](#rolessecretmanagereditor) | Secret Manager Editor | Managing a project's secrets and versions, without reading their values |
-| [`roles/secretmanager.secretAccessor`](#rolessecretmanagersecretaccessor) | Secret Manager Secret Accessor | Reading the values of secrets, for a workload |
+| [`roles/secretmanager.secretAccessor`](#rolessecretmanagersecretaccessor) | Secret Manager Secret Accessor | A workload that reads its secrets' values, and nothing else |
 | [`roles/secretmanager.viewer`](#rolessecretmanagerviewer) | Secret Manager Viewer | Reading a project's secrets and versions, never their values |
-| [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of billing accounts |
-| [`roles/billing.user`](#rolesbillinguser) | Billing Account User | Billing accounts without deleting them |
-| [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to billing accounts |
+| [`roles/objectstorage.admin`](#rolesobjectstorageadmin) | Object Storage Admin | Full control of a project's buckets |
+| [`roles/objectstorage.viewer`](#rolesobjectstorageviewer) | Object Storage Viewer | Reading a project's buckets |
+| [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
+| [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
+| [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to the organization's billing accounts |
 
 ## roles/owner
 
@@ -87,6 +93,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.vpc` | `get`, `list`, `create`, `delete` |
 | `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete`, `rotate_key` |
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
+| `objectstorage.bucket` | `get`, `list`, `create`, `delete` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `update`, `protect`, `unprotect` |
 | `pvs.volume` | `get`, `list`, `create`, `delete`, `update` |
@@ -136,6 +143,7 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `network.vpc` | `get`, `list` |
 | `network.vpn_connection` | `get`, `list` |
 | `network.vpn_gateway` | `get`, `list` |
+| `objectstorage.bucket` | `get`, `list` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list` |
 | `pvs.volume` | `get`, `list` |
@@ -355,6 +363,26 @@ Reads a project's secrets and their versions: their names, states, KMS keys, tag
 | `secretmanager.secret` | `get`, `list` |
 | `secretmanager.secret_version` | `get`, `list` |
 
+## roles/objectstorage.admin
+
+Full control of a project's buckets: creates, reads, lists and deletes them. Object Storage isn't available yet; the role is in the catalog ahead of it.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `objectstorage.bucket` | `get`, `list`, `create`, `delete` |
+
+## roles/objectstorage.viewer
+
+Reads and lists a project's buckets. An Object Storage Viewer can't create or delete a bucket. Object Storage isn't available yet; the role is in the catalog ahead of it.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `objectstorage.bucket` | `get`, `list` |
+
 ## roles/billing.administrator
 
 Full control of the organization's billing accounts: view, create, update and delete them. Whoever creates an organization holds this role org-wide.
@@ -388,6 +416,7 @@ Read-only access to the organization's billing accounts.
 ## Related
 
 - [Access model](access-model.md)
+- [Permissions](permissions.md)
 - [Assign and revoke roles](assign-roles.md)
 - [Billing access](../platform/billing/billing-access.md)
 - [`list-roles`](reference/cli.md#list-roles) and [`list-permissions`](reference/cli.md#list-permissions) commands
