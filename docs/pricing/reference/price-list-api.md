@@ -122,6 +122,7 @@ The families appear in the following order. Traffic in `gb` is counted in decima
 | `kms_request` | `kms.request` | – | `requests` |
 | `network_vpn_data_processed` | `network.vpn_data_processed` | – | `gb` |
 | `network_vpn_connection` | `network.vpn_connection` | – | `seconds` |
+| `network_load_balancer` | `network.load_balancer` | – | `seconds` |
 
 ### compute_instance
 
@@ -204,6 +205,10 @@ Traffic through a VPN gateway's tunnels, in both directions, in decimal gigabyte
 ### network_vpn_connection
 
 The time a VPN connection exists, from its creation to its deletion, whether its tunnel is up or down and including while no host can serve its VPN gateway (`UNPLACEABLE`). The Floating IP that the connection ends on is billed separately under `network_floating_ip`. VPN gateways cost nothing. The list price is 0.04 EUR per hour at this page's last review; the price list itself is authoritative. See [Site-to-site VPN](../../network/site-to-site-vpn/index.md#pricing).
+
+### network_load_balancer
+
+The time a network load balancer exists, from its creation to its deletion, whatever its state and however many zones it has a part in. Its listeners, target groups, targets and health checks are included, and there is no charge per gigabyte: the traffic it forwards is billed as VPC traffic. The Floating IPs of an internet-facing load balancer are billed separately under `network_floating_ip`.
 
 ## Response headers
 
