@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 40
 tags: [dns, errors, reference]
-last_reviewed: 2026-11-15
+last_reviewed: 2026-12-02
 ---
 
 # DNS errors
@@ -26,7 +26,7 @@ The DNS API answers with the platform's error codes, and an `origin dns` command
 
 - **Creating a hosted zone:** a domain the platform keeps for itself, a private zone named `internal` or below it, a public domain with one label or longer than 235 characters, or a used-up hosted zone quota of the project or organization.
 - **Verifying a hosted zone:** the zone is private; it has no challenge.
-- **Creating or changing a record set:** a name outside the zone, a `*` that isn't the whole leftmost label, a value its type doesn't take, a TTL outside 30 seconds to 7 days, an `AAAA` alias, an alias to a Floating IP outside the zone's project, or a used-up record set quota.
+- **Creating or changing a record set:** a name outside the zone, a `*` that isn't the whole leftmost label, a value its type doesn't take, a TTL outside 30 seconds to 7 days, an `AAAA` alias, an alias to a Floating IP or a load balancer outside the zone's project, an alias to a load balancer in a private zone, or a used-up record set quota.
 - **Attaching a zone:** the zone is public, or the VPC isn't in the zone's project. The message is the same whichever project the VPC is in.
 
 ## CONFLICT
@@ -57,7 +57,7 @@ A delete repeated with the same request id (`--request-id`, `requestId`) within 
 Send the request again after a short wait, with increasing waits between attempts.
 
 - **Verifying a hosted zone:** the domain's DNS didn't answer in time.
-- **Creating an alias record set:** the Floating IP was allocated moments ago.
+- **Creating an alias record set:** the Floating IP or load balancer was created moments ago.
 - **Attaching a zone:** the VPC was created moments ago.
 
 ## Related

@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 20
 tags: [dns, networking]
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-02
 ---
 
 # Record sets
@@ -50,6 +50,8 @@ A record set's `ttl` is how long resolvers may keep its answer, from 30 seconds 
 ## Aliases to a Floating IP
 
 An alias record set answers with the current address of a Floating IP, and follows it as it changes: you don't copy the address into the record set. The Floating IP must be in the zone's project. A Floating IP's address is an IPv4 address, so an alias is always of type `A`; an `AAAA` alias is refused. See [Point a name at a Floating IP](alias.md).
+
+An alias can follow a load balancer of the zone's project instead (`alias.loadBalancer`), in a public zone: it answers with the addresses of the load balancer's zones that are healthy now, as the load balancer's own DNS name does, at a TTL of 60 seconds.
 
 ## Changes
 

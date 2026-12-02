@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [dns, reference]
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-02
 ---
 
 # Record value formats
@@ -46,7 +46,7 @@ All of a record set's records together take at most 16 KiB on the wire. A value 
 
 ## Alias record sets
 
-An alias record set has no values: it has `alias.floatingIp` instead, and is always of type `A`. See [Point a name at a Floating IP](../record-sets/alias.md).
+An alias record set has no values: it has `alias.floatingIp` or `alias.loadBalancer` instead, and is always of type `A`. See [Point a name at a Floating IP](../record-sets/alias.md). An alias to a load balancer answers with the addresses of its zones that are healthy now, at a TTL of 60 seconds.
 
 ## Related
 
