@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 30
 tags: [quotas, reference, organizations, projects]
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-02
 ---
 
 # Limits
@@ -118,6 +118,8 @@ For volume sizes, see [Volumes](../../storage/volumes/index.md).
 | Security groups | Not readable | Security groups | Create a security group |
 | Rules per network ACL | Not readable | Rules in one network ACL | Replace a network ACL's rules |
 | Rules per security group | Not readable | Ingress and egress rules of one security group, combined | Create a security group with rules, add a rule to one, or replace its rules |
+| Load balancers | Not readable | Load balancers, 10 by default | Create a load balancer |
+| Listeners per load balancer | Not readable | Listeners of one load balancer, 10 by default | Add a listener to a load balancer |
 | Target groups | Not readable | Target groups, 20 by default | Create a target group |
 | Targets per target group | Not readable | Targets of one target group, 100 by default | Register a target with a target group |
 
@@ -129,7 +131,7 @@ For volume sizes, see [Volumes](../../storage/volumes/index.md).
 
 For the limits of site-to-site VPN that no quota changes, such as one Floating IP per VPN connection, see [Site-to-site VPN reference](../../network/site-to-site-vpn/reference.md#limits).
 
-The quotas marked "Not readable" apply per organization and aren't returned by `organisationQuota`; the refusal message states the limit. The two rule quotas and the target quota apply to each network ACL, security group or target group separately.
+The quotas marked "Not readable" apply per organization and aren't returned by `organisationQuota`; the refusal message states the limit. The two rule quotas, the target quota and the listener quota apply to each network ACL, security group, target group or load balancer separately.
 
 A launch into a subnet that assigns public IPs needs room for one more under the public IP quota. With the quota used up, the launch fails: the instance turns `FAILED` with the quota refusal as its reason, and it gets no network interface and no address. See [Default VPC](../../network/vpcs/default-vpc.md#auto-assigned-public-ips).
 
