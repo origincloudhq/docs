@@ -61,12 +61,12 @@ Requests and responses are JSON, with fields in lower camel case, such as `dnsNa
 | Record set | `projects/<project-id>/hostedZones/<zone-id>/recordSets/<record-set-id>` |
 | VPC attachment | `projects/<project-id>/hostedZones/<zone-id>/vpcAttachments/<vpc-id>` |
 
-A resource's full name is `//dns.origincloudapis.eu/` followed by its name. Every reference to another resource is a full name, in what the API takes and in what it shows: an attachment's `vpc` and the `vpc` filter, an alias's `floatingIp` or `loadBalancer`, a batch's `deletions`. A relative name or an id there is refused with `BAD_REQUEST`.
+A resource's full name is `//dns.origincloudapis.eu/` followed by its name. Every reference to another resource is a full name, in what the API takes and in what it shows: an attachment's `vpc` and the `vpc` filter, an alias's `floatingIp` or `networkLoadBalancer`, a batch's `deletions`. A relative name or an id there is refused with `BAD_REQUEST`.
 
 ## References to other resources
 
 - A project that doesn't exist is `NOT_FOUND`.
-- A `vpc`, a `floatingIp` and a `loadBalancer` must be in the zone's project: the full name of a VPC (`//network.origincloudapis.eu/projects/<project-id>/regions/<region>/vpcs/<vpc-id>`) and of a load balancer (`//network.origincloudapis.eu/projects/<project-id>/regions/<region>/loadBalancers/<load-balancer-id>`) carries its region, and that of a Floating IP its zone, so none is given separately.
+- A `vpc`, a `floatingIp` and a `networkLoadBalancer` must be in the zone's project: the full name of a VPC (`//network.origincloudapis.eu/projects/<project-id>/regions/<region>/vpcs/<vpc-id>`) and of a network load balancer (`//network.origincloudapis.eu/projects/<project-id>/regions/<region>/networkLoadBalancers/<network-load-balancer-id>`) carries its region, and that of a Floating IP its zone, so none is given separately.
 
 ## API methods
 
@@ -115,10 +115,10 @@ Paths are relative to `https://dns.origincloudapis.eu/v1beta1/`.
 | `ttl` | 30 seconds to 7 days; 300 seconds when left out. |
 | `basic.values` | The record set's own values. See [Record value formats](record-values.md). |
 | `alias.floatingIp` | The full name of the Floating IP whose address an `A` alias answers with. |
-| `alias.loadBalancer` | The full name of the load balancer whose healthy zones' addresses an `A` alias answers with, as the load balancer's own DNS name does. Only in a public zone; the record set's TTL is then 60 seconds, whatever `ttl` says. |
+| `alias.networkLoadBalancer` | The full name of the network load balancer whose healthy zones' addresses an `A` alias answers with, as the network load balancer's own DNS name does. Only in a public zone; the record set's TTL is then 60 seconds, whatever `ttl` says. |
 | `createTime`, `updateTime` | When the record set was created and last changed. |
 
-A record set has either `basic` or `alias`, never both, and an alias names either a `floatingIp` or a `loadBalancer`.
+A record set has either `basic` or `alias`, never both, and an alias names either a `floatingIp` or a `networkLoadBalancer`.
 
 ## Related
 

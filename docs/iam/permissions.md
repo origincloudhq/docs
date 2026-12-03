@@ -333,15 +333,15 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `network.target_group.update` | Update target groups | Change a target group's settings, such as its health check and tags, and register, change and deregister its targets. |
 | `network.target_group.delete` | Delete target groups | Delete a target group. |
 
-### `network.load_balancer`
+### `network.network_load_balancer`
 
 | Permission | Title | Description |
 |---|---|---|
-| `network.load_balancer.get` | View load balancers | View a load balancer and its listeners. |
-| `network.load_balancer.list` | List load balancers | List a project's load balancers. |
-| `network.load_balancer.create` | Create load balancers | Create load balancers in a project. |
-| `network.load_balancer.update` | Update load balancers | Change a load balancer's tags, and create, change and delete its listeners, which changes what traffic it forwards where. |
-| `network.load_balancer.delete` | Delete load balancers | Delete a load balancer, which stops the traffic it forwards. |
+| `network.network_load_balancer.get` | View network load balancers | View a network load balancer and its listeners. |
+| `network.network_load_balancer.list` | List network load balancers | List a project's network load balancers. |
+| `network.network_load_balancer.create` | Create network load balancers | Create network load balancers in a project. |
+| `network.network_load_balancer.update` | Update network load balancers | Change a network load balancer's tags, and create, change and delete its listeners, which changes what traffic it forwards where. |
+| `network.network_load_balancer.delete` | Delete network load balancers | Delete a network load balancer, which stops the traffic it forwards. |
 
 ## DNS (`dns`)
 

@@ -84,8 +84,8 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.floating_ip` | `get`, `list`, `create`, `attach`, `detach`, `delete` |
 | `network.interface` | `get`, `list`, `create`, `delete`, `attach` |
 | `network.internet_gateway` | `get`, `attach`, `detach` |
-| `network.load_balancer` | `get`, `list`, `create`, `update`, `delete` |
 | `network.nat_gateway` | `get`, `list`, `create`, `delete` |
+| `network.network_load_balancer` | `get`, `list`, `create`, `update`, `delete` |
 | `network.route_table` | `get`, `list`, `create`, `update`, `delete` |
 | `network.security_group` | `get`, `list`, `create`, `update`, `delete` |
 | `network.subnet` | `get`, `list`, `create`, `update`, `delete` |
@@ -134,8 +134,8 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `network.floating_ip` | `get`, `list` |
 | `network.interface` | `get`, `list` |
 | `network.internet_gateway` | `get` |
-| `network.load_balancer` | `get`, `list` |
 | `network.nat_gateway` | `get`, `list` |
+| `network.network_load_balancer` | `get`, `list` |
 | `network.route_table` | `get`, `list` |
 | `network.security_group` | `get`, `list` |
 | `network.subnet` | `get`, `list` |
