@@ -14,9 +14,9 @@ last_reviewed: 2026-12-02
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has twenty-six built-in roles. You can't create your own yet.
+Origin Cloud has twenty-six built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
 
-A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own. Custom roles aren't available yet.
+A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own, which you create and change yourself, though it can't be bound to a member yet. See [Manage custom roles](custom-roles.md).
 
 Each section lists the role's ID, where you can assign it, and every permission it grants. A role's full name is `//iam.origincloudapis.eu/` followed by its ID, such as `//iam.origincloudapis.eu/roles/iam.editor`; `origin iam get-role` and the REST API's `GetRole` take a role by its ID, and a role binding's `role`, in the CLI and the REST API, takes its full name. Permission keys have the form `<service>.<resource>.<action>`; the tables group them by `<service>.<resource>`, and [Permissions](permissions.md) says what each one allows. For how roles, scopes and permissions work together, see [Access model](access-model.md).
 
