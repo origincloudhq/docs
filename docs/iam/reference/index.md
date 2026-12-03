@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 80
 tags: [iam, reference, cli, api]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-03
 ---
 
 # IAM reference
@@ -44,7 +44,7 @@ A role is named `roles/<role>`, such as `roles/iam.editor`. A role binding takes
 |---|---|---|
 | `ListRoles`, `GetRole` | `GET /v1beta1/roles`, `GET /v1beta1/roles/<role>` | The built-in roles. Needs no permission. |
 | `ListRoles`, `GetRole` | `GET /v1beta1/organizations/<org-id>/roles`, `GET /v1beta1/projects/<project-id>/roles`, and `…/roles/<role-id>` | An organization's or a project's custom roles, deleted ones until they are purged when `showDeleted` is set. Needs `iam.role.list` or `iam.role.get`. See [Manage custom roles](../custom-roles.md). |
-| `CreateRole`, `UpdateRole`, `DeleteRole`, `UndeleteRole` | `POST …/roles?roleId=<role-id>`, `PATCH …/roles/<role-id>`, `DELETE …/roles/<role-id>`, `POST …/roles/<role-id>:undelete` | Create, change, delete and restore a custom role. Needs `iam.role.create`, `update`, `delete` or `undelete` on its organization or project. |
+| `CreateRole`, `UpdateRole`, `DeleteRole`, `UndeleteRole` | `POST …/roles?roleId=<role-id>`, `PATCH …/roles/<role-id>`, `DELETE …/roles/<role-id>`, `POST …/roles/<role-id>:undelete` | Create, change, delete and restore a custom role. Needs `iam.role.create`, `update`, `delete` or `undelete` on its organization or project; adding permissions to a role or restoring one also needs those permissions there ([Adding permissions needs you to hold them](../custom-roles.md#adding-permissions-needs-you-to-hold-them)). |
 | `ListPermissions`, `GetPermission` | `GET /v1beta1/permissions`, `GET /v1beta1/permissions/<key>` | Every permission, with its `title` and `description`; see [Permissions](../permissions.md). Needs no permission. |
 | `TestIamPermissions` | `POST /v1beta1/organizations/<org-id>:testIamPermissions`, `POST /v1beta1/projects/<project-id>:testIamPermissions` | Which of the permissions you send you hold there, or, with `fullResourceName`, on one resource there. See [Check access](../check-access.md#using-the-api). |
 | `ListRoleBindings`, `GetRoleBinding` | `GET /v1beta1/organizations/<org-id>/roleBindings` | The organization's role bindings, active and pending, each with its `state`, each with its `resources`, optionally one member's, one project's or one service account's, or those that apply to one `resource`. A pending binding's `member` is `user:<email>`, which `member` filters by too. `organizations/-` lists your own active bindings, in every organization. See [Pending role bindings](../assign-roles.md#pending-role-bindings). |
