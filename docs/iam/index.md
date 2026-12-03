@@ -34,6 +34,9 @@ A principal is a user, a service account, or a service agent: the identity one o
 **Built-in roles**  
 Owner, Viewer, IAM Editor and three billing roles, each with a fixed set of permissions. See [Built-in roles](roles.md).
 
+**Custom roles**  
+Your own roles, put together from the permission catalog, in an organization or one of its projects; a deleted one can be restored for 7 days. They can't be bound to members yet. See [Manage custom roles](custom-roles.md).
+
 **Permissions**  
 Every permission the platform checks, with a title and a sentence on what it allows. See [Permissions](permissions.md).
 
@@ -68,7 +71,7 @@ The IAM REST API at `https://iam.origincloudapis.eu`. See [Use the REST APIs](..
 
 ## Limitations
 
-- Custom roles aren't supported. You can assign and revoke the built-in roles only.
+- Custom roles can't be bound yet. You can create and manage them, but assign and revoke the built-in roles only.
 - Groups aren't supported. You assign a role to each user, service account or organization on its own.
 - Role assignments are unconditional. You can't restrict a grant to a time window or an extra attribute check.
 - A service account's access is the union of its roles. You can't narrow one credential to a subset of what its roles allow.

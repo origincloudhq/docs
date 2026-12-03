@@ -89,11 +89,12 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 
 | Permission | Title | Description |
 |---|---|---|
-| `iam.role.get` | View roles | Reserved for reading roles; no operation checks it today, as reading the built-in roles needs no permission. |
-| `iam.role.list` | List roles | Reserved for listing roles; no operation checks it today, as listing the built-in roles needs no permission. |
-| `iam.role.update` | Update roles | Reserved for changing roles; no operation checks it today. |
-| `iam.role.create` | Create roles | Reserved for creating roles; no operation checks it today. |
-| `iam.role.delete` | Delete roles | Reserved for deleting roles; no operation checks it today. |
+| `iam.role.get` | View custom roles | View an organization's or a project's custom roles, deleted ones included until they are purged; reading the predefined roles needs no permission. |
+| `iam.role.list` | List custom roles | List an organization's or a project's custom roles, deleted ones included when asked; listing the predefined roles needs no permission. |
+| `iam.role.update` | Update custom roles | Change a custom role's display name, description and permissions; predefined roles can't be changed. |
+| `iam.role.create` | Create custom roles | Create a custom role in an organization or a project, holding any of the catalog's permissions. |
+| `iam.role.delete` | Delete custom roles | Delete a custom role, which is kept for 7 days, during which it can be undeleted, and then purged. |
+| `iam.role.undelete` | Undelete custom roles | Restore a deleted custom role before it is purged, 7 days after it was deleted. |
 | `iam.role.assign` | Grant roles | Grant a role to a member, change a role binding and look up users by email address; granting a role also needs every permission the role holds. |
 | `iam.role.revoke` | Revoke roles | Delete a role binding, taking the role away from its member; revoking a role also needs every permission the role holds. |
 
