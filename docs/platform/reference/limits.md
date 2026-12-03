@@ -87,6 +87,8 @@ Free up usage, raise or clear the project budget, or ask Origin Cloud support fo
 
 Stopped instances count against both quotas until you terminate them. Changing an instance to a smaller type is never refused by quota. A launch also counts the instance's root volume against the storage quota and, in a subnet that assigns public IPs, its public address against the public IP quota.
 
+An instance holds at most 5 [health checks](../../compute/instances/service-health-checks.md). The sixth create is refused with `BAD_REQUEST` naming `quota`. Support can raise the limit for your organization, up to 10 per instance. It isn't returned by `organisationQuota`.
+
 For instance type sizes and the root disk size rules, see [Instance types](../../compute/instances/instance-types.md) and [Launch an instance](../../compute/instances/launch.md).
 
 ## Storage
