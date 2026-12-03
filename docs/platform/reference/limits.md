@@ -118,8 +118,8 @@ For volume sizes, see [Volumes](../../storage/volumes/index.md).
 | Security groups | Not readable | Security groups | Create a security group |
 | Rules per network ACL | Not readable | Rules in one network ACL | Replace a network ACL's rules |
 | Rules per security group | Not readable | Ingress and egress rules of one security group, combined | Create a security group with rules, add a rule to one, or replace its rules |
-| Load balancers | Not readable | Load balancers, 10 by default | Create a load balancer |
-| Listeners per load balancer | Not readable | Listeners of one load balancer, 10 by default | Add a listener to a load balancer |
+| Network load balancers | Not readable | Network load balancers, 10 by default | Create a network load balancer |
+| Listeners per network load balancer | Not readable | Listeners of one network load balancer, 10 by default | Add a listener to a network load balancer |
 | Target groups | Not readable | Target groups, 20 by default | Create a target group |
 | Targets per target group | Not readable | Targets of one target group, 100 by default | Register a target with a target group |
 
