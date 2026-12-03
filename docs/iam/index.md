@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, iam, roles]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-03
 ---
 
 # What is Origin Cloud IAM?
@@ -71,7 +71,7 @@ The IAM REST API at `https://iam.origincloudapis.eu`. See [Use the REST APIs](..
 
 ## Limitations
 
-- Custom roles can't be bound yet. You can create and manage them, but assign and revoke the built-in roles only.
+- A binding of a custom role grants nothing yet. You can create, manage and bind custom roles, but permission checks count only built-in roles for now. See [Manage custom roles](custom-roles.md#bind-a-custom-role).
 - Groups aren't supported. You assign a role to each user, service account or organization on its own.
 - Role assignments are unconditional. You can't restrict a grant to a time window or an extra attribute check.
 - A service account's access is the union of its roles. You can't narrow one credential to a subset of what its roles allow.

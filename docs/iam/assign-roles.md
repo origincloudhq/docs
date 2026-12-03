@@ -1,12 +1,12 @@
 ---
 id: assign-roles
 title: Assign and revoke roles
-description: Bind a built-in role to a user, an email address or a service account org-wide or for one project, add or remove the resources a binding is limited to, and delete the binding to revoke it.
+description: Bind a built-in or custom role to a user, an email address or a service account org-wide or in one project, change a binding's resources, and revoke it.
 page_type: task
 parent: home
 nav_order: 30
 tags: [iam, roles, cli, api]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-03
 ---
 
 # Assign and revoke roles
@@ -31,7 +31,7 @@ Assign a role to give a user or service account access, and revoke it to take th
    origin iam list-roles
    ```
 
-   For the permissions of each role, see [Built-in roles](roles.md).
+   For the permissions of each role, see [Built-in roles](roles.md). To bind a role you made yourself, use its full name, such as `//iam.origincloudapis.eu/organizations/<org-id>/roles/deployer`. An organization's custom role can be bound anywhere in the organization. A project's custom role can be bound only in that project. See [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
 2. Bind the role to the member. Omit `--project` for an org-wide binding.
 
@@ -59,6 +59,7 @@ The platform refuses the binding, and changes nothing, in these cases:
 - The member already holds the role at that scope, with or without a list of resources: [`CONFLICT`](../platform/reference/errors.md#conflict), naming the binding they hold. A retry of the command with the same `--request-id` within a day returns the binding the first one created instead.
 - The role has permissions you don't hold yourself at that scope: [`FORBIDDEN`](../platform/reference/errors.md#forbidden).
 - The member is a deleted service account: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request).
+- The role is a custom role of another organization, or doesn't exist: [`NOT_FOUND`](../platform/reference/errors.md#not_found). A project's custom role bound outside its project: `BAD_REQUEST`. A deleted custom role: `FAILED_PRECONDITION`. See [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
 ## Revoke a role
 
