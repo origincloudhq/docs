@@ -53,6 +53,7 @@ An alias record set answers with the current address of a Floating IP, and follo
 
 An alias can follow a network load balancer of the zone's project instead (`alias.networkLoadBalancer`), in a public zone: it answers with the addresses of the network load balancer's zones that are healthy now, as the network load balancer's own DNS name does, at a TTL of 60 seconds.
 
+
 ## Changes
 
 A change is recorded when its call answers, and answered wherever the zone is served. An update replaces what you give it: the `ttl`, the `basic` values or the `alias` (`--ttl`, `--basic-json` or `--alias` with `origin dns update-record-set`, or `updateMask` in the API, where `*` names all of them). Giving `basic` values to an alias record set, or an `alias` to one with values, replaces the kind it had.

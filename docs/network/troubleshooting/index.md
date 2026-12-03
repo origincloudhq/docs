@@ -7,7 +7,7 @@ page_type: troubleshooting
 parent: home
 nav_order: 60
 tags: [networking, troubleshooting]
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-03
 ---
 
 # Troubleshoot Network
@@ -71,6 +71,7 @@ last_reviewed: 2026-12-01
 5. Run the delete again.
 
 `delete-vpc` is also refused while the VPC has a VPN gateway. Delete each gateway's connections, the routes to it and the gateway first; see [Delete a site-to-site VPN](../site-to-site-vpn/delete.md).
+
 
 ## A connection to a Floating IP from inside the VPC hangs
 
