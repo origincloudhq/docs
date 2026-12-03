@@ -36,7 +36,7 @@ Each operation needs a permission on the role's organization or project. A permi
 | Delete (`DeleteRole`) | `iam.role.delete` |
 | Restore (`UndeleteRole`) | `iam.role.undelete` |
 
-Owner holds all six. `iam.role.delete` doesn't include `iam.role.undelete`. Reading and listing the built-in roles needs no permission. For what each permission allows, see [Permissions](permissions.md).
+Owner holds all six. `iam.role.delete` doesn't include `iam.role.undelete`. Changing a role's permissions and restoring a role also need the permissions themselves; see [Adding permissions needs you to hold them](#adding-permissions-needs-you-to-hold-them). Reading and listing the built-in roles needs no permission. For what each permission allows, see [Permissions](permissions.md).
 
 ## Create a custom role
 
@@ -99,6 +99,17 @@ curl -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/js
 
 The answer is the role with a new `etag` and `updateTime`. The platform refuses with `CONFLICT` an `etag` that is no longer the role's, so read the role again and retry; without an `etag`, the change applies whatever the role's version. It also refuses with `CONFLICT` a deleted role (restore it first) and a built-in role, and with `BAD_REQUEST` a missing `updateMask` or one that names another field. The values are checked as on create.
 
+### Adding permissions needs you to hold them
+
+A role's permissions go to everyone the role is granted to. So that changing a role can't hand out more than its editor has, you can add to a role only the permissions you hold yourself, at the role's organization or project:
+
+- **An organization's role**: you must hold each permission you add through a role granted to you on the whole organization.
+- **A project's role**: you must hold each permission you add through a role granted to you on the whole organization or on that project.
+
+A role granted to you on one service account, or narrowed to a list of resources, doesn't count. It is the same rule that lets you [grant only roles within your own permissions](assign-roles.md).
+
+If you are missing any permission you add, the platform refuses the change with [`FORBIDDEN`](../platform/reference/errors.md#forbidden). The message lists each missing permission, and the role stays as it was. Only the permissions you add are checked. You can remove a permission you don't hold, or change only the display name or description, with `iam.role.update` alone.
+
 ## Delete and restore a custom role
 
 `DeleteRole` deletes a role. It becomes `DELETED` at once, with a `deleteTime` and a `purgeTime` 7 days later:
@@ -128,7 +139,7 @@ Until its `purgeTime`, a deleted role:
 - keeps its ID, which no new role can use;
 - counts towards its organization's or project's 300.
 
-`UndeleteRole` restores it, `ACTIVE` and as it was:
+`UndeleteRole` restores it, `ACTIVE` and as it was. A restored role gives its permissions back to everyone it is granted to, so you must also hold every permission it carries, as if [adding each one](#adding-permissions-needs-you-to-hold-them). If you are missing any, the platform refuses with `FORBIDDEN`, naming them, and the role stays deleted:
 
 ```sh
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
