@@ -148,7 +148,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
   https://iam.origincloudapis.eu/v1beta1/organizations/<org-id>/roles/deployer:undelete -d '{}'
 ```
 
-After its `purgeTime` the role is purged, for good: `GetRole` and `UndeleteRole` answer [`NOT_FOUND`](../platform/reference/errors.md#not_found), it is no longer listed or counted, and its ID can be used again. This holds from the moment `purgeTime` passes; the platform removes the role's record shortly after. Deleting a deleted role succeeds and changes nothing; restoring a role that isn't deleted is refused with `CONFLICT`. A built-in role can't be deleted or restored: both are refused with `CONFLICT`.
+After its `purgeTime` the role is purged, for good: `GetRole` and `UndeleteRole` answer [`NOT_FOUND`](../platform/reference/errors.md#not_found), it is no longer listed or counted, and its ID can be used again. This holds from the moment `purgeTime` passes; the platform removes the role's record shortly after, together with every [binding](#bind-a-custom-role) of the role, org-wide, in a project or limited to resources, and every [pending role binding](assign-roles.md#pending-role-bindings) of it. A new role created with the purged role's ID starts with none of them. Deleting a deleted role succeeds and changes nothing; restoring a role that isn't deleted is refused with `CONFLICT`. A built-in role can't be deleted or restored: both are refused with `CONFLICT`.
 
 ## Bind a custom role
 
@@ -178,7 +178,7 @@ The platform refuses the binding, and changes nothing, in these cases:
 - The binding is on one service account and the role holds a permission that doesn't act on one service account: `BAD_REQUEST`. Only `iam.service_account.get_access_token` does.
 - The role holds a permission that you don't hold yourself at the binding's scope: [`FORBIDDEN`](../platform/reference/errors.md#forbidden). The check uses the role's permissions as they are now. A custom role that you hold counts with its current permissions, and with none while it is deleted.
 
-A binding of a deleted role stays until you delete it, and you can still delete it. A custom role is never the organization's owner, even one with every permission of `roles/owner`. Only an org-wide `roles/owner` binding keeps the organization from losing its [last owner](access-model.md#the-last-owner-is-protected).
+A binding of a deleted role stays until you delete it or the role is purged, and you can still delete it. While the role is deleted, its bindings and pending bindings stay; restoring the role within its 7 days keeps them as they were. A custom role is never the organization's owner, even one with every permission of `roles/owner`. Only an org-wide `roles/owner` binding keeps the organization from losing its [last owner](access-model.md#the-last-owner-is-protected).
 
 ## When the project or organization is deleted
 
@@ -192,6 +192,8 @@ To keep a role's permissions, create a role with the same permissions in another
 ## Audit
 
 Each create, change, delete and restore is recorded in the organization's [audit log](audit-log.md) as `iam.role.create`, `iam.role.update`, `iam.role.delete` or `iam.role.undelete`. A role removed for good is recorded as `iam.role.purge`, with a `reason` in its details: `purge time reached`, with the platform as the actor; `project deleted` or `organization deleted`, with whoever deleted the project or organization as the actor. The entry's target is the role's full name, such as `//iam.origincloudapis.eu/organizations/<org-id>/roles/deployer`, and a project's role is recorded under its project.
+
+Each binding a purge removes is recorded as `iam.role.revoke`, and each pending role binding as `iam.role_binding.withdraw`, with the platform as the actor and `role purged` as the `reason` in its details. The details name the role, so you can find what a purge removed.
 
 ## Related
 
