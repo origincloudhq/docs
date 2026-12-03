@@ -175,6 +175,16 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `compute.key_pair.delete` | Delete key pairs | Delete an SSH key pair. |
 | `compute.key_pair.update` | Update key pairs | Change an SSH key pair's tags. |
 
+### `compute.health_check`
+
+| Permission | Title | Description |
+|---|---|---|
+| `compute.health_check.get` | View health checks | View a health check of an instance and its settings. |
+| `compute.health_check.list` | List health checks | List an instance's health checks. |
+| `compute.health_check.create` | Create health checks | Create a health check that probes a service on one of an instance's addresses. |
+| `compute.health_check.delete` | Delete health checks | Delete a health check of an instance. |
+| `compute.health_check.update` | Update health checks | Change a health check's protocol, target, interval, timeout or thresholds. |
+
 ### `compute.launch_template`
 
 | Permission | Title | Description |

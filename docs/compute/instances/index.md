@@ -44,6 +44,9 @@ The size of an instance: its vCPU count and memory, from a catalog of types. See
 **Health checks**  
 What the platform observes about a running instance, separate from its status, and whether a problem is the platform's or yours. See [Instance health checks](health-checks.md).
 
+**Service health checks**  
+Checks you define on an instance, each probing a TCP or HTTP service on one of its IPv4 addresses. See [Define a health check for a service on an instance](service-health-checks.md).
+
 **Machine failure**  
 What happens to an instance when the physical machine under it fails or is taken out of service. See [When the machine under an instance fails](host-failure.md).
 
@@ -58,11 +61,12 @@ What the platform sets up inside the guest: the login user, time synchronization
 - [Choose what a guest shutdown does](shutdown-behavior.md): stop the instance, or terminate it
 - [Change an instance's type](change-type.md)
 - [Run an instance as a service account](service-account.md)
+- [Define a health check for a service on an instance](service-health-checks.md)
 - [Terminate an instance](terminate.md)
 
 ## Limits and quotas
 
-Launching an instance counts against your instance-count and vCPU quotas, at both the organization and the project level. See [Limits](../../platform/reference/limits.md#compute).
+Launching an instance counts against your instance-count and vCPU quotas, at both the organization and the project level. An instance holds at most 5 health checks. See [Limits](../../platform/reference/limits.md#compute).
 
 ## Related
 
