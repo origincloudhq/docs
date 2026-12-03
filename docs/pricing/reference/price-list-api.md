@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 10
 tags: [reference, pricing, api]
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-03
 ---
 
 # Price list API
@@ -123,6 +123,7 @@ The families appear in the following order. Traffic in `gb` is counted in decima
 | `network_vpn_data_processed` | `network.vpn_data_processed` | – | `gb` |
 | `network_vpn_connection` | `network.vpn_connection` | – | `seconds` |
 | `network_load_balancer` | `network.load_balancer` | – | `seconds` |
+| `health_check` | `health_check.<interval_class>` | `interval_class` | `seconds` |
 
 ### compute_instance
 
@@ -210,6 +211,10 @@ The time a VPN connection exists, from its creation to its deletion, whether its
 
 The time a network load balancer exists, from its creation to its deletion, whatever its state and however many zones it has a part in. Its listeners, target groups, targets and health checks are included, and there is no charge per gigabyte: the traffic it forwards is billed as VPC traffic. The Floating IPs of an internet-facing load balancer are billed separately under `network_floating_ip`.
 
+
+### health_check
+
+The time a health check you define on an instance exists while the instance is running, priced per interval class: `health_check.interval_30s` for a check every 30 seconds and `health_check.interval_10s` for one every 10 seconds. A check isn't billed while its instance is stopped. Changing a check's interval moves it to the other class's price from that moment. The health checks of a load balancer's target groups are included in the load balancer's price. See [Service health checks](../../compute/instances/service-health-checks.md#what-a-health-check-costs).
 
 ## Response headers
 
