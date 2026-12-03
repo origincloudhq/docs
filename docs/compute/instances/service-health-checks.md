@@ -22,7 +22,7 @@ projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks/<health-
 The platform's own checks of an instance are a different thing. They report whether the platform keeps the instance reachable, and you don't define them. See [Instance health checks](health-checks.md).
 
 > [!NOTE]
-> Probe results aren't reported yet. You can define, change and delete health checks now; their results will appear on the health check when probing starts.
+> Probe results aren't reported yet. Your instance's host already probes its checks while the instance runs, from `169.254.169.254`; the results will appear on the health check once they are reported.
 
 ## Before you begin
 
