@@ -2,7 +2,7 @@
 id: custom-roles
 title: Manage custom roles
 nav_title: Custom roles
-description: Create your own roles from the permission catalog in an organization or a project, list and change them, and delete or restore them within 7 days.
+description: Create your own roles from the permission catalog in an organization or a project, bind them, change them, and delete or restore them within 7 days.
 page_type: task
 parent: home
 nav_order: 22
@@ -19,7 +19,9 @@ A custom role is a named set of permissions that you put together yourself, from
 
 The built-in roles stay `roles/<role>`; see [Built-in roles](roles.md). A custom role has the same shape as a built-in one: a display name, a description and a list of permissions.
 
-> **Not yet available:** binding a custom role to a member. Today you can create, read, list, change, delete and restore custom roles, but a role binding still takes a built-in role only.
+You can bind a custom role to a member as you bind a built-in one; see [Bind a custom role](#bind-a-custom-role).
+
+> **Not yet available:** a binding of a custom role doesn't grant the role's permissions yet. You can create such a binding, but permission checks and `TestIamPermissions` don't count it until custom roles are enforced. Until then, the binding grants nothing.
 
 Custom roles are managed through the REST API at `https://iam.origincloudapis.eu`; see the [IAM reference](reference/index.md#rest-api). The examples use `$TOKEN` for an access token, as in [Use the REST APIs](../platform/access/api.md).
 
@@ -148,6 +150,36 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 
 After its `purgeTime` the role is purged, for good: `GetRole` and `UndeleteRole` answer [`NOT_FOUND`](../platform/reference/errors.md#not_found), it is no longer listed or counted, and its ID can be used again. This holds from the moment `purgeTime` passes; the platform removes the role's record shortly after. Deleting a deleted role succeeds and changes nothing; restoring a role that isn't deleted is refused with `CONFLICT`. A built-in role can't be deleted or restored: both are refused with `CONFLICT`.
 
+## Bind a custom role
+
+A role binding takes a custom role's full name in `role`, such as `//iam.origincloudapis.eu/organizations/<org-id>/roles/deployer`, the same way it takes a built-in role's; see [Assign and revoke roles](assign-roles.md). Where the role can be bound depends on its parent:
+
+| Role | Can be bound |
+|---|---|
+| An organization's, `organizations/<org-id>/roles/<role-id>` | Org-wide, in any of the organization's projects, limited to resources in them, or on one service account |
+| A project's, `projects/<project-id>/roles/<role-id>` | In that project only, on its whole scope or limited to resources in it |
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://iam.origincloudapis.eu/v1beta1/organizations/<org-id>/roleBindings \
+  -d '{"member": "//iam.origincloudapis.eu/users/<user-id>",
+       "role": "//iam.origincloudapis.eu/projects/<project-id>/roles/deployer",
+       "project": "//resourcemanager.origincloudapis.eu/projects/<project-id>"}'
+```
+
+You can also bind an organization's role to an email address that has no account yet, as a [pending role binding](assign-roles.md#pending-role-bindings). A project's role can't be, as a pending binding is org-wide.
+
+The platform refuses the binding, and changes nothing, in these cases:
+
+- The role is another organization's, or doesn't exist: [`NOT_FOUND`](../platform/reference/errors.md#not_found). The answer is the same in both cases.
+- A project's role is bound outside its project: org-wide, in another project, on a service account, or as a pending binding. The platform answers [`BAD_REQUEST`](../platform/reference/errors.md#bad_request) on the field `roleBinding.role`.
+- The role is deleted: `CONFLICT`, which the REST API answers as `FAILED_PRECONDITION`. Restore it first. Changing the resources of an existing binding of a deleted role is refused the same way.
+- The member is a platform service agent: `BAD_REQUEST`. A service agent holds only the built-in roles its service needs.
+- The binding is on one service account and the role holds a permission that doesn't act on one service account: `BAD_REQUEST`. Only `iam.service_account.get_access_token` does.
+- The role holds a permission that you don't hold yourself at the binding's scope: [`FORBIDDEN`](../platform/reference/errors.md#forbidden). The check uses the role's permissions as they are now. A custom role that you hold counts with its current permissions, and with none while it is deleted.
+
+A binding of a deleted role stays until you delete it, and you can still delete it. A custom role is never the organization's owner, even one with every permission of `roles/owner`. Only an org-wide `roles/owner` binding keeps the organization from losing its [last owner](access-model.md#the-last-owner-is-protected).
+
 ## When the project or organization is deleted
 
 A custom role belongs to its organization or project and goes with it, with no 7 days to restore it:
@@ -165,4 +197,5 @@ Each create, change, delete and restore is recorded in the organization's [audit
 
 - [Built-in roles](roles.md): the roles Origin Cloud manages
 - [Permissions](permissions.md): every permission a role can hold
+- [Assign and revoke roles](assign-roles.md): bind a role to a member
 - [Access model](access-model.md): how roles, scopes and permissions work together
