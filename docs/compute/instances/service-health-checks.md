@@ -113,6 +113,12 @@ curl -sS -X DELETE \
 
 You don't need to delete an instance's health checks before you terminate it. They're deleted with the instance when it reaches `TERMINATED`.
 
+## What a health check costs
+
+A health check is billed per hour, by the second, for the time it exists while its instance is running. Its interval sets the price: a check every 10 seconds costs more than one every 30 seconds. While the instance is stopped, its checks aren't probed and cost nothing. When you change a check's interval, the other interval's price applies from that moment. The prices are on the [price list](../../pricing/reference/price-list-api.md#health_check), under the `health_check` family.
+
+The health checks of a load balancer's target groups aren't billed per check: the load balancer's price includes them.
+
 ## Related
 
 - [Instance health checks](health-checks.md): the platform's own checks of an instance
