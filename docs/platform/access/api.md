@@ -8,7 +8,7 @@ parent: access
 nav_order: 20
 tags: [api, getting-started]
 related: [access-cli, reference-errors]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-03
 ---
 
 # Use the REST APIs
@@ -38,6 +38,7 @@ Each service answers at its own host. A path starts with the API version, `/v1be
 | `https://observability.origincloudapis.eu` | Metrics |
 | `https://location.origincloudapis.eu` | Regions and zones |
 | `https://sts.origincloudapis.eu` | The security token service, which exchanges a credential for an access token |
+
 
 A request and a response are JSON, with `lowerCamelCase` field names. Each guide lists its service's methods with their HTTP method and path, for example [IAM reference](../../iam/reference/index.md#rest-api) and [Billing REST API](../billing/rest-api.md).
 

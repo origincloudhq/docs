@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 50
 tags: [networking, reference, cli, api]
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-03
 ---
 
 # Network reference
@@ -60,6 +60,7 @@ The Network API answers at `https://network.origincloudapis.eu`. It's a preview 
 | VPN connection | `vpnConnections`; `POST <name>:rotateKey` rotates its key |
 
 Customer gateways are regional; VPN gateways and VPN connections are zonal. See [Site-to-site VPN reference](../site-to-site-vpn/reference.md#rest-resources).
+
 
 VPCs, resolver policies and their associations, Internet Gateways, route tables, routes, ACLs, ACL rules, security groups and their rules are regional. Subnets, interfaces, NAT gateways, Floating IPs and their associations are zonal, as in the CLI.
 

@@ -210,6 +210,7 @@ The time a VPN connection exists, from its creation to its deletion, whether its
 
 The time a network load balancer exists, from its creation to its deletion, whatever its state and however many zones it has a part in. Its listeners, target groups, targets and health checks are included, and there is no charge per gigabyte: the traffic it forwards is billed as VPC traffic. The Floating IPs of an internet-facing load balancer are billed separately under `network_floating_ip`.
 
+
 ## Response headers
 
 | Header | Value |

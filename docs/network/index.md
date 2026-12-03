@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, networking, vpc]
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-03
 ---
 
 # What is Origin Cloud Network?
@@ -44,6 +44,7 @@ Internet Gateways, route tables, NAT gateways and Floating IPs decide whether an
 **Traffic control**  
 Stateful security groups on each network interface and stateless network ACLs on each subnet. See [Traffic control](traffic-control/index.md).
 
+
 **Site-to-site VPN**  
 Encrypted IPsec or WireGuard tunnels between a VPC and your office or data center. See [Site-to-site VPN](site-to-site-vpn/index.md).
 
@@ -57,6 +58,7 @@ The `origin network` command group, with a command for each resource and for the
 
 **REST API**  
 VPCs, subnets, network interfaces, gateways, route tables, Floating IPs, ACLs, security groups and resolver policies at `https://network.origincloudapis.eu`. See [Use the REST APIs](../platform/access/api.md) and the [Network reference](reference/index.md#rest-api).
+
 
 ## When to use Network
 
@@ -73,6 +75,7 @@ Network doesn't connect two VPCs to each other. Over IPv4, traffic between the i
 ## Pricing
 
 VPCs, subnets, route tables, ACLs, security groups and resolver policies cost nothing by themselves. Floating IPs and NAT gateways are billed while you hold them, and traffic from your VPC to the internet is billed. Allocating a Floating IP and creating a NAT gateway require a payment method; see [Add a payment method](../platform/billing/payment-method.md). For prices, see [Pricing](../pricing/index.md).
+
 
 VPN connections are billed per hour from creation to deletion, and traffic through their tunnels per GB, on top of the Floating IP each connection holds; VPN gateways and customer gateways cost nothing. See [Site-to-site VPN](site-to-site-vpn/index.md#pricing).
 

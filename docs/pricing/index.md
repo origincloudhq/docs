@@ -14,6 +14,7 @@ last_reviewed: 2026-12-01
 
 Origin Cloud publishes the current list price of every billable product in one public price list: instance types, volume storage classes, snapshots, host-local drives, Floating IPs, NAT gateways, site-to-site VPN connections, network traffic, observability, and DNS. You read it over HTTP, without an account or an access token. Use it to estimate costs before you launch anything, or to show current prices on your own website.
 
+
 ## How the price list is organized
 
 The following diagram shows how one request to the price list endpoint returns product families, each holding the prices for its products.
