@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 22
 tags: [iam, roles, api]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-03
 ---
 
 # Manage custom roles
@@ -111,12 +111,14 @@ curl -X DELETE -H "Authorization: Bearer $TOKEN" \
 ```mermaid
 stateDiagram-v2
     accTitle: A custom role's lifecycle
-    accDescr: A role is active until deleted; a deleted role can be restored until its purge time, after which it is gone.
+    accDescr: A role is active until deleted; a deleted role can be restored until its purge time, after which it is gone. Deleting its project or organization removes it at once, deleted or not.
     [*] --> ACTIVE: CreateRole
     ACTIVE --> ACTIVE: UpdateRole
     ACTIVE --> DELETED: DeleteRole
     DELETED --> ACTIVE: UndeleteRole, before purgeTime
     DELETED --> [*]: purgeTime passes
+    ACTIVE --> [*]: project or organization deleted
+    DELETED --> [*]: project or organization deleted
 ```
 
 Until its `purgeTime`, a deleted role:
@@ -133,11 +135,20 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
   https://iam.origincloudapis.eu/v1beta1/organizations/<org-id>/roles/deployer:undelete -d '{}'
 ```
 
-After its `purgeTime` the role is gone: `GetRole` and `UndeleteRole` answer [`NOT_FOUND`](../platform/reference/errors.md#not_found), it is no longer listed or counted, and its ID can be used again. Deleting a deleted role succeeds and changes nothing; restoring a role that isn't deleted is refused with `CONFLICT`. A built-in role can't be deleted or restored: both are refused with `CONFLICT`.
+After its `purgeTime` the role is purged, for good: `GetRole` and `UndeleteRole` answer [`NOT_FOUND`](../platform/reference/errors.md#not_found), it is no longer listed or counted, and its ID can be used again. This holds from the moment `purgeTime` passes; the platform removes the role's record shortly after. Deleting a deleted role succeeds and changes nothing; restoring a role that isn't deleted is refused with `CONFLICT`. A built-in role can't be deleted or restored: both are refused with `CONFLICT`.
+
+## When the project or organization is deleted
+
+A custom role belongs to its organization or project and goes with it, with no 7 days to restore it:
+
+- Deleting a project removes the project's custom roles, deleted ones included.
+- Deleting an organization removes its own custom roles and any its projects still hold.
+
+To keep a role's permissions, create a role with the same permissions in another organization or project before you delete it.
 
 ## Audit
 
-Each create, change, delete and restore is recorded in the organization's [audit log](audit-log.md) as `iam.role.create`, `iam.role.update`, `iam.role.delete` or `iam.role.undelete`. The entry's target is the role's full name, such as `//iam.origincloudapis.eu/organizations/<org-id>/roles/deployer`, and a project's role is recorded under its project.
+Each create, change, delete and restore is recorded in the organization's [audit log](audit-log.md) as `iam.role.create`, `iam.role.update`, `iam.role.delete` or `iam.role.undelete`. A role removed for good is recorded as `iam.role.purge`, with a `reason` in its details: `purge time reached`, with the platform as the actor; `project deleted` or `organization deleted`, with whoever deleted the project or organization as the actor. The entry's target is the role's full name, such as `//iam.origincloudapis.eu/organizations/<org-id>/roles/deployer`, and a project's role is recorded under its project.
 
 ## Related
 

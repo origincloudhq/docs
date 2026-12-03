@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 70
 tags: [iam, audit, api]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-03
 ---
 
 # Audit log
@@ -15,7 +15,7 @@ The audit log records changes to access in your organization, and the organizati
 
 ## What's recorded
 
-The audit log records these twenty-six actions. Each one is recorded when the change succeeds.
+The audit log records these thirty-one actions. Each one is recorded when the change succeeds.
 
 | Action | Recorded when | Target |
 |---|---|---|
@@ -28,6 +28,11 @@ The audit log records these twenty-six actions. Each one is recorded when the ch
 | `iam.role_binding.activate` | A pending role binding becomes active when its address's verified account signs in with a client that activates pending bindings, such as the console, or calls `ActivatePendingRoleBindings`. The actor is whoever created the binding | The new user; `details` holds the `role` and the `binding`'s full name, `//iam.origincloudapis.eu/organizations/…/roleBindings/…`, which is the same as before it activated. An activation that grants nothing because the account already holds the role org-wide in a binding limited to a list of resources has outcome `FAILED`, and `details` names that binding as `held_in` |
 | `iam.role_binding.update` | A role binding's list of resources is changed with `UpdateRoleBinding` in the REST API; not recorded when the new list is the old one | The binding's member; `details` holds the `role`, the `binding`'s full name, its new list as `resources` (empty for its whole scope), and the entries added and removed as `resources_added` and `resources_removed` |
 | `iam.role_binding.withdraw` | A pending role binding is deleted with `DeleteRoleBinding` in the REST API | The email address; `details` holds the `role` and the `binding`'s full name |
+| `iam.role.create` | A [custom role](custom-roles.md) is created | The role's full name, `//iam.origincloudapis.eu/organizations/…/roles/…` or `//iam.origincloudapis.eu/projects/…/roles/…`; `details` holds its `display_name`, `description` and `permissions` |
+| `iam.role.update` | A custom role is changed | The role's full name; `details` holds its new contents and the `update_mask` |
+| `iam.role.delete` | A custom role is deleted | The role's full name; `details` holds its `purge_time` |
+| `iam.role.undelete` | A deleted custom role is restored | The role's full name |
+| `iam.role.purge` | A custom role is removed for good: its purge time passed (the platform is the actor), or its project or organization was deleted | The role's full name; `details` holds the `reason`: `purge time reached`, `project deleted` or `organization deleted` |
 | `iam.service_account.create` | A service account is created | The service account's principal |
 | `iam.service_account.revoke` | A service account is revoked | The service account's principal |
 | `iam.service_account_key.create` | A key is created for a service account | The key's full name, `//iam.origincloudapis.eu/organizations/…/serviceAccounts/…/keys/…`; `details` names its service account and algorithm |
