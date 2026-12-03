@@ -6,12 +6,12 @@ page_type: concept
 parent: home
 nav_order: 10
 tags: [iam, roles, security]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-03
 ---
 
 # Access model
 
-Access in Origin Cloud is granted by role assignments. A role assignment gives one principal one built-in role, either across the whole organization or for a single project. Every request is allowed only if one of the caller's assignments covers the resource and carries the permission the request needs.
+Access in Origin Cloud is granted by role assignments. A role assignment gives one principal one role, built-in or custom, either across the whole organization or for a single project. Every request is allowed only if one of the caller's assignments covers the resource and carries the permission the request needs.
 
 ## Principals
 
@@ -35,7 +35,9 @@ A service agent is the identity one of the platform's own services acts as in yo
 
 A role is a named set of permissions. The built-in roles are fixed: you can assign and revoke them, but you can't change or delete one. Each role has a short ID such as `roles/owner` or `roles/iam.editor`.
 
-A role's name tells you who manages it. A name `roles/{role}`, with no organization or project in it, is a built-in role: Origin Cloud manages it, it changes with the platform, and you can't edit it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role, your own organization's or project's, which you [create and manage](custom-roles.md) yourself; a custom role can't be bound to a member yet.
+A role's name tells you who manages it. A name `roles/{role}`, with no organization or project in it, is a built-in role: Origin Cloud manages it, it changes with the platform, and you can't edit it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role, your own organization's or project's, which you [create and manage](custom-roles.md) yourself and bind like a built-in one.
+
+A binding of a custom role grants the role's permissions as they are at the moment of each request, in every availability zone. Changing the role changes what every binding of it grants, without touching the bindings. A deleted role grants nothing while it can still be restored, and restoring it gives its permissions back to the same bindings. An organization's custom role grants anywhere in the organization it's bound; a project's only in that project. See [What a bound custom role grants](custom-roles.md#what-a-bound-custom-role-grants).
 
 `origin iam get-role` and the REST API's `GetRole` take a role by its ID; a role binding's `role`, in the CLI and the REST API, takes its full name, such as `//iam.origincloudapis.eu/roles/iam.editor`. The [`list-roles`](reference/cli.md#list-roles) command shows every role with its permissions. For the full catalog, see [Built-in roles](roles.md).
 
@@ -60,7 +62,7 @@ The role applies to the organization itself and to every resource in every proje
 The role applies only to resources inside that one project. It doesn't apply to the organization itself.
 
 **Service account scope**  
-The role applies only to that one service account, and to nothing on the organization or its projects. Only [`roles/iam.service-account-token-creator`](roles.md#rolesiamservice-account-token-creator) can be bound so, to let its holder impersonate that account alone. A binding on a service account is removed when the account is revoked.
+The role applies only to that one service account, and to nothing on the organization or its projects. Only [`roles/iam.service-account-token-creator`](roles.md#rolesiamservice-account-token-creator), or a custom role holding `iam.service_account.get_access_token` alone, can be bound so, to let its holder impersonate that account alone. For now only the built-in role does; a custom role doesn't let anyone impersonate yet. A binding on a service account is removed when the account is revoked.
 
 ### Bindings limited to a list of resources
 
@@ -105,13 +107,13 @@ The following diagram shows how the platform decides whether to allow a request.
 ```mermaid
 flowchart TD
   accTitle: Authorizing a request
-  accDescr: The platform finds the caller's role assignments in the resource's organization. It skips assignments scoped to a different project, and assignments with a list of resources that doesn't name the resource. If any remaining assignment's role contains the required permission, the request is allowed; otherwise it is refused.
+  accDescr: The platform finds the caller's role assignments in the resource's organization. It skips assignments scoped to a different project, and assignments with a list of resources that doesn't name the resource. If any remaining assignment's role contains the required permission, as the role is now, the request is allowed; otherwise it is refused.
   req[Request needs a permission on a resource] --> find[Find the principal's role assignments in the resource's organization]
   find --> scope{Assignment is org-wide or in the resource's project?}
   scope -->|No| skip[Skip the assignment]
   scope -->|Yes| listed{No list, or the list names the resource?}
   listed -->|No| skip
-  listed -->|Yes| perm{Role contains the permission?}
+  listed -->|Yes| perm{Role contains the permission now?}
   perm -->|Yes| allow[Allowed]
   perm -->|No| skip
   skip --> more{More assignments?}

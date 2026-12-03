@@ -19,9 +19,7 @@ A custom role is a named set of permissions that you put together yourself, from
 
 The built-in roles stay `roles/<role>`; see [Built-in roles](roles.md). A custom role has the same shape as a built-in one: a display name, a description and a list of permissions.
 
-You can bind a custom role to a member as you bind a built-in one; see [Bind a custom role](#bind-a-custom-role).
-
-> **Not yet available:** a binding of a custom role doesn't grant the role's permissions yet. You can create such a binding, but permission checks and `TestIamPermissions` don't count it until custom roles are enforced. Until then, the binding grants nothing.
+You can bind a custom role to a member as you bind a built-in one; see [Bind a custom role](#bind-a-custom-role). A binding grants the role's permissions as they are now; see [What a bound custom role grants](#what-a-bound-custom-role-grants).
 
 Custom roles are managed through the REST API at `https://iam.origincloudapis.eu`; see the [IAM reference](reference/index.md#rest-api). The examples use `$TOKEN` for an access token, as in [Use the REST APIs](../platform/access/api.md).
 
@@ -179,6 +177,20 @@ The platform refuses the binding, and changes nothing, in these cases:
 - The role holds a permission that you don't hold yourself at the binding's scope: [`FORBIDDEN`](../platform/reference/errors.md#forbidden). The check uses the role's permissions as they are now. A custom role that you hold counts with its current permissions, and with none while it is deleted.
 
 A binding of a deleted role stays until you delete it or the role is purged, and you can still delete it. While the role is deleted, its bindings and pending bindings stay; restoring the role within its 7 days keeps them as they were. A custom role is never the organization's owner, even one with every permission of `roles/owner`. Only an org-wide `roles/owner` binding keeps the organization from losing its [last owner](access-model.md#the-last-owner-is-protected).
+
+## What a bound custom role grants
+
+A binding of a custom role grants the role's permissions as they are when each request is checked, in every availability zone. Permission checks and `TestIamPermissions` count it the same way:
+
+- **Changing the role** with `UpdateRole` changes what every binding of it grants, at once. You don't change or recreate the bindings.
+- **Deleting the role** stops every binding of it from granting anything. The bindings stay.
+- **Restoring the role** with `UndeleteRole` within its 7 days gives its permissions back to the same bindings.
+- **Where it grants:** an organization's role grants on what its binding covers, anywhere in the organization. A project's role grants only in its own project.
+- A binding [limited to a list of resources](assign-roles.md#add-or-remove-a-resource-from-a-binding) grants the role's permissions on the listed resources only, as for a built-in role.
+
+A change to a role reaches the other availability zones within a few seconds. A request there that needs a role the zone hasn't received yet, for example right after you create and bind it, is refused with [`SERVICE_UNAVAILABLE`](../platform/reference/errors.md#service_unavailable), which you can retry. It is never refused as `FORBIDDEN` for that reason.
+
+> **Not yet available:** a custom role doesn't let anyone impersonate a service account, even one that includes `iam.service_account.get_access_token`. Permission checks and `TestIamPermissions` don't count that permission for a custom role. To let someone impersonate an account, bind [`roles/iam.service-account-token-creator`](roles.md#rolesiamservice-account-token-creator).
 
 ## When the project or organization is deleted
 

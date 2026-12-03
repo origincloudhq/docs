@@ -71,7 +71,7 @@ The IAM REST API at `https://iam.origincloudapis.eu`. See [Use the REST APIs](..
 
 ## Limitations
 
-- A binding of a custom role grants nothing yet. You can create, manage and bind custom roles, but permission checks count only built-in roles for now. See [Manage custom roles](custom-roles.md#bind-a-custom-role).
+- A custom role doesn't let anyone impersonate a service account yet, even one that includes `iam.service_account.get_access_token`. See [What a bound custom role grants](custom-roles.md#what-a-bound-custom-role-grants).
 - Groups aren't supported. You assign a role to each user, service account or organization on its own.
 - Role assignments are unconditional. You can't restrict a grant to a time window or an extra attribute check.
 - A service account's access is the union of its roles. You can't narrow one credential to a subset of what its roles allow.
