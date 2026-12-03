@@ -21,8 +21,7 @@ projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks/<health-
 
 The platform's own checks of an instance are a different thing. They report whether the platform keeps the instance reachable, and you don't define them. See [Instance health checks](health-checks.md).
 
-> [!NOTE]
-> Probe results aren't reported yet. Your instance's host already probes its checks while the instance runs, from `169.254.169.254`; the results will appear on the health check once they are reported.
+Your instance's host probes its checks while the instance runs, from `169.254.169.254`, and reports each check's `state`. See [Read a check's state](#read-a-checks-state).
 
 ## Before you begin
 
@@ -75,6 +74,20 @@ curl -sS \
 ```
 
 The list is oldest first. Read one by its name with a `GET` of `/v1beta1/<name>`.
+
+### Read a check's state
+
+Each health check carries its `state` and `stateChangeTime`, when it came to that state:
+
+| `state` | What it means |
+|---|---|
+| `HEALTHY` | The service passed `healthyThreshold` probes in a row. |
+| `UNHEALTHY` | The service failed `unhealthyThreshold` probes in a row. |
+| `NO_DATA` | No current result. The check hasn't decided yet since it was created, changed or the instance started; the instance isn't running; or no result has reached the platform for a while. |
+
+`NO_DATA` never means the service is down: a stopped instance's checks are `NO_DATA`, not `UNHEALTHY`. A result holds for about the check's interval plus a minute; after that the check is `NO_DATA` until the next result arrives.
+
+The instance shows the same states in its `health.healthChecks`, beside the platform's own `health.checks`. Your checks never change the instance's `health.availability`.
 
 ## Change a health check
 
