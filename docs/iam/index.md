@@ -35,7 +35,7 @@ A principal is a user, a service account, or a service agent: the identity one o
 Owner, Viewer, IAM Editor and three billing roles, each with a fixed set of permissions. See [Built-in roles](roles.md).
 
 **Custom roles**  
-Your own roles, put together from the permission catalog, in an organization or one of its projects; a deleted one can be restored for 7 days. They can't be bound to members yet. See [Manage custom roles](custom-roles.md).
+Your own roles, put together from the permission catalog, in an organization or one of its projects; a deleted one can be restored for 7 days. You bind them to members the same way as built-in roles. See [Manage custom roles](custom-roles.md) and [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
 **Permissions**  
 Every permission the platform checks, with a title and a sentence on what it allows. See [Permissions](permissions.md).
