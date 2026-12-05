@@ -119,6 +119,8 @@ curl -X DELETE -H "Authorization: Bearer $TOKEN" \
   https://iam.origincloudapis.eu/v1beta1/organizations/<org-id>/roles/deployer
 ```
 
+A delete retried with the same `requestId` (a UUID, `?requestId=<uuid>`) within a day returns the role as it is then and deletes nothing again, even if it was restored in between.
+
 ```mermaid
 stateDiagram-v2
     accTitle: A custom role's lifecycle
