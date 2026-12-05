@@ -173,6 +173,7 @@ curl -sS -X POST https://resourcemanager.origincloudapis.eu/v1beta1/organization
 - The same `requestId` with a different request is refused with `CONFLICT`.
 - If the first request didn't apply, the retry applies.
 - A `requestId` is your own: another caller's identical one never matches yours.
+- A `DELETE` takes `requestId` as a query parameter, such as `?requestId=0f8c2a9e-6b1d-4f0a-9e3c-1d2b3c4d5e6f`. A retry of a delete that applied succeeds as the first did, instead of `NOT_FOUND`.
 - A create whose response holds a secret the platform doesn't keep, such as a key pair's or a service account key's private key, returns it in the first response only. A retry after the key was generated is refused with `CONFLICT`, naming that key: delete it and create a new one.
 - A retry that arrives while the first request is still being answered is refused with the retryable `SERVICE_UNAVAILABLE`; send it again.
 

@@ -7,7 +7,7 @@ parent: launch-templates
 nav_order: 55
 tags: [compute, launch-templates, api]
 related: [launch-templates-how-it-works, launch-templates-versions-default]
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-05
 ---
 
 # Delete a launch template version
@@ -31,6 +31,8 @@ curl -s -X DELETE \
 ```
 
 The version is gone once the request returns. Deleting one that is already gone succeeds too.
+
+You can send a UUID as `requestId` in the query string, as with every change. A repeat with the same id returns the first request's answer.
 
 - Deleting the default version is refused with `FAILED_PRECONDITION`, and nothing changes.
 - Only a number names a version to delete: `@default` and `@latest` are refused with `BAD_REQUEST`.

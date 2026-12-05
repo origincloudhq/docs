@@ -7,7 +7,7 @@ parent: launch-templates
 nav_order: 30
 tags: [compute, launch-templates, api]
 related: [launch-templates]
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-05
 ---
 
 # Delete a launch template
@@ -28,6 +28,8 @@ curl -s -X DELETE \
 ```
 
 The template is gone once the request returns. A project can be deleted only once it has no launch templates left. To delete only one version, see [Delete a launch template version](versions-delete.md).
+
+To make the delete safe to retry, send a UUID as `requestId` in the query string. A repeat with the same id succeeds with the first request's answer instead of being refused with `NOT_FOUND`.
 
 ## Related
 

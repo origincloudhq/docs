@@ -16,6 +16,7 @@ The billing REST API answers at `https://billing.origincloudapis.eu`, the host t
 
 - A change's response carries an `Origin-Consistency-Token` header. Send it back with your next reads and they show the change; see [Read what you just changed](../access/api.md#read-what-you-just-changed).
 - `CreateBillingAccount` takes an optional `requestId`, a UUID. A retry with the same `requestId` within 24 hours returns the account the first request created instead of creating another. The same `requestId` with a different request is refused with `CONFLICT`.
+- `DeleteBillingAccount` takes an optional `requestId` query parameter, a UUID. A retry with the same `requestId` within 24 hours succeeds as the first did, instead of `NOT_FOUND`, and deletes nothing again.
 - A billing account is named `organizations/<org-id>/billingAccounts/<billing-account-id>`.
 - A spend limit is named `organizations/<org-id>/billingAccounts/<billing-account-id>/spendLimit`. It exists for every billing account; one with no `limit` set is no spend limit.
 - A request's path takes these names as they are. A reference in a request or a response is a full name, the host and the name: a project's billing account is `//billing.origincloudapis.eu/organizations/<org-id>/billingAccounts/<billing-account-id>`, a legal document version `//billing.origincloudapis.eu/legalDocuments/<document>/versions/<version>`, and a project in a cost report `//resourcemanager.origincloudapis.eu/projects/<project-id>`. A reference without the host is refused with `INVALID_ARGUMENT`.
