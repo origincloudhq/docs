@@ -115,6 +115,8 @@ Deleting a project is refused while it still owns any of these resources. Nothin
 
 If a resource remains, the request fails with `CONFLICT`, naming every kind of resource the project still owns, in the order to remove them. See [`CONFLICT`](../reference/errors.md#conflict).
 
+Over the REST API and the SDKs, `DeleteProject` and `DeleteOrganization` take an optional `requestId` query parameter, a UUID. A repeat of the delete with the same `requestId` succeeds as the first did, instead of `NOT_FOUND`, and deletes nothing again. See [Retry a request safely](../access/api.md#retry-a-request-safely).
+
 Deleting a project also removes its default resolver policy, the quota budgets you set on it, and every role assignment scoped to it, for every member and service account. Org-wide role assignments are unaffected. See [Role assignments and scopes](../../iam/access-model.md#role-assignments-and-scopes).
 
 The project's deletion also deletes each KMS key the platform manages in it, such as the volumes key and the default Secret Manager key: the key becomes `DELETED`, with a `purgeTime` 30 days later, when its material is destroyed. See [Keys the platform manages](../../kms/keys.md#keys-the-platform-manages).

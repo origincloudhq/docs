@@ -62,6 +62,8 @@ curl -X DELETE -H "$(origin id token --as-header --raw)" \
   "https://kms.origincloudapis.eu/v1beta1/projects/<project-id>/regions/<region>/keys/<key-id>/grants/<grant-id>"
 ```
 
+To repeat a delete safely after a timeout, add `?requestId=<uuid>` and send the same id again: the repeat is answered as the first delete was, not with `NOT_FOUND`.
+
 To stop every grant on a key at once, [disable the key](disable-delete.md). To stop new grants, remove the `roles/kms.grant-delegate` and `roles/kms.grant-issuer` bindings: the grants already made run out within an hour.
 
 ## Related
