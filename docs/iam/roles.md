@@ -217,15 +217,15 @@ To install the driver and give the cluster's nodes this role, see [Install the O
 
 ## roles/pvs.image-importer
 
-For a program that turns a disk image into a protected snapshot, such as a pipeline that publishes images. It imports a volume from an image URL (an import is a volume create), reads the volume and the import's operation, snapshots the volume, reads and protects the snapshot, and deletes volumes and unprotected snapshots it no longer needs. An operation is read with its resource's `get`.
+For a program that turns a disk image into a protected snapshot, such as a pipeline that publishes images. It imports a volume from an image URL (an import is a volume create), reads the volume and the import's operation, snapshots the volume, reads and protects the snapshot, and unprotects and deletes the snapshots and volumes it no longer needs. An operation is read with its resource's `get`.
 
-It can't list volumes or snapshots, resize a volume, or unprotect a snapshot, so a protected snapshot stays until someone with another role unprotects it. It holds nothing in compute: it can't read, attach to or change any instance.
+A snapshot an image is built on can't be unprotected, so the role can't delete the snapshot behind an image. It can't list volumes or snapshots or resize a volume. It holds nothing in compute: it can't read, attach to or change any instance.
 
 **Scope:** org-wide or one project. Bind it on the project the images are imported into.
 
 | Resource | Actions |
 |---|---|
-| `pvs.snapshot` | `get`, `create`, `delete`, `protect` |
+| `pvs.snapshot` | `get`, `create`, `delete`, `protect`, `unprotect` |
 | `pvs.volume` | `get`, `create`, `delete` |
 
 ## roles/kms.admin
