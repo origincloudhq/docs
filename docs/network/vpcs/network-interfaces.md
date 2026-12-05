@@ -23,7 +23,7 @@ With the CLI, you create a network interface first and launch an instance with i
    origin network create-network-interface --subnet //network.origincloudapis.eu/projects/<project>/zones/<zone>/subnets/<subnet-id>
    ```
 
-2. Associate one or more security groups with it. Until then the interface admits and sends nothing except replies to its own traffic and address resolution.
+2. Associate one or more security groups with it. Until then the interface admits and sends nothing except replies to its own traffic and address resolution. An interface's `securityGroups` field only shows these associations: a create request that sets it is refused with `INVALID_ARGUMENT`.
 
    ```sh
    origin network create-security-group-association \
