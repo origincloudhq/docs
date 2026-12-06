@@ -484,6 +484,16 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `objectstorage.bucket.create` | Create buckets | Create empty buckets in a project, under a name unique in their region across every project. |
 | `objectstorage.bucket.delete` | Delete buckets | Delete a bucket for good; for 30 days after, only its project can take its name again. |
 
+### `objectstorage.access_key`
+
+| Permission | Title | Description |
+|---|---|---|
+| `objectstorage.access_key.get` | View access keys | View an access key's id, principal, state and times, never its secret. |
+| `objectstorage.access_key.list` | List access keys | List a project's access keys in a region, whoever they act for, never their secrets. |
+| `objectstorage.access_key.create` | Create access keys | Create S3 access keys acting for yourself, or, together with acting as one, for a service account; the secret is shown once. |
+| `objectstorage.access_key.rotate` | Rotate access keys | Give your own access key, or, together with acting as it, a service account's, a new secret; the old one stops working. |
+| `objectstorage.access_key.delete` | Delete access keys | Delete, and so revoke, any access key of the project; requests signed with it are refused from then on. |
+
 <!-- END permission catalog -->
 
 ## Related
