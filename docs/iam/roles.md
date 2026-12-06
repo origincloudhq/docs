@@ -95,7 +95,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete`, `rotate_key` |
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `objectstorage.access_key` | `get`, `list`, `create`, `rotate`, `delete` |
-| `objectstorage.bucket` | `get`, `list`, `create`, `delete` |
+| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `update`, `protect`, `unprotect` |
 | `pvs.volume` | `get`, `list`, `create`, `delete`, `update` |
@@ -368,14 +368,14 @@ Reads a project's secrets and their versions: their names, states, KMS keys, tag
 
 ## roles/objectstorage.admin
 
-Full control of a project's buckets and access keys: creates, reads, lists and deletes buckets, and creates, rotates, reads, lists and deletes access keys. Like everyone, an Object Storage Admin creates and rotates keys only for itself, or for a service account it can also act as: one of an organization where it holds `iam.service_account.act_as`, for example through [`roles/iam.service-account-user`](#rolesiamservice-account-user). Object Storage isn't available yet; the role is in the catalog ahead of it.
+Full control of a project's buckets and access keys: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys, and creates, rotates, reads, lists and deletes access keys. Like everyone, an Object Storage Admin creates and rotates keys only for itself, or for a service account it can also act as: one of an organization where it holds `iam.service_account.act_as`, for example through [`roles/iam.service-account-user`](#rolesiamservice-account-user). Object Storage isn't available yet; the role is in the catalog ahead of it.
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
 | `objectstorage.access_key` | `get`, `list`, `create`, `rotate`, `delete` |
-| `objectstorage.bucket` | `get`, `list`, `create`, `delete` |
+| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access` |
 
 ## roles/objectstorage.viewer
 
