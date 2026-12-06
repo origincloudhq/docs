@@ -483,6 +483,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `objectstorage.bucket.list` | List buckets | List a project's buckets in a region. |
 | `objectstorage.bucket.create` | Create buckets | Create empty buckets in a project, under a name unique in their region across every project. |
 | `objectstorage.bucket.delete` | Delete buckets | Delete a bucket for good; for 30 days after, only its project can take its name again. |
+| `objectstorage.bucket.set_hmac_key_access` | Switch HMAC keys on buckets | Allow or deny requests signed with an HMAC key, a service account's static S3 secret, on a bucket; new buckets deny them. |
 
 ### `objectstorage.access_key`
 
