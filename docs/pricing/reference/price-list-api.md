@@ -175,6 +175,8 @@ Each successful `observability.metrics` query, however many metrics or data poin
 
 Each value the platform collects for your instances, volumes, and network interfaces: one per metric and resource every 30 seconds while the instance runs. See [Metrics reference](../../observability/reference/metrics.md).
 
+A health check's history (`oc_compute_health_check_healthy_seconds_total` and `oc_compute_health_check_unhealthy_seconds_total`) isn't counted: it is included in the check's price under [`health_check`](#health_check), and a target-group check's in the load balancer's.
+
 ### dns_hosted_zone
 
 The time a hosted zone exists, public or private, from its creation until it's deleted. A public zone pending verification or suspended counts too. See [DNS](../../dns/index.md#pricing).
@@ -214,7 +216,7 @@ The time a network load balancer exists, from its creation to its deletion, what
 
 ### health_check
 
-The time a health check you define on an instance exists while the instance is running, priced per interval class: `health_check.interval_30s` for a check every 30 seconds and `health_check.interval_10s` for one every 10 seconds. A check isn't billed while its instance is stopped. Changing a check's interval moves it to the other class's price from that moment. The health checks of a load balancer's target groups are included in the load balancer's price. See [Service health checks](../../compute/instances/service-health-checks.md#what-a-health-check-costs).
+The time a health check you define on an instance exists while the instance is running, priced per interval class: `health_check.interval_30s` for a check every 30 seconds and `health_check.interval_10s` for one every 10 seconds. A check isn't billed while its instance is stopped. Changing a check's interval moves it to the other class's price from that moment. The health checks of a load balancer's target groups are included in the load balancer's price. A check's history is included in the same price and isn't billed under `observability_ingested_sample`. See [Service health checks](../../compute/instances/service-health-checks.md#what-a-health-check-costs).
 
 ## Response headers
 

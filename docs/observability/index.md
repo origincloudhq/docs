@@ -7,12 +7,12 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, observability, metrics]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-03
 ---
 
 # What is Origin Cloud Observability?
 
-Origin Cloud Observability gives you usage metrics for your own resources: how much CPU time an instance consumes, how many bytes a network interface sends and receives, and how many bytes an instance reads from and writes to a volume. The platform collects these metrics for you. You query them through the REST API to graph activity, size instances, or find a busy disk.
+Origin Cloud Observability gives you usage metrics for your own resources: how much CPU time an instance consumes, how long a health check on it was healthy, how many bytes a network interface sends and receives, and how many bytes an instance reads from and writes to a volume. The platform collects these metrics for you. You query them through the REST API to graph activity, size instances, or find a busy disk.
 
 ## How metrics flow
 
@@ -39,7 +39,7 @@ The platform collects a value for each counter every 30 seconds, but only while 
 ## Features
 
 **Built-in metrics**  
-Seven metrics cover CPU time, network traffic, and volume reads and writes, in bytes and in operations. See [Metrics reference](reference/metrics.md).
+Nine metrics cover CPU time, the history of your health checks, network traffic, and volume reads and writes, in bytes and in operations. See [Metrics reference](reference/metrics.md).
 
 **Metric queries**  
 One query returns a series of data points per metric for one resource over a time window you choose. See [Query metrics](query-metrics.md).
@@ -60,7 +60,7 @@ The `origin` CLI has no command for metrics.
 
 ## Pricing
 
-Each metrics query you run and each value the platform collects for your resources are billed. For the rates, see [Observability prices](../pricing/reference/price-list-api.md#observability_api_request) in the price list reference.
+Each metrics query you run and each value the platform collects for your resources are billed. The values of a health check's history are the exception: they're included in the check's price. For the rates, see [Observability prices](../pricing/reference/price-list-api.md#observability_api_request) in the price list reference.
 
 ## Related services
 

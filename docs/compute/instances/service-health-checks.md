@@ -89,6 +89,30 @@ Each health check carries its `state` and `stateChangeTime`, when it came to tha
 
 The instance shows the same states in its `health.healthChecks`, beside the platform's own `health.checks`. Your checks never change the instance's `health.availability`.
 
+### Read a check's history
+
+A check's state over time is kept as two metrics, the seconds it was `HEALTHY` and the seconds it was `UNHEALTHY`, for 90 days. Query them with Observability's `QueryTimeSeries`, naming the check by its full name, `//compute.origincloudapis.eu/` followed by its `name`. With `statistic=RATE`, each data point is the share of its period the check was in that state, from `0` to `1`:
+
+```sh
+curl -sS -G \
+  "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query" \
+  -H "$(origin id token --as-header --raw)" \
+  --data-urlencode "resource=//compute.origincloudapis.eu/<name>" \
+  --data-urlencode "metrics=oc_compute_health_check_healthy_seconds_total" \
+  --data-urlencode "metrics=oc_compute_health_check_unhealthy_seconds_total" \
+  --data-urlencode "startTime=2026-12-03T10:00:00Z" \
+  --data-urlencode "endTime=2026-12-03T11:00:00Z" \
+  --data-urlencode "period=300s" \
+  --data-urlencode "statistic=RATE"
+```
+
+What a period shows when it had `NO_DATA`:
+
+- **Both values below `1` together:** for part of the period the check was probed but had no current result, for example while it was still deciding. A period with both at `0` had no result at all.
+- **No data point:** no machine probed the check, for example while the instance was stopped.
+
+A check's last state is never carried into a period without data. See [Metrics reference](../../observability/reference/metrics.md#oc_compute_health_check_healthy_seconds_total).
+
 ## Change a health check
 
 Send the fields to change and name them in `updateMask`. A field you name and leave out goes back to its default. Changing `protocol` alone resets `path` and `expectedStatus` to their defaults.
@@ -119,8 +143,11 @@ A health check is billed per hour, by the second, for the time it exists while i
 
 The health checks of a load balancer's target groups aren't billed per check: the load balancer's price includes them.
 
+A check's [history](#read-a-checks-history) is included in its price, and a target-group check's in the load balancer's. Its two series aren't billed as ingested samples (`observability_ingested_sample`), and you can read them for as long as the platform keeps metrics. Each query of them is still an observability API request (`observability_api_request`).
+
 ## Related
 
 - [Instance health checks](health-checks.md): the platform's own checks of an instance
+- [Query metrics](../../observability/query-metrics.md): the query a check's history is read with
 - [Security groups](../../network/traffic-control/security-groups.md): probes come from the instance's machine, so security groups don't apply to them; refuse them in the guest's firewall
 - [Terminate an instance](terminate.md)
