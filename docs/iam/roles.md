@@ -43,9 +43,8 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/secretmanager.editor`](#rolessecretmanagereditor) | Secret Manager Editor | Managing a project's secrets and versions, without reading their values |
 | [`roles/secretmanager.secretAccessor`](#rolessecretmanagersecretaccessor) | Secret Manager Secret Accessor | A workload that reads its secrets' values, and nothing else |
 | [`roles/secretmanager.viewer`](#rolessecretmanagerviewer) | Secret Manager Viewer | Reading a project's secrets and versions, never their values |
-| [`roles/objectstorage.admin`](#rolesobjectstorageadmin) | Object Storage Admin | Full control of a project's buckets, their objects and access keys |
-| [`roles/objectstorage.viewer`](#rolesobjectstorageviewer) | Object Storage Viewer | Reading a project's buckets, their objects and access keys, never a key's secret |
-| [`roles/objectstorage.access-key-user`](#rolesobjectstorageaccess-key-user) | Object Storage Access Key User | S3 access keys for yourself or a service account you can act as, and nothing on buckets |
+| [`roles/objectstorage.admin`](#rolesobjectstorageadmin) | Object Storage Admin | Full control of a project's buckets and their objects |
+| [`roles/objectstorage.viewer`](#rolesobjectstorageviewer) | Object Storage Viewer | Reading a project's buckets and their objects |
 | [`roles/objectstorage.object-user`](#rolesobjectstorageobject-user) | Object Storage Object User | Reading, writing and deleting the objects in a project's buckets, without administering the buckets |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
@@ -73,6 +72,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `dns.record_set` | `get`, `list`, `create`, `update`, `delete` |
 | `dns.vpc_attachment` | `get`, `list`, `create`, `delete` |
 | `iam.audit_log` | `list` |
+| `iam.hmac_key` | `get`, `list`, `create`, `rotate`, `delete` |
 | `iam.member` | `list`, `create`, `revoke` |
 | `iam.permission` | `query` |
 | `iam.role` | `get`, `list`, `update`, `create`, `delete`, `assign`, `revoke` |
@@ -95,7 +95,6 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.vpc` | `get`, `list`, `create`, `delete` |
 | `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete`, `rotate_key` |
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
-| `objectstorage.access_key` | `get`, `list`, `create`, `rotate`, `delete` |
 | `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `get_versioning`, `set_versioning`, `get_lifecycle`, `set_lifecycle` |
 | `objectstorage.object` | `read`, `list`, `create`, `delete` |
 | `observability.metric` | `get` |
@@ -126,6 +125,7 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `dns.record_set` | `get`, `list` |
 | `dns.vpc_attachment` | `get`, `list` |
 | `iam.audit_log` | `list` |
+| `iam.hmac_key` | `get`, `list` |
 | `iam.member` | `list` |
 | `iam.role` | `get`, `list` |
 | `iam.service_account` | `list` |
@@ -147,7 +147,6 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `network.vpc` | `get`, `list` |
 | `network.vpn_connection` | `get`, `list` |
 | `network.vpn_gateway` | `get`, `list` |
-| `objectstorage.access_key` | `get`, `list` |
 | `objectstorage.bucket` | `get`, `list` |
 | `objectstorage.object` | `list` |
 | `observability.metric` | `get` |
@@ -171,7 +170,7 @@ An IAM Editor can only hand out what it already has. Like every principal, it ca
 
 ## roles/iam.service-account-user
 
-Lets a principal act as the organization's service accounts, and nothing else: launching an instance that runs as a `WORKLOAD` service account needs it beside `compute.instance.launch`, and creating or rotating a service account's Object Storage access key needs it beside `objectstorage.access_key.create` or `rotate`. Assign it together with a role that can launch instances, such as Owner on a project.
+Lets a principal act as the organization's service accounts, and nothing else: launching an instance that runs as a `WORKLOAD` service account needs it beside `compute.instance.launch`, and creating a service account's key or creating or rotating its HMAC key needs it beside `iam.service_account_key.create`, `iam.hmac_key.create` or `iam.hmac_key.rotate`. Assign it together with a role that can launch instances, such as Owner on a project.
 
 **Scope:** org-wide. Service accounts belong to the organization, so a project-scoped Service Account User can't act as any.
 
@@ -371,41 +370,29 @@ Reads a project's secrets and their versions: their names, states, KMS keys, tag
 
 ## roles/objectstorage.admin
 
-Full control of a project's buckets, their objects and access keys: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys, sets a bucket's versioning and lifecycle rules, reads, writes, lists and deletes objects, and creates, rotates, reads, lists and deletes access keys. Like everyone, an Object Storage Admin creates and rotates keys only for itself, or for a service account it can also act as: one of an organization where it holds `iam.service_account.act_as`, for example through [`roles/iam.service-account-user`](#rolesiamservice-account-user). Object Storage isn't available yet; the role is in the catalog ahead of it.
+Full control of a project's buckets and their objects: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys, sets a bucket's versioning and lifecycle rules, and reads, writes, lists and deletes objects. HMAC keys themselves belong to service accounts and are managed in IAM, with the `iam.hmac_key` permissions. Object Storage isn't available yet; the role is in the catalog ahead of it.
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
-| `objectstorage.access_key` | `get`, `list`, `create`, `rotate`, `delete` |
 | `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `get_versioning`, `set_versioning`, `get_lifecycle`, `set_lifecycle` |
 | `objectstorage.object` | `read`, `list`, `create`, `delete` |
 
 ## roles/objectstorage.viewer
 
-Reads and lists a project's buckets, their versioning and lifecycle rules and their objects, and its access keys, never a key's secret: unlike [`roles/viewer`](#rolesviewer), an Object Storage Viewer downloads objects. It can't create, change or delete any of them. Object Storage isn't available yet; the role is in the catalog ahead of it.
+Reads and lists a project's buckets, their versioning and lifecycle rules and their objects: unlike [`roles/viewer`](#rolesviewer), an Object Storage Viewer downloads objects. It can't create, change or delete any of them. Object Storage isn't available yet; the role is in the catalog ahead of it.
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
-| `objectstorage.access_key` | `get`, `list` |
 | `objectstorage.bucket` | `get`, `list`, `get_versioning`, `get_lifecycle` |
 | `objectstorage.object` | `read`, `list` |
 
-## roles/objectstorage.access-key-user
-
-For people who need S3 credentials and nothing more. An Object Storage Access Key User creates and rotates access keys acting for themselves, and for a service account they can also act as (`iam.service_account.act_as` in its organization); the key's secret is shown once, to them. They can view, list and delete every key of the project, whoever it acts for, since deleting a key only revokes it. The role grants nothing on buckets: a request signed with a key can do what the key's principal's roles allow. Object Storage isn't available yet; the role is in the catalog ahead of it.
-
-**Scope:** org-wide or one project.
-
-| Resource | Actions |
-|---|---|
-| `objectstorage.access_key` | `get`, `list`, `create`, `rotate`, `delete` |
-
 ## roles/objectstorage.object-user
 
-For a workload or a person that uses a project's buckets without administering them. An Object Storage Object User reads, writes, lists and deletes the objects in the project's buckets, including earlier versions of an object and unfinished multipart uploads, and views and lists the buckets themselves. It can't create, delete or configure a bucket, nor switch its HMAC keys, and it holds no access key: give a service account this role, and the requests signed with its HMAC keys can do the same. Writing an object replaces an object of the same key. Object Storage isn't available yet; the role is in the catalog ahead of it.
+For a workload or a person that uses a project's buckets without administering them. An Object Storage Object User reads, writes, lists and deletes the objects in the project's buckets, including earlier versions of an object and unfinished multipart uploads, and views and lists the buckets themselves. It can't create, delete or configure a bucket, nor switch its HMAC keys: give a service account this role, and the requests signed with its HMAC keys can do the same. Writing an object replaces an object of the same key. Object Storage isn't available yet; the role is in the catalog ahead of it.
 
 **Scope:** org-wide or one project.
 
