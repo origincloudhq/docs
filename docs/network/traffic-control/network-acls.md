@@ -6,7 +6,7 @@ page_type: concept
 parent: traffic-control
 nav_order: 20
 tags: [networking, security]
-last_reviewed: 2026-11-15
+last_reviewed: 2026-12-07
 ---
 
 # Network ACLs
@@ -30,7 +30,7 @@ ACLs are stateless, so this applies to reply traffic too. A reply from subnet B 
 
 A subnet with no ACL contributes no rules: traffic from subnet A to a subnet B with no ACL passes A's egress rules only.
 
-Traffic between an instance and the VPC's DNS resolver or the instance metadata service isn't filtered by ACLs.
+Traffic between an instance and the VPC's DNS resolver or the instance metadata service isn't filtered by ACLs, and neither are [health check](../../compute/instances/service-health-checks.md#how-probes-reach-your-instance) probes, which come from `169.254.169.254`.
 
 ## How rules are evaluated
 

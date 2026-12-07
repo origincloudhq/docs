@@ -2,12 +2,12 @@
 id: reference
 title: Compute reference
 nav_title: Reference
-description: Complete reference material for Compute - every origin compute command and its options, every reason an instance can report for its status, and the metadata service's paths.
+description: Complete reference material for Compute - every origin compute command, every status reason, the metadata service's paths and the health check fields.
 page_type: reference
 parent: home
 nav_order: 50
 tags: [reference, compute]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-07
 ---
 
 # Compute reference
@@ -24,6 +24,9 @@ Every text an instance can report as its reason, in `stateReason`, what it means
 
 **[Instance metadata service](metadata-service.md)**  
 Every path the metadata service at `169.254.169.254` answers on an instance, and what it returns.
+
+**[Health checks](health-checks.md)**  
+Every field, default and state of a health check you define on an instance, with its quota, history metrics and product keys.
 
 ## REST API
 

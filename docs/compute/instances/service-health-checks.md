@@ -7,8 +7,8 @@ page_type: task
 parent: instances
 nav_order: 35
 tags: [compute, instances, api]
-related: [instances-health-checks, instances-terminate]
-last_reviewed: 2026-12-03
+related: [reference-health-checks, instances-health-checks, instances-terminate]
+last_reviewed: 2026-12-07
 ---
 
 # Define a health check for a service on an instance
@@ -21,13 +21,34 @@ projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks/<health-
 
 The platform's own checks of an instance are a different thing. They report whether the platform keeps the instance reachable, and you don't define them. See [Instance health checks](health-checks.md).
 
-Your instance's host probes its checks while the instance runs, from `169.254.169.254`, and reports each check's `state`. See [Read a check's state](#read-a-checks-state).
+The machine your instance runs on probes its checks while the instance runs, and reports each check's `state`. See [How probes reach your instance](#how-probes-reach-your-instance) and [Read a check's state](#read-a-checks-state). Every field, default and limit is on the [Health check reference](../reference/health-checks.md).
+
+## How probes reach your instance
+
+The following diagram shows the path a probe takes.
+
+```mermaid
+flowchart LR
+  accTitle: Path of a health check probe
+  accDescr: The machine the instance runs on probes the instance from 169.254.169.254 over the instance's own network interface. Security groups and network ACLs sit on the path of client traffic only. The instance's own firewall sees both.
+  machine["Machine the instance runs on<br/>source 169.254.169.254"] -->|probe| fw
+  client["Your clients"] --> sg["Security groups<br/>network ACLs"] --> fw
+  subgraph instance["Your instance"]
+    fw["Guest firewall"] --> svc["Your service"]
+  end
+```
+
+- **Probes come from `169.254.169.254`.** It's the same address for every instance, the address of the [metadata service](../reference/metadata-service.md). To let probes in, allow that one address in the instance's own firewall. To refuse them, block it there.
+- **Security groups and network ACLs don't apply to probes.** The machine your instance runs on sends them over the instance's own network interface, as it answers metadata and DNS. You don't need a security group rule for them, and a rule can't block them.
+- **A passing check doesn't mean your clients are admitted.** A check can be `HEALTHY` while a security group or network ACL still drops the traffic of your real clients. Check those rules separately. See [Security groups](../../network/traffic-control/security-groups.md).
+- **The instance needs a route to `169.254.169.254`.** It gets one over DHCP from first boot, on the interface itself. If you configure the interface's network statically, or replace the image's network configuration, keep a route to `169.254.169.254` on the interface that holds the checked address. See [Guest environment](guest-environment.md#network-configuration).
 
 ## Before you begin
 
 - An instance that isn't being terminated, and one of its private IPv4 addresses. Read it from the instance's `networkInterfaceAttachments`.
 - The `compute.health_check.create` permission on the instance. The Owner role holds it; Viewer holds only `get` and `list`. See [Compute permissions](../../iam/permissions.md#computehealth_check).
 - An `origin` CLI login, for the token in the commands below. The CLI has no health check commands yet; call the API.
+- The service listening on the address you check, and the instance's own firewall letting in `169.254.169.254` on its port.
 
 ## Create a health check
 
@@ -41,27 +62,9 @@ curl -sS -X POST \
   -d '{"ipv4Address": "<instance-ipv4-address>", "port": 8080, "protocol": "HTTP", "path": "/healthz"}'
 ```
 
-The response is the health check, every default filled in, with its `name`.
+The response is the health check, every default filled in, with its `name`. A check runs every 30 seconds unless you set `interval` to `10s`, which detects a failure sooner and costs more. For every field, its default and allowed values, see [Fields](../reference/health-checks.md#fields).
 
-| Field | What it is | Default | Allowed |
-|---|---|---|---|
-| `protocol` | `TCP` succeeds when a connection to the port is established. `HTTP` succeeds when a `GET` of `path` answers with a status in `expectedStatus`. | `TCP` | `TCP`, `HTTP` |
-| `ipv4Address` | The address probed. | Required | An IPv4 address of one of the instance's network interfaces |
-| `port` | The port probed. | Required | 1 to 65535 |
-| `path` | The path an HTTP probe requests. | `/` | Starts with `/`, at most 1024 characters of printable ASCII without spaces. HTTP only |
-| `expectedStatus` | The statuses that count as healthy, one (`200`) or a range (`200-299`). | `200-399` | 200 to 599. HTTP only |
-| `interval` | How often the service is probed. The shorter interval detects a failure sooner. | `30s` | `10s` or `30s` |
-| `timeout` | How long a probe waits for its answer. | `5s` | Whole seconds, from `2s` to below `interval` |
-| `healthyThreshold` | Probes in a row that have to succeed before the check is healthy. | 3 | 2 to 10 |
-| `unhealthyThreshold` | Probes in a row that have to fail before the check is unhealthy. | 3 | 2 to 10 |
-
-A create is refused with `BAD_REQUEST`, naming the field, when:
-
-- `ipv4Address` isn't an address of the instance, or is an IPv6 address.
-- `protocol` is anything but `TCP` or `HTTP`. UDP and HTTPS checks aren't offered.
-- `interval` is anything but 10 or 30 seconds.
-- `path` or `expectedStatus` is set on a TCP check.
-- The instance already holds its quota of health checks. The refusal names `quota`. See [Limits](../../platform/reference/limits.md#compute).
+A create is refused with `BAD_REQUEST`, naming the field, when a value is outside what that field allows, or when `ipv4Address` isn't an IPv4 address of the instance. An instance holds at most 5 health checks, or up to 10 when support has raised the limit for your organization; one more is refused with `BAD_REQUEST` naming `quota`. See [Errors](../reference/health-checks.md#errors) and [Quota](../reference/health-checks.md#quota).
 
 A create on an instance that is `SHUTTING_DOWN` or `TERMINATED` is refused with `CONFLICT`.
 
@@ -77,13 +80,7 @@ The list is oldest first. Read one by its name with a `GET` of `/v1beta1/<name>`
 
 ### Read a check's state
 
-Each health check carries its `state` and `stateChangeTime`, when it came to that state:
-
-| `state` | What it means |
-|---|---|
-| `HEALTHY` | The service passed `healthyThreshold` probes in a row. |
-| `UNHEALTHY` | The service failed `unhealthyThreshold` probes in a row. |
-| `NO_DATA` | No current result. The check hasn't decided yet since it was created, changed or the instance started; the instance isn't running; or no result has reached the platform for a while. |
+Each health check carries its `state` (`HEALTHY`, `UNHEALTHY` or `NO_DATA`) and `stateChangeTime`, when it came to that state. See [States](../reference/health-checks.md#states).
 
 `NO_DATA` never means the service is down: a stopped instance's checks are `NO_DATA`, not `UNHEALTHY`. A result holds for about the check's interval plus a minute; after that the check is `NO_DATA` until the next result arrives.
 
@@ -147,7 +144,8 @@ A check's [history](#read-a-checks-history) is included in its price, and a targ
 
 ## Related
 
+- [Health check reference](../reference/health-checks.md): every field, state, limit, metric and product key
 - [Instance health checks](health-checks.md): the platform's own checks of an instance
 - [Query metrics](../../observability/query-metrics.md): the query a check's history is read with
-- [Security groups](../../network/traffic-control/security-groups.md): probes come from the instance's machine, so security groups don't apply to them; refuse them in the guest's firewall
+- [Security groups](../../network/traffic-control/security-groups.md): they don't apply to probes, and a passing check doesn't mean they admit your clients
 - [Terminate an instance](terminate.md)
