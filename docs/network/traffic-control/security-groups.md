@@ -6,12 +6,12 @@ page_type: concept
 parent: traffic-control
 nav_order: 10
 tags: [networking, security]
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-07
 ---
 
 # Security groups
 
-A security group is a firewall for a network interface. Its ingress rules say what may reach the instance and its egress rules say what the instance may send, by protocol, port, and a peer: an IP range or another security group in the same VPC. Security groups apply to every packet to or from the interface, including traffic between instances in the same subnet.
+A security group is a firewall for a network interface. Its ingress rules say what may reach the instance and its egress rules say what the instance may send, by protocol, port, and a peer: an IP range or another security group in the same VPC. Security groups apply to every packet to or from the interface, including traffic between instances in the same subnet, except the platform's own traffic described [below](#how-rules-are-evaluated).
 
 ## How rules are evaluated
 
@@ -26,6 +26,8 @@ Each rule has:
 - An optional `--description` of what the rule is for.
 
 An interface can carry several groups, each through a security group association; see [Network interfaces](../vpcs/network-interfaces.md). An interface in no security group passes no traffic except address resolution. Address resolution (ARP and IPv6 neighbor discovery) always passes, so an interface can always be found by its neighbors. ICMP that belongs to a connection already allowed, such as the reply to the instance's own ping or a "fragmentation needed" message, passes too; an `ICMP` rule is what allows new ICMP, such as a ping from outside.
+
+Traffic between an instance and the platform on its own machine isn't filtered by security groups: the instance metadata service and the VPC's DNS resolver at their addresses, and [health check](../../compute/instances/service-health-checks.md#how-probes-reach-your-instance) probes from `169.254.169.254`. A health check that passes therefore doesn't show that your security groups admit your clients.
 
 An instance is never reachable without its security groups. Until the rules of every group on its interface are in place, usually within a few seconds of the start, it passes no traffic except address resolution.
 

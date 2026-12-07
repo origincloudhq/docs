@@ -66,7 +66,7 @@ What the platform sets up inside the guest: the login user, time synchronization
 
 ## Limits and quotas
 
-Launching an instance counts against your instance-count and vCPU quotas, at both the organization and the project level. An instance holds at most 5 health checks. See [Limits](../../platform/reference/limits.md#compute).
+Launching an instance counts against your instance-count and vCPU quotas, at both the organization and the project level. An instance holds at most 5 health checks, or up to 10 when support raises the limit. See [Limits](../../platform/reference/limits.md#compute).
 
 ## Related
 

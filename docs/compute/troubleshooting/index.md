@@ -2,12 +2,12 @@
 id: troubleshooting
 title: Troubleshoot Compute
 nav_title: Troubleshooting
-description: Fix common Compute problems - failed instances, refused launches and starts, impaired or unknown health, unsynchronized clocks, SSH failures and broken pod networking.
+description: Fix common Compute problems - failed instances, refused launches and starts, impaired or unknown health, failing health checks, unsynchronized clocks, SSH failures and broken pod networking.
 page_type: troubleshooting
 parent: home
 nav_order: 60
 tags: [troubleshooting, compute, instances]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-07
 ---
 
 # Troubleshoot Compute
@@ -125,6 +125,21 @@ See [Guest environment](../instances/guest-environment.md#time-synchronization).
    ```
 
 3. Fix the image so new instances don't inherit it. Clear the machine-id before you snapshot. See [Create an image](../images/create.md).
+
+## A health check stays UNHEALTHY or NO_DATA while the service runs
+
+**Symptom:** A health check you defined reads `UNHEALTHY`, or stays `NO_DATA`, on a `RUNNING` instance whose service answers your own requests.
+
+**Cause:** Probes come from `169.254.169.254` on the machine the instance runs on, not from your clients. Something inside the instance refuses or can't answer them. `NO_DATA` right after a create, a change or a start is normal for up to `healthyThreshold` intervals while the check decides.
+
+**Resolution:**
+
+1. Check that the service listens on the check's `ipv4Address`, not only on `127.0.0.1`, and on its `port`.
+2. Check a firewall inside the instance, such as `iptables`, `nftables` or `ufw`: it has to admit `169.254.169.254` on the check's port. Security groups and network ACLs don't apply to probes, so changing them doesn't help.
+3. Check that the instance has a route to `169.254.169.254` on the interface that holds the checked address, for example with `ip route get 169.254.169.254`. Instances get one over DHCP; a static network configuration has to keep it. See [Guest environment](../instances/guest-environment.md#network-configuration).
+4. For an HTTP check, request the `path` yourself from inside the instance and compare the status with `expectedStatus`.
+
+The opposite doesn't hold: a `HEALTHY` check doesn't mean your clients reach the service. Security groups and network ACLs still apply to them. See [How probes reach your instance](../instances/service-health-checks.md#how-probes-reach-your-instance).
 
 ## Related
 
