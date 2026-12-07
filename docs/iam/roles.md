@@ -93,6 +93,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.subnet` | `get`, `list`, `create`, `update`, `delete` |
 | `network.target_group` | `get`, `list`, `create`, `update`, `delete` |
 | `network.vpc` | `get`, `list`, `create`, `delete` |
+| `network.vpc_endpoint` | `get`, `list`, `create`, `update`, `delete` |
 | `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete`, `rotate_key` |
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `get_versioning`, `set_versioning`, `get_lifecycle`, `set_lifecycle` |
@@ -145,6 +146,7 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `network.subnet` | `get`, `list` |
 | `network.target_group` | `get`, `list` |
 | `network.vpc` | `get`, `list` |
+| `network.vpc_endpoint` | `get`, `list` |
 | `network.vpn_connection` | `get`, `list` |
 | `network.vpn_gateway` | `get`, `list` |
 | `objectstorage.bucket` | `get`, `list` |

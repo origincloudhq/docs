@@ -237,6 +237,16 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `network.nat_gateway.create` | Create NAT gateways | Create a NAT gateway, which gives private subnets outbound internet access. |
 | `network.nat_gateway.delete` | Delete NAT gateways | Delete a NAT gateway, cutting off the outbound internet access of the subnets routed through it. |
 
+### `network.vpc_endpoint`
+
+| Permission | Title | Description |
+|---|---|---|
+| `network.vpc_endpoint.get` | View gateway endpoints | View a gateway endpoint's details, such as its route tables and its service's address. |
+| `network.vpc_endpoint.update` | Update gateway endpoints | Change a gateway endpoint's route tables and tags, which changes which subnets reach the service through it. |
+| `network.vpc_endpoint.list` | List gateway endpoints | List a project's gateway endpoints. |
+| `network.vpc_endpoint.create` | Create gateway endpoints | Create a gateway endpoint in a VPC, which gives the subnets of its route tables a private way to a platform service such as object storage. |
+| `network.vpc_endpoint.delete` | Delete gateway endpoints | Delete a gateway endpoint, cutting off its route tables' subnets' private way to the service. |
+
 ### `network.route_table`
 
 | Permission | Title | Description |
