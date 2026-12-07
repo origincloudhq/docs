@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 50
 tags: [iam, service-accounts, cli, api]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-07
 ---
 
 # Use service accounts
@@ -24,6 +24,7 @@ Pick the first of these that fits. Only the last stores a secret you have to kee
 2. **Software on an Origin Cloud instance**: launch the instance as a `WORKLOAD` service account. See [Run an instance as a service account](../compute/instances/service-account.md).
 3. **You, running a tool on your own machine**, Terraform included: your own login, `origin id login`. See [Use the CLI](../platform/access/cli.md#log-in). To run it with a service account's narrower roles instead of yours, such as a deploy account's or an AI agent's, [impersonate the account](#impersonate-a-service-account) with that login: no key needed.
 4. **Anything else**, such as a job on a server of your own with no identity provider: an `EXTERNAL` service account with a [key](#create-a-key). The key's private key is a long-lived secret: store it like one, and prefer any of the above.
+
 
 Every service account has a type, set when it's created. It never changes.
 
@@ -370,7 +371,7 @@ origin iam delete-service-account-key \
 
 ## Revoke a service account
 
-Deleting a service account revokes it: it deletes its federated credentials and keys and removes every role binding it holds, in every organization and at every scope. Within 30 seconds, normally within a few, every exchange for a new access token is refused, and an access token issued before is refused on its next request.
+Deleting a service account revokes it: it deletes its federated credentials, keys and HMAC keys and removes every role binding it holds, in every organization and at every scope. Within 30 seconds, normally within a few, every exchange for a new access token is refused, and an access token issued before is refused on its next request.
 
 The revocation isn't instant everywhere. Each availability zone's security token service and API decide from their own copy of the organization's identities, so that an exchange or a request never depends on another zone being reachable. A revocation reaches every zone's copy a moment after the delete returns. Until it has, an exchange in that zone can still be issued a token, which lives at most 15 minutes like any other and is refused on its next request once the revocation has arrived. If a zone falls further behind than 30 seconds, the platform alerts its operators.
 
@@ -445,6 +446,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 ```
 
 ## Related
+
 
 - [Access model](access-model.md)
 - [Built-in roles](roles.md)
