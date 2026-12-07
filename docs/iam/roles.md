@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-07
 ---
 
 # Built-in roles
@@ -14,7 +14,7 @@ last_reviewed: 2026-12-03
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has twenty-six built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
+Origin Cloud has twenty-seven built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
 
 A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own, which you create and change yourself, and bind to members the same way as a built-in role. See [Manage custom roles](custom-roles.md) and [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
@@ -23,7 +23,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | ID | Name | For |
 |---|---|---|
 | [`roles/owner`](#rolesowner) | Owner | Full control of the organization's projects, resources and access, except billing accounts |
-| [`roles/viewer`](#rolesviewer) | Viewer | Read-only access to everything Owner can change; never a secret's value, an instance's user data or a billing account |
+| [`roles/viewer`](#rolesviewer) | Viewer | Read-only access to everything Owner can change; never a secret's value, an instance's user data, an object's contents or a billing account |
 | [`roles/iam.editor`](#rolesiameditor) | IAM Editor | Assigning and revoking roles, limited to roles whose permissions the holder already has; never Owner |
 | [`roles/iam.service-account-user`](#rolesiamservice-account-user) | Service Account User | Launching instances that run as the organization's service accounts; no tokens |
 | [`roles/iam.service-account-token-creator`](#rolesiamservice-account-token-creator) | Service Account Token Creator | Getting short-lived tokens of the organization's service accounts, by impersonating them |
@@ -43,9 +43,10 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/secretmanager.editor`](#rolessecretmanagereditor) | Secret Manager Editor | Managing a project's secrets and versions, without reading their values |
 | [`roles/secretmanager.secretAccessor`](#rolessecretmanagersecretaccessor) | Secret Manager Secret Accessor | A workload that reads its secrets' values, and nothing else |
 | [`roles/secretmanager.viewer`](#rolessecretmanagerviewer) | Secret Manager Viewer | Reading a project's secrets and versions, never their values |
-| [`roles/objectstorage.admin`](#rolesobjectstorageadmin) | Object Storage Admin | Full control of a project's buckets and access keys |
-| [`roles/objectstorage.viewer`](#rolesobjectstorageviewer) | Object Storage Viewer | Reading a project's buckets and access keys, never a key's secret |
+| [`roles/objectstorage.admin`](#rolesobjectstorageadmin) | Object Storage Admin | Full control of a project's buckets, their objects and access keys |
+| [`roles/objectstorage.viewer`](#rolesobjectstorageviewer) | Object Storage Viewer | Reading a project's buckets, their objects and access keys, never a key's secret |
 | [`roles/objectstorage.access-key-user`](#rolesobjectstorageaccess-key-user) | Object Storage Access Key User | S3 access keys for yourself or a service account you can act as, and nothing on buckets |
+| [`roles/objectstorage.object-user`](#rolesobjectstorageobject-user) | Object Storage Object User | Reading, writing and deleting the objects in a project's buckets, without administering the buckets |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
 | [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to the organization's billing accounts |
@@ -95,7 +96,8 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete`, `rotate_key` |
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `objectstorage.access_key` | `get`, `list`, `create`, `rotate`, `delete` |
-| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access` |
+| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `get_versioning`, `set_versioning`, `get_lifecycle`, `set_lifecycle` |
+| `objectstorage.object` | `read`, `list`, `create`, `delete` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `update`, `protect`, `unprotect` |
 | `pvs.volume` | `get`, `list`, `create`, `delete`, `update` |
@@ -104,7 +106,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 
 ## roles/viewer
 
-Read-only access: every `get` and `list` permission that Owner holds. A Viewer can list members, pending role bindings, service accounts and the audit log, but can't change anything. Viewer includes no billing account permission, and reads secrets' names and versions but never their values, and reads instances but never their [user data](../compute/instances/user-data.md).
+Read-only access: every `get` and `list` permission that Owner holds. A Viewer can list members, pending role bindings, service accounts and the audit log, but can't change anything. Viewer includes no billing account permission, and reads secrets' names and versions but never their values, reads instances but never their [user data](../compute/instances/user-data.md), and lists the objects in buckets but never downloads one.
 
 **Scope:** org-wide or one project.
 
@@ -147,6 +149,7 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `network.vpn_gateway` | `get`, `list` |
 | `objectstorage.access_key` | `get`, `list` |
 | `objectstorage.bucket` | `get`, `list` |
+| `objectstorage.object` | `list` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list` |
 | `pvs.volume` | `get`, `list` |
@@ -368,25 +371,27 @@ Reads a project's secrets and their versions: their names, states, KMS keys, tag
 
 ## roles/objectstorage.admin
 
-Full control of a project's buckets and access keys: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys, and creates, rotates, reads, lists and deletes access keys. Like everyone, an Object Storage Admin creates and rotates keys only for itself, or for a service account it can also act as: one of an organization where it holds `iam.service_account.act_as`, for example through [`roles/iam.service-account-user`](#rolesiamservice-account-user). Object Storage isn't available yet; the role is in the catalog ahead of it.
+Full control of a project's buckets, their objects and access keys: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys, sets a bucket's versioning and lifecycle rules, reads, writes, lists and deletes objects, and creates, rotates, reads, lists and deletes access keys. Like everyone, an Object Storage Admin creates and rotates keys only for itself, or for a service account it can also act as: one of an organization where it holds `iam.service_account.act_as`, for example through [`roles/iam.service-account-user`](#rolesiamservice-account-user). Object Storage isn't available yet; the role is in the catalog ahead of it.
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
 | `objectstorage.access_key` | `get`, `list`, `create`, `rotate`, `delete` |
-| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access` |
+| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `get_versioning`, `set_versioning`, `get_lifecycle`, `set_lifecycle` |
+| `objectstorage.object` | `read`, `list`, `create`, `delete` |
 
 ## roles/objectstorage.viewer
 
-Reads and lists a project's buckets and access keys, never a key's secret. An Object Storage Viewer can't create or delete either. Object Storage isn't available yet; the role is in the catalog ahead of it.
+Reads and lists a project's buckets, their versioning and lifecycle rules and their objects, and its access keys, never a key's secret: unlike [`roles/viewer`](#rolesviewer), an Object Storage Viewer downloads objects. It can't create, change or delete any of them. Object Storage isn't available yet; the role is in the catalog ahead of it.
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
 | `objectstorage.access_key` | `get`, `list` |
-| `objectstorage.bucket` | `get`, `list` |
+| `objectstorage.bucket` | `get`, `list`, `get_versioning`, `get_lifecycle` |
+| `objectstorage.object` | `read`, `list` |
 
 ## roles/objectstorage.access-key-user
 
@@ -397,6 +402,17 @@ For people who need S3 credentials and nothing more. An Object Storage Access Ke
 | Resource | Actions |
 |---|---|
 | `objectstorage.access_key` | `get`, `list`, `create`, `rotate`, `delete` |
+
+## roles/objectstorage.object-user
+
+For a workload or a person that uses a project's buckets without administering them. An Object Storage Object User reads, writes, lists and deletes the objects in the project's buckets, including earlier versions of an object and unfinished multipart uploads, and views and lists the buckets themselves. It can't create, delete or configure a bucket, nor switch its HMAC keys, and it holds no access key: give a service account this role, and the requests signed with its HMAC keys can do the same. Writing an object replaces an object of the same key. Object Storage isn't available yet; the role is in the catalog ahead of it.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `objectstorage.bucket` | `get`, `list` |
+| `objectstorage.object` | `read`, `list`, `create`, `delete` |
 
 ## roles/billing.administrator
 
