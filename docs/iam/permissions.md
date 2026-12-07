@@ -484,6 +484,10 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `objectstorage.bucket.create` | Create buckets | Create empty buckets in a project, under a name unique in their region across every project. |
 | `objectstorage.bucket.delete` | Delete buckets | Delete a bucket for good; for 30 days after, only its project can take its name again. |
 | `objectstorage.bucket.set_hmac_key_access` | Switch HMAC keys on buckets | Allow or deny requests signed with an HMAC key, a service account's static S3 secret, on a bucket; new buckets deny them. |
+| `objectstorage.bucket.get_versioning` | View bucket versioning | View whether a bucket keeps earlier versions of its objects. |
+| `objectstorage.bucket.set_versioning` | Set bucket versioning | Turn on or suspend keeping earlier versions of a bucket's objects. |
+| `objectstorage.bucket.get_lifecycle` | View bucket lifecycle rules | View a bucket's lifecycle rules: which objects expire, and when. |
+| `objectstorage.bucket.set_lifecycle` | Set bucket lifecycle rules | Replace or remove a bucket's lifecycle rules; a rule deletes the objects it matches once they expire. |
 
 ### `objectstorage.access_key`
 
@@ -494,6 +498,15 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `objectstorage.access_key.create` | Create access keys | Create S3 access keys acting for yourself, or, together with acting as one, for a service account; the secret is shown once. |
 | `objectstorage.access_key.rotate` | Rotate access keys | Give your own access key, or, together with acting as it, a service account's, a new secret; the old one stops working. |
 | `objectstorage.access_key.delete` | Delete access keys | Delete, and so revoke, any access key of the project; requests signed with it are refused from then on. |
+
+### `objectstorage.object`
+
+| Permission | Title | Description |
+|---|---|---|
+| `objectstorage.object.read` | Read objects | Download a bucket's objects, whole or in ranges, and any earlier version of them, and read their metadata. |
+| `objectstorage.object.list` | List objects | List a bucket's objects and their versions, its unfinished multipart uploads and their parts. |
+| `objectstorage.object.create` | Write objects | Upload objects to a bucket, in one request, in parts or as a copy, replacing an object of the same key. |
+| `objectstorage.object.delete` | Delete objects | Delete a bucket's objects, or one of their versions for good, and abort unfinished multipart uploads. |
 
 <!-- END permission catalog -->
 
