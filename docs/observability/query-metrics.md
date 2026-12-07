@@ -1,17 +1,17 @@
 ---
 id: query-metrics
 title: Query metrics
-description: Query the CPU, network, or volume metrics of one resource over a time window with the REST API, and choose the period and statistic.
+description: Query the CPU, health check, network, or volume metrics of one resource over a time window with the REST API, and choose the period and statistic.
 page_type: task
 parent: home
 nav_order: 20
 tags: [observability, metrics, api]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-03
 ---
 
 # Query metrics
 
-Get a series of data points for one compute instance, volume, or network interface, with the REST API's `QueryTimeSeries` method. You choose the metrics, the time window, the length of each period, and whether each data point is a per-second rate or a total increase. The limits are in the [Metrics reference](reference/metrics.md#limits).
+Get a series of data points for one compute instance, health check, volume, or network interface, with the REST API's `QueryTimeSeries` method. You choose the metrics, the time window, the length of each period, and whether each data point is a per-second rate or a total increase. The limits are in the [Metrics reference](reference/metrics.md#limits).
 
 ## Before you begin
 
@@ -27,11 +27,11 @@ The query returns one data point per period, starting at the start of the window
 - Keep the total number of data points, across all metrics in the query, at or below 11,000. For example, one metric over 7 days at a 300-second period is 2,017 data points.
 - Start the window at a multiple of the period (for example, a full hour) so data points line up with clock times.
 
-Pick the metric names for the resource's type: an instance has `oc_compute_instance_cpu_seconds_total`; a volume has four metrics and a network interface two. See [Metrics reference](reference/metrics.md).
+Pick the metric names for the resource's type: an instance has `oc_compute_instance_cpu_seconds_total`; a health check has two metrics, a volume four and a network interface two. See [Metrics reference](reference/metrics.md).
 
 ## Query metrics with the REST API
 
-1. Find the full name of the resource: its service's host followed by its `name` field, such as `//compute.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/instances/<instance-id>`. An instance is on `//compute.origincloudapis.eu/`, a volume on `//pvs.origincloudapis.eu/` and a network interface on `//network.origincloudapis.eu/`. Each command lists the project's resources of one kind, in every zone, with their `name`:
+1. Find the full name of the resource: its service's host followed by its `name` field, such as `//compute.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/instances/<instance-id>`. An instance and its health checks are on `//compute.origincloudapis.eu/`, a volume on `//pvs.origincloudapis.eu/` and a network interface on `//network.origincloudapis.eu/`. Each command lists the project's resources of one kind, in every zone, with their `name`:
 
    ```sh
    origin compute list-instances
@@ -81,7 +81,7 @@ If the request fails, look up its HTTP status and `error.status` in [REST errors
 
 ## Empty series and billing
 
-A series with no data points means the platform has no values for that resource and metric in the window. Common reasons are an instance that was stopped, a volume or network interface that wasn't attached to a running instance, a metric name that belongs to another resource type, or a window older than the 90 days the platform keeps metrics.
+A series with no data points means the platform has no values for that resource and metric in the window. Common reasons are an instance that was stopped (a stopped instance's health checks have no data points either), a volume or network interface that wasn't attached to a running instance, a metric name that belongs to another resource type, or a window older than the 90 days the platform keeps metrics.
 
 > **Note:** Each successful query is billed as one request, however many metrics or data points it returns. A rejected query isn't billed. See [observability_api_request](../pricing/reference/price-list-api.md#observability_api_request).
 
