@@ -131,6 +131,16 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `iam.service_account_key.create` | Create service account keys | Generate a key for a service account, together with acting as it; whoever holds the key's credentials file acts as the account. |
 | `iam.service_account_key.delete` | Delete service account keys | Delete a service account's key, after which it no longer authenticates. |
 
+### `iam.hmac_key`
+
+| Permission | Title | Description |
+|---|---|---|
+| `iam.hmac_key.list` | List HMAC keys | List a service account's HMAC keys, never their secrets. |
+| `iam.hmac_key.get` | View HMAC keys | View one of a service account's HMAC keys, never its secret. |
+| `iam.hmac_key.create` | Create HMAC keys | Create an HMAC key for a service account, together with acting as it; whoever holds the key's secret signs S3 requests as the account. |
+| `iam.hmac_key.rotate` | Rotate HMAC keys | Replace a service account's HMAC key with a new one, together with acting as it; the old key stops working at once. |
+| `iam.hmac_key.delete` | Delete HMAC keys | Delete a service account's HMAC key, after which S3 requests signed with it are refused. |
+
 ### `iam.audit_log`
 
 | Permission | Title | Description |
@@ -488,16 +498,6 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `objectstorage.bucket.set_versioning` | Set bucket versioning | Turn on or suspend keeping earlier versions of a bucket's objects. |
 | `objectstorage.bucket.get_lifecycle` | View bucket lifecycle rules | View a bucket's lifecycle rules: which objects expire, and when. |
 | `objectstorage.bucket.set_lifecycle` | Set bucket lifecycle rules | Replace or remove a bucket's lifecycle rules; a rule deletes the objects it matches once they expire. |
-
-### `objectstorage.access_key`
-
-| Permission | Title | Description |
-|---|---|---|
-| `objectstorage.access_key.get` | View access keys | View an access key's id, principal, state and times, never its secret. |
-| `objectstorage.access_key.list` | List access keys | List a project's access keys in a region, whoever they act for, never their secrets. |
-| `objectstorage.access_key.create` | Create access keys | Create S3 access keys acting for yourself, or, together with acting as one, for a service account; the secret is shown once. |
-| `objectstorage.access_key.rotate` | Rotate access keys | Give your own access key, or, together with acting as it, a service account's, a new secret; the old one stops working. |
-| `objectstorage.access_key.delete` | Delete access keys | Delete, and so revoke, any access key of the project; requests signed with it are refused from then on. |
 
 ### `objectstorage.object`
 
