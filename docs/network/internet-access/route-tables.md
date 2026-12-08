@@ -36,6 +36,7 @@ A NAT gateway translates IPv4 only, so a `::/0` route to a NAT gateway is refuse
 
 A route can also send an IPv4 prefix to a VPN gateway of the VPC, the VPC's end of a site-to-site VPN: its target is `vpnGateway`, and its destination is any IPv4 prefix except the default route that doesn't overlap the VPC's own IPv4 range, such as your office's `192.168.0.0/16`. It gives the subnet no internet access; it decides which subnets use the tunnel. IPv6 destinations aren't taken. See [Which subnets use a tunnel](../site-to-site-vpn/how-it-works.md#which-subnets-use-a-tunnel).
 
+
 ## How internet access is decided
 
 The platform decides internet access per subnet and address family, from the subnet's own route table:

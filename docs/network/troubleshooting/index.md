@@ -73,6 +73,8 @@ last_reviewed: 2026-12-03
 `delete-vpc` is also refused while the VPC has a VPN gateway. Delete each gateway's connections, the routes to it and the gateway first; see [Delete a site-to-site VPN](../site-to-site-vpn/delete.md).
 
 
+
+
 ## A connection to a Floating IP from inside the VPC hangs
 
 **Symptom:** An instance connects to the Floating IP of another instance, or to its own, and the connection hangs. The same connection from outside the platform works, or the connection works by private address.
