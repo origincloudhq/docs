@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 30
 tags: [quotas, reference, organizations, projects]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-08
 ---
 
 # Limits
@@ -123,7 +123,7 @@ For volume sizes, see [Volumes](../../storage/volumes/index.md).
 | Network load balancers | Not readable | Network load balancers, 10 by default | Create a network load balancer |
 | Listeners per network load balancer | Not readable | Listeners of one network load balancer, 10 by default | Add a listener to a network load balancer |
 | Target groups | Not readable | Target groups, 20 by default | Create a target group |
-| Targets per target group | Not readable | Targets of one target group, 100 by default | Register a target with a target group |
+| Targets per target group | Not readable | Targets of one target group, 100 by default | An instance would become a target of a target group; beyond the limit it isn't added until there is room |
 
 | Quota | Field | Counts | Checked when you |
 |---|---|---|---|

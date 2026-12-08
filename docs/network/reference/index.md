@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 50
 tags: [networking, reference, cli, api]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-08
 ---
 
 # Network reference

@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 25
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-08
 ---
 
 # Permissions
@@ -360,7 +360,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `network.target_group.get` | View target groups | View a target group, its targets and their health. |
 | `network.target_group.list` | List target groups | List a project's target groups. |
 | `network.target_group.create` | Create target groups | Create target groups in a VPC. |
-| `network.target_group.update` | Update target groups | Change a target group's settings, such as its health check and tags, and register, change and deregister its targets. |
+| `network.target_group.update` | Update target groups | Change a target group's settings, such as its target selector, health check and tags. |
 | `network.target_group.delete` | Delete target groups | Delete a target group. |
 
 ### `network.network_load_balancer`
