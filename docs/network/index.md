@@ -48,6 +48,7 @@ Stateful security groups on each network interface and stateless network ACLs on
 **Site-to-site VPN**  
 Encrypted IPsec or WireGuard tunnels between a VPC and your office or data center. See [Site-to-site VPN](site-to-site-vpn/index.md).
 
+
 **DNS**  
 Every instance gets an internal hostname that other instances in its VPC can resolve. Resolver policies decide where other queries are relayed. See [DNS](dns/index.md). For zones and records of your own domains, public or private, see the [DNS guide](../dns/index.md).
 
@@ -78,6 +79,7 @@ VPCs, subnets, route tables, ACLs, security groups and resolver policies cost no
 
 
 VPN connections are billed per hour from creation to deletion, and traffic through their tunnels per GB, on top of the Floating IP each connection holds; VPN gateways and customer gateways cost nothing. See [Site-to-site VPN](site-to-site-vpn/index.md#pricing).
+
 
 ## On origincloud.eu
 
