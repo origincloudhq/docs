@@ -7,12 +7,12 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [reference, observability, metrics, api, errors]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-09
 ---
 
 # Metrics reference
 
-The platform provides the nine metrics below, listed by resource type. Every metric is a counter that the platform reads every 30 seconds while the instance runs. To query them, see [Query metrics](../query-metrics.md); for how counters and statistics work, see [What is Origin Cloud Observability?](../index.md).
+The platform provides the metrics below, listed by resource type. Every metric is a counter that the platform reads every 30 seconds while the instance runs. A metric can be queried only on the resource types listed for it; any other is refused with `INVALID_ARGUMENT`. To query them, see [Query metrics](../query-metrics.md); for how counters and statistics work, see [What is Origin Cloud Observability?](../index.md).
 
 All counters start again from zero when an instance is stopped and started. `RATE` and `INCREASE` account for such a restart, so a data point never turns negative. `INCREASE` is extrapolated to the full period, so it can be a fractional number even for a byte counter.
 
@@ -169,6 +169,7 @@ The average write operations per second (write IOPS) during the period. Divide t
 **INCREASE**  
 The write operations completed during the period.
 
+
 ## REST request fields
 
 `QueryTimeSeries` is `GET https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query`, with its fields as query parameters. The OpenAPI document of the API describes the same fields.
@@ -176,11 +177,12 @@ The write operations completed during the period.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `resource` | string | yes | Full name of one compute instance (`//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>`), health check (`//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks/<health-check-id>`), volume (`//pvs.origincloudapis.eu/projects/<project-id>/zones/<zone>/volumes/<volume-id>`), or network interface (`//network.origincloudapis.eu/projects/<project-id>/zones/<zone>/networkInterfaces/<network-interface-id>`), in the project of the path. A relative name is refused with `BAD_REQUEST`. |
-| `metrics` | string, repeated | yes | One or more metric names from this page. Each name returns one series, in the order given. Repeat the parameter for several. |
+| `metrics` | string, repeated | yes | One or more metric names from this page, each one the resource's type may be queried on. Each name returns one series, in the order given. Repeat the parameter for several. |
 | `startTime` | RFC 3339 timestamp | yes | Start of the time window. The first data point is at `startTime`. Fractions of a second are ignored. |
 | `endTime` | RFC 3339 timestamp | yes | End of the time window. Must not be earlier than `startTime`. |
 | `period` | duration, such as `300s` | yes | Length of each period and spacing of the data points, in whole seconds, at least `1s`. Use at least `60s`, because each data point needs two values collected 30 seconds apart. |
 | `statistic` | `RATE` or `INCREASE` | yes | `RATE` (average per-second increase over the period) or `INCREASE` (total increase over the period). |
+
 
 ## REST response fields
 
@@ -190,7 +192,7 @@ The response holds `timeSeries`, one series per requested metric.
 |---|---|---|
 | `timeSeries.metric` | string | The metric name, as requested. |
 | `timeSeries.resource` | string | The resource's full name, as requested. |
-| `timeSeries.unit` | string | Unit of the underlying counter: `seconds`, `bytes`, or `operations`. A `RATE` value is this unit per second. |
+| `timeSeries.unit` | string | Unit of the underlying counter, such as `seconds`, `bytes`, or `operations`. A `RATE` value is this unit per second. |
 | `timeSeries.points` | list | The data points in time order. Empty when the platform has no values for the window. |
 | `timeSeries.points.endTime` | RFC 3339 timestamp | End of the period the data point covers. |
 | `timeSeries.points.value` | number | The `RATE` or `INCREASE` for that period. |
@@ -212,7 +214,7 @@ A REST error is a JSON body `{"error": {...}}` with the HTTP status, its `status
 
 | HTTP status | `status` | Cause | What to do |
 |---|---|---|---|
-| 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page, a `resource` that isn't an instance, health check, volume, or network interface in the project of the path, an `endTime` before `startTime`, a `period` that isn't whole seconds. | Correct the field the error names. |
+| 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page or isn't listed for the resource's type, a `resource` that isn't an instance, health check, volume, or network interface in the project of the path, an `endTime` before `startTime`, a `period` that isn't whole seconds. | Correct the field the error names. |
 | 401 | `UNAUTHENTICATED` | No access token, or an expired or invalid one. | Get a new token. See [Use the REST APIs](../../platform/access/api.md#authenticate). |
 | 403 | `PERMISSION_DENIED` | You don't have `observability.metric.get` on the resource. | Ask for a role that includes it, such as Viewer. See [Roles](../../iam/roles.md). |
 | 404 | `NOT_FOUND` | The project of the path doesn't exist. | Correct the project ID. |
