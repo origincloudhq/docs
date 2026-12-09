@@ -12,7 +12,7 @@ last_reviewed: 2026-12-09
 
 # Metrics reference
 
-The platform provides the metrics below, listed by resource type. Every metric is a counter that the platform reads every 30 seconds while the instance runs. A metric can be queried only on the resource types listed for it; any other is refused with `INVALID_ARGUMENT`. To query them, see [Query metrics](../query-metrics.md); for how counters and statistics work, see [What is Origin Cloud Observability?](../index.md).
+The platform provides the metrics below, listed by resource type. Every metric is a counter. The platform reads an instance's counters every 30 seconds while the instance runs; a bucket's counters are collected as described in [Object Storage bucket metrics](#object-storage-bucket-metrics). A metric can be queried only on the resource types listed for it; any other is refused with `INVALID_ARGUMENT`. To query them, see [Query metrics](../query-metrics.md); for how counters and statistics work, see [What is Origin Cloud Observability?](../index.md).
 
 A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. Each section below is headed by a metric's name, which is what a query's `metrics` takes and what each series' `metric` returns.
 
@@ -172,6 +172,91 @@ The average write operations per second (write IOPS) during the period. Divide t
 The write operations completed during the period.
 
 
+## Object Storage bucket metrics
+
+A bucket's metrics count its requests, the object data sent to and from it, and the data it stores. They're the quantities Object Storage pricing is based on, per bucket, so you can check a bill against them. Querying them isn't billed per sample: you don't pay to see your own usage. Each query is billed as one request, like any other query.
+
+> **Note:** You can query a bucket's metrics now, but the platform doesn't collect them yet. Until it does, each series has no data points. This page will say when collection starts.
+
+A bucket's request and data counters are counted by each Object Storage gateway that serves the bucket and collected every 30 seconds. Its stored data is sampled at least every 5 minutes. Some counters are split by a label, such as the request's class or the client's network. A query returns one series per metric for the whole bucket: the sum over every label value and every gateway. A counter can start again from zero when a gateway restarts. `RATE` and `INCREASE` account for that.
+
+## objectstorage.origincloudapis.eu/bucket/requests
+
+**Resource type**  
+Bucket
+
+**Unit**  
+`requests`
+
+**Counts**  
+The total requests the Object Storage gateway answered for the bucket, including requests refused before authentication, such as a request with a bad signature or one to a blocked bucket.
+
+**Labels**  
+`operation_class`: `read`, `write`, `list` or `delete`, the request classes Object Storage pricing uses. `status_class`: `2xx`, `3xx`, `4xx` or `5xx`, the class of the HTTP status the request was answered with.
+
+**RATE**  
+Requests per second during the period.
+
+**INCREASE**  
+The requests during the period.
+
+## objectstorage.origincloudapis.eu/bucket/received_bytes
+
+**Resource type**  
+Bucket
+
+**Unit**  
+`bytes`
+
+**Counts**  
+The total object data clients sent to the bucket.
+
+**Labels**  
+`network`: `internet` when the client reached the public endpoint from outside the platform, `platform` when the request came through a VPC's gateway endpoint or from the platform's own network.
+
+**RATE**  
+The average upload throughput during the period, in bytes per second.
+
+**INCREASE**  
+The bytes uploaded during the period.
+
+## objectstorage.origincloudapis.eu/bucket/sent_bytes
+
+**Resource type**  
+Bucket
+
+**Unit**  
+`bytes`
+
+**Counts**  
+The total object data the bucket sent to clients.
+
+**Labels**  
+`network`, as for `objectstorage.origincloudapis.eu/bucket/received_bytes`. Only data sent to the `internet` is billed as egress.
+
+**RATE**  
+The average download throughput during the period, in bytes per second.
+
+**INCREASE**  
+The bytes downloaded during the period.
+
+## objectstorage.origincloudapis.eu/bucket/stored_byte_seconds
+
+**Resource type**  
+Bucket
+
+**Unit**  
+`byte_seconds`
+
+**Counts**  
+The bucket's stored bytes multiplied by the time they were stored: 1 GiB stored for an hour adds 2^30 × 3,600.
+
+**RATE**  
+The average bytes stored during the period. The stored data is sampled at least every 5 minutes, so use a period of at least 10 minutes: a shorter one often has no data point.
+
+**INCREASE**  
+The byte-seconds stored during the period. Divide by 2^30 and by the period's length in seconds to get the average GiB stored in it. For example, an `INCREASE` of 7,730,941,132,800 over a 3,600-second period is 7,730,941,132,800 / 2^30 / 3,600 = 2 GiB on average. To get the GB-months that Object Storage pricing bills, take the `INCREASE` over the month and do the same arithmetic.
+
 ## REST request fields
 
 `QueryTimeSeries` is `GET https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query`, with its fields as query parameters. The OpenAPI document of the API describes the same fields.
@@ -186,6 +271,8 @@ The write operations completed during the period.
 | `statistic` | `RATE` or `INCREASE` | yes | `RATE` (average per-second increase over the period) or `INCREASE` (total increase over the period). |
 
 
+`resource` can also be a bucket, in a region: `//objectstorage.origincloudapis.eu/projects/<project-id>/regions/<region>/buckets/<bucket-name>`.
+
 ## REST response fields
 
 The response holds `timeSeries`, one series per requested metric.
@@ -194,7 +281,7 @@ The response holds `timeSeries`, one series per requested metric.
 |---|---|---|
 | `timeSeries.metric` | string | The metric name, as requested. |
 | `timeSeries.resource` | string | The resource's full name, as requested. |
-| `timeSeries.unit` | string | Unit of the underlying counter, such as `seconds`, `bytes`, or `operations`. A `RATE` value is this unit per second. |
+| `timeSeries.unit` | string | Unit of the underlying counter: `seconds`, `bytes`, `operations`, `connections`, `requests`, or `byte_seconds`. A `RATE` value is this unit per second. |
 | `timeSeries.points` | list | The data points in time order. Empty when the platform has no values for the window. |
 | `timeSeries.points.endTime` | RFC 3339 timestamp | End of the period the data point covers. |
 | `timeSeries.points.value` | number | The `RATE` or `INCREASE` for that period. |
@@ -208,7 +295,7 @@ The response holds `timeSeries`, one series per requested metric.
 | Concurrent queries | 4 per organization. |
 | Query duration | 30 seconds. A query that runs longer is stopped and returns `503 UNAVAILABLE`. |
 | Data retention | 90 days. Older periods return no data points. |
-| Collection interval | 30 seconds, while the instance runs. |
+| Collection interval | 30 seconds, while the instance runs. A bucket's stored data: at least every 5 minutes. |
 
 ## REST errors
 
@@ -216,7 +303,7 @@ A REST error is a JSON body `{"error": {...}}` with the HTTP status, its `status
 
 | HTTP status | `status` | Cause | What to do |
 |---|---|---|---|
-| 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page or isn't listed for the resource's type, a `resource` that isn't an instance, health check, volume, or network interface in the project of the path, an `endTime` before `startTime`, a `period` that isn't whole seconds. | Correct the field the error names. |
+| 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page or isn't listed for the resource's type, a `resource` that isn't an instance, health check, volume, network interface, or bucket in the project of the path, an `endTime` before `startTime`, a `period` that isn't whole seconds. | Correct the field the error names. |
 | 401 | `UNAUTHENTICATED` | No access token, or an expired or invalid one. | Get a new token. See [Use the REST APIs](../../platform/access/api.md#authenticate). |
 | 403 | `PERMISSION_DENIED` | You don't have `observability.metric.get` on the resource. | Ask for a role that includes it, such as Viewer. See [Roles](../../iam/roles.md). |
 | 404 | `NOT_FOUND` | The project of the path doesn't exist. | Correct the project ID. |
