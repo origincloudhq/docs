@@ -62,6 +62,8 @@ Egress is billed from the first gigabyte, in decimal gigabytes (10^9 bytes), wit
 
 Stored data is billed by the hour: once an hour, Origin Cloud reads how many bytes each bucket holds, every object version included, and bills them for the time the bucket existed in that hour. A deleted bucket is billed up to its deletion. During the preview, requests and egress aren't billed yet.
 
+Your project's first bucket in a region also creates a KMS key in your project, tagged `origin:name=objectstorage`, which holds your buckets' data keys. Its key version and one `GenerateDataKey` request per bucket are billed as [KMS usage](../kms/index.md#pricing); S3 requests make no KMS request.
+
 ## Bucket settings
 
 - [HMAC key access](hmac-key-access.md): whether a bucket accepts requests signed with an HMAC key.
