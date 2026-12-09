@@ -27,7 +27,7 @@ The query returns one data point per period, starting at the start of the window
 - Keep the total number of data points, across all metrics in the query, at or below 11,000. For example, one metric over 7 days at a 300-second period is 2,017 data points.
 - Start the window at a multiple of the period (for example, a full hour) so data points line up with clock times.
 
-Pick the metric names for the resource's type: an instance has `oc_compute_instance_cpu_seconds_total`; a health check has two metrics, a volume four and a network interface two. See [Metrics reference](reference/metrics.md). A metric of another resource type is refused with `INVALID_ARGUMENT`, naming the metric and the type.
+A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. Pick the metric names for the resource's type: an instance has `compute.origincloudapis.eu/instance/cpu_seconds`; a health check has two metrics, a volume four and a network interface two. See [Metrics reference](reference/metrics.md). A metric of another resource type is refused with `INVALID_ARGUMENT`, naming the metric and the type.
 
 ## Query metrics with the REST API
 
@@ -46,7 +46,7 @@ Pick the metric names for the resource's type: an instance has `oc_compute_insta
      "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query" \
      -H "$(origin id token --as-header --raw)" \
      --data-urlencode "resource=//compute.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/instances/<instance-id>" \
-     --data-urlencode "metrics=oc_compute_instance_cpu_seconds_total" \
+     --data-urlencode "metrics=compute.origincloudapis.eu/instance/cpu_seconds" \
      --data-urlencode "startTime=2026-10-03T10:00:00Z" \
      --data-urlencode "endTime=2026-10-03T10:15:00Z" \
      --data-urlencode "period=300s" \
@@ -63,7 +63,7 @@ Pick the metric names for the resource's type: an instance has `oc_compute_insta
    {
      "timeSeries": [
        {
-         "metric": "oc_compute_instance_cpu_seconds_total",
+         "metric": "compute.origincloudapis.eu/instance/cpu_seconds",
          "resource": "//compute.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/instances/<instance-id>",
          "unit": "seconds",
          "points": [

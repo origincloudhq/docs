@@ -179,7 +179,7 @@ Each successful `observability.metrics` query, however many metrics or data poin
 
 Each value the platform collects for your instances, volumes, and network interfaces: one per metric and resource every 30 seconds while the instance runs. See [Metrics reference](../../observability/reference/metrics.md).
 
-A health check's history (`oc_compute_health_check_healthy_seconds_total` and `oc_compute_health_check_unhealthy_seconds_total`) isn't counted: it is included in the check's price under [`health_check`](#health_check), and a target-group check's in the load balancer's.
+A health check's history (`compute.origincloudapis.eu/health_check/healthy_seconds` and `compute.origincloudapis.eu/health_check/unhealthy_seconds`) isn't counted: it is included in the check's price under [`health_check`](#health_check), and a target-group check's in the load balancer's.
 
 ### dns_hosted_zone
 

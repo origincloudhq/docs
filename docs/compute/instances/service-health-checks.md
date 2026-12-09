@@ -8,7 +8,7 @@ parent: instances
 nav_order: 35
 tags: [compute, instances, api]
 related: [reference-health-checks, instances-health-checks, instances-terminate]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-09
 ---
 
 # Define a health check for a service on an instance
@@ -95,8 +95,8 @@ curl -sS -G \
   "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query" \
   -H "$(origin id token --as-header --raw)" \
   --data-urlencode "resource=//compute.origincloudapis.eu/<name>" \
-  --data-urlencode "metrics=oc_compute_health_check_healthy_seconds_total" \
-  --data-urlencode "metrics=oc_compute_health_check_unhealthy_seconds_total" \
+  --data-urlencode "metrics=compute.origincloudapis.eu/health_check/healthy_seconds" \
+  --data-urlencode "metrics=compute.origincloudapis.eu/health_check/unhealthy_seconds" \
   --data-urlencode "startTime=2026-12-03T10:00:00Z" \
   --data-urlencode "endTime=2026-12-03T11:00:00Z" \
   --data-urlencode "period=300s" \
@@ -108,7 +108,7 @@ What a period shows when it had `NO_DATA`:
 - **Both values below `1` together:** for part of the period the check was probed but had no current result, for example while it was still deciding. A period with both at `0` had no result at all.
 - **No data point:** no machine probed the check, for example while the instance was stopped.
 
-A check's last state is never carried into a period without data. See [Metrics reference](../../observability/reference/metrics.md#oc_compute_health_check_healthy_seconds_total).
+A check's last state is never carried into a period without data. See [Metrics reference](../../observability/reference/metrics.md#computeorigincloudapiseuhealth_checkhealthy_seconds).
 
 ## Change a health check
 
