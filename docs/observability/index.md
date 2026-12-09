@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, observability, metrics]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-09
 ---
 
 # What is Origin Cloud Observability?
@@ -34,12 +34,14 @@ Every metric is a counter: a running total, such as total CPU seconds or total b
 - `RATE` returns the average per-second increase over the period, for example bytes per second.
 - `INCREASE` returns the total increase over the period, for example bytes transferred in the last five minutes.
 
+A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. A name never carries a statistic or a unit: you choose the statistic in the query, and the unit comes back with each series.
+
 The platform collects a value for each counter every 30 seconds, but only while the instance runs. Volumes and network interfaces are measured through the instance they're attached to, so a volume or interface that isn't attached to a running instance has no data points.
 
 ## Features
 
 **Built-in metrics**  
-Nine metrics cover CPU time, the history of your health checks, network traffic, and volume reads and writes, in bytes and in operations. See [Metrics reference](reference/metrics.md).
+Sixteen metrics cover CPU time, the history of your health checks, network traffic, volume reads and writes, in bytes and in operations, and a network load balancer's connections, bytes and targets' health. See [Metrics reference](reference/metrics.md).
 
 **Metric queries**  
 One query returns a series of data points per metric for one resource over a time window you choose. See [Query metrics](query-metrics.md).

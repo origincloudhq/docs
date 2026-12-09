@@ -39,7 +39,7 @@ origin observability query-time-series [OPTIONS] --resource <RESOURCE> --metric 
 |---|---|---|
 | `--project <PROJECT>` | no | The project, such as `my-project-123`. Its id, or its full name, `//resourcemanager.origincloudapis.eu/projects/{project}`, or its relative name, `projects/{project}`. `ORIGINCLOUD_PROJECT`, else the profile's `default-project`, when not given. |
 | `--resource <RESOURCE>` | yes | The full name of the resource whose metrics to return, in `--project`: an instance, `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/instances/{instance}`, a volume, `//pvs.origincloudapis.eu/projects/{project}/zones/{zone}/volumes/{volume}`, or a network interface, `//network.origincloudapis.eu/projects/{project}/zones/{zone}/networkInterfaces/{network_interface}`. |
-| `--metric <METRIC>` | yes | The metrics to return, such as `oc_compute_instance_cpu_seconds_total`, at least one, each one the resource's kind may be queried on. A metric of another kind of resource is refused with `INVALID_ARGUMENT`. Repeat for more. |
+| `--metric <METRIC>` | yes | The metrics to return, such as `compute.origincloudapis.eu/instance/cpu_seconds`, at least one, each one the resource's kind may be queried on. A metric of another kind of resource, or a name that isn't a metric, is refused with `INVALID_ARGUMENT`. Repeat for more. |
 | `--statistic <STATISTIC>` | no | How each point is computed. Default: `RATE`. Possible values: `RATE`, `INCREASE`. |
 | `--start-time <TIME>` | no | The start of the window: the first point is at it. As RFC 3339, such as `2026-11-01T12:00:00Z`. Give this or `--since`. |
 | `--since <DURATION>` | no | How long before the end of the window it starts, instead of `--start-time`. Such as `1h`, `30m` or `2h30m`. |

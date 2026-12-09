@@ -8,7 +8,7 @@ parent: reference
 nav_order: 40
 tags: [reference, compute, instances, api]
 related: [instances-service-health-checks, instances-health-checks]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-09
 ---
 
 # Health check reference
@@ -97,10 +97,10 @@ An instance holds at most **5** health checks. Support can raise the limit for y
 
 | Metric | What it counts |
 |---|---|
-| `oc_compute_health_check_healthy_seconds_total` | Seconds the check was `HEALTHY` |
-| `oc_compute_health_check_unhealthy_seconds_total` | Seconds the check was `UNHEALTHY` |
+| `compute.origincloudapis.eu/health_check/healthy_seconds` | Seconds the check was `HEALTHY` |
+| `compute.origincloudapis.eu/health_check/unhealthy_seconds` | Seconds the check was `UNHEALTHY` |
 
-Each series is labelled `resource` with the check's full name and kept for 90 days. Query them with Observability's `QueryTimeSeries`. See [Read a check's history](../instances/service-health-checks.md#read-a-checks-history) and [Metrics reference](../../observability/reference/metrics.md#oc_compute_health_check_healthy_seconds_total).
+Each series is labelled `resource` with the check's full name and kept for 90 days. Query them with Observability's `QueryTimeSeries`. See [Read a check's history](../instances/service-health-checks.md#read-a-checks-history) and [Metrics reference](../../observability/reference/metrics.md#computeorigincloudapiseuhealth_checkhealthy_seconds).
 
 ## Billing
 

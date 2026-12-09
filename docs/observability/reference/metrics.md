@@ -14,9 +14,11 @@ last_reviewed: 2026-12-09
 
 The platform provides the metrics below, listed by resource type. Every metric is a counter that the platform reads every 30 seconds while the instance runs. A metric can be queried only on the resource types listed for it; any other is refused with `INVALID_ARGUMENT`. To query them, see [Query metrics](../query-metrics.md); for how counters and statistics work, see [What is Origin Cloud Observability?](../index.md).
 
+A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. Each section below is headed by a metric's name, which is what a query's `metrics` takes and what each series' `metric` returns.
+
 All counters start again from zero when an instance is stopped and started. `RATE` and `INCREASE` account for such a restart, so a data point never turns negative. `INCREASE` is extrapolated to the full period, so it can be a fractional number even for a byte counter.
 
-## oc_compute_instance_cpu_seconds_total
+## compute.origincloudapis.eu/instance/cpu_seconds
 
 **Resource type**  
 Compute instance
@@ -33,7 +35,7 @@ The average number of busy vCPUs during the period, in CPU seconds per second. `
 **INCREASE**  
 The CPU seconds the instance consumed during the period.
 
-## oc_compute_health_check_healthy_seconds_total
+## compute.origincloudapis.eu/health_check/healthy_seconds
 
 **Resource type**  
 Health check of a compute instance
@@ -42,15 +44,15 @@ Health check of a compute instance
 `seconds`
 
 **Counts**  
-The total time the health check was `HEALTHY`. Time counts only while the check has a current result: time when it's `NO_DATA` counts for neither this metric nor `oc_compute_health_check_unhealthy_seconds_total`.
+The total time the health check was `HEALTHY`. Time counts only while the check has a current result: time when it's `NO_DATA` counts for neither this metric nor `compute.origincloudapis.eu/health_check/unhealthy_seconds`.
 
 **RATE**  
-The share of the period the check was healthy, from `0` to `1`. Add the `RATE` of `oc_compute_health_check_unhealthy_seconds_total`: what the two leave short of `1` is the share without data. A period in which no machine probed the check, such as while its instance was stopped, has no data point.
+The share of the period the check was healthy, from `0` to `1`. Add the `RATE` of `compute.origincloudapis.eu/health_check/unhealthy_seconds`: what the two leave short of `1` is the share without data. A period in which no machine probed the check, such as while its instance was stopped, has no data point.
 
 **INCREASE**  
 The seconds the check was healthy during the period.
 
-## oc_compute_health_check_unhealthy_seconds_total
+## compute.origincloudapis.eu/health_check/unhealthy_seconds
 
 **Resource type**  
 Health check of a compute instance
@@ -59,7 +61,7 @@ Health check of a compute instance
 `seconds`
 
 **Counts**  
-The total time the health check was `UNHEALTHY`, counted the same way as `oc_compute_health_check_healthy_seconds_total`.
+The total time the health check was `UNHEALTHY`, counted the same way as `compute.origincloudapis.eu/health_check/healthy_seconds`.
 
 **RATE**  
 The share of the period the check was unhealthy, from `0` to `1`.
@@ -67,7 +69,7 @@ The share of the period the check was unhealthy, from `0` to `1`.
 **INCREASE**  
 The seconds the check was unhealthy during the period.
 
-## oc_network_interface_receive_bytes_total
+## network.origincloudapis.eu/network_interface/receive_bytes
 
 **Resource type**  
 Network interface
@@ -84,7 +86,7 @@ The average inbound throughput during the period, in bytes per second. Multiply 
 **INCREASE**  
 The bytes received during the period.
 
-## oc_network_interface_transmit_bytes_total
+## network.origincloudapis.eu/network_interface/transmit_bytes
 
 **Resource type**  
 Network interface
@@ -101,7 +103,7 @@ The average outbound throughput during the period, in bytes per second. Multiply
 **INCREASE**  
 The bytes sent during the period.
 
-## oc_volume_read_bytes_total
+## pvs.origincloudapis.eu/volume/read_bytes
 
 **Resource type**  
 Volume
@@ -118,7 +120,7 @@ The average read throughput during the period, in bytes per second.
 **INCREASE**  
 The bytes read during the period.
 
-## oc_volume_write_bytes_total
+## pvs.origincloudapis.eu/volume/write_bytes
 
 **Resource type**  
 Volume
@@ -135,7 +137,7 @@ The average write throughput during the period, in bytes per second.
 **INCREASE**  
 The bytes written during the period.
 
-## oc_volume_read_ops_total
+## pvs.origincloudapis.eu/volume/read_ops
 
 **Resource type**  
 Volume
@@ -147,12 +149,12 @@ Volume
 The total read operations the instance has completed on the volume while attached. An operation can be any size; the guest operating system may merge or split reads before they reach the volume.
 
 **RATE**  
-The average read operations per second (read IOPS) during the period. Divide the `RATE` of `oc_volume_read_bytes_total` by this value for the average read size.
+The average read operations per second (read IOPS) during the period. Divide the `RATE` of `pvs.origincloudapis.eu/volume/read_bytes` by this value for the average read size.
 
 **INCREASE**  
 The read operations completed during the period.
 
-## oc_volume_write_ops_total
+## pvs.origincloudapis.eu/volume/write_ops
 
 **Resource type**  
 Volume
@@ -164,7 +166,7 @@ Volume
 The total write operations the instance has completed on the volume while attached. An operation can be any size; the guest operating system may merge or split writes before they reach the volume.
 
 **RATE**  
-The average write operations per second (write IOPS) during the period. Divide the `RATE` of `oc_volume_write_bytes_total` by this value for the average write size.
+The average write operations per second (write IOPS) during the period. Divide the `RATE` of `pvs.origincloudapis.eu/volume/write_bytes` by this value for the average write size.
 
 **INCREASE**  
 The write operations completed during the period.
