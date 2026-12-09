@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [errors, reference, api]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-09
 ---
 
 # Error codes
@@ -149,7 +149,7 @@ The codes below are ordered the same way: refusals first, then faults.
 
 **Common causes:**
 
-- Launching an instance, creating, importing or growing a volume, creating a snapshot, allocating a Floating IP or creating a NAT gateway in a project whose billing account has `paymentMethodStatus` `NONE`.
+- Launching an instance, creating, importing or growing a volume, creating a snapshot, allocating a Floating IP, creating a NAT gateway or creating a bucket in a project whose billing account has `paymentMethodStatus` `NONE`.
 - A project linked to a different billing account than the one you added a payment method to.
 
 **What to do:** Add a payment method to the project's billing account, then send the identical request again. See [Add a payment method](../billing/payment-method.md). Waiting doesn't help.

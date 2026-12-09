@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 30
 tags: [quotas, reference, organizations, projects]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-09
 ---
 
 # Limits
@@ -147,6 +147,14 @@ For address ranges and subnet sizes, see [VPC and subnet addressing](../../netwo
 | Record sets | `maxRecordSets` | Record sets of all zones | Create a record set, or make a batch change that creates more than it deletes |
 
 An organization may hold 20 hosted zones and 10,000 record sets unless Origin Cloud support has raised its quota. For the DNS API's fixed limits, see [DNS limits](../../dns/reference/limits.md).
+
+## Object storage
+
+| Quota | Field | Counts | Checked when you |
+|---|---|---|---|
+| Buckets | Not readable | Buckets in the region, of all your projects. A deleted bucket doesn't count, even while its name is held for 30 days | Create a bucket |
+
+An organization may hold 100 buckets in a region unless Origin Cloud support has raised its quota. Support can also set a bucket limit for a single project; a project budget you set with `UpdateProjectQuota` doesn't cover buckets yet. The bucket quota isn't returned by `GetOrganizationQuota`; the refusal message states the limit. The data stored in your buckets has no quota. For the buckets themselves, see [Object storage](../../object-storage/index.md).
 
 ## IAM
 
