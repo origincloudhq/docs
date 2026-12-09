@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, kms, encryption]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-09
 availability: preview
 ---
 
@@ -82,6 +82,7 @@ Each method needs a `kms.key.*` or `kms.grant.*` permission on the key's project
 - `roles/kms.volume-keys-agent`: create, read, enable and undelete keys, generate data keys with them and retire an encryption context on them, nothing else. Every organization holds its org-wide binding to storage's service agent, which creates each project's volumes key with it; the KMS lets a service agent read, use and change only the keys the platform manages.
 - `roles/kms.secret-keys-agent`: create, read, enable and undelete keys, generate data keys with them and decrypt those data keys, nothing else. Every organization holds its org-wide binding to Secret Manager's service agent, which creates each project's [default Secret Manager key](../secret-manager/encryption.md#the-default-secret-manager-key) with it and encrypts and decrypts your secrets' data keys, on the keys the platform manages only.
 - `roles/kms.vpn-keys-agent`: create, read, enable and undelete keys, generate data keys with them, decrypt those data keys and retire an encryption context on them, nothing else. Every organization holds its org-wide binding to network's service agent, which will create each project's VPN keys key with it, encrypt your VPN connections' key material and decrypt it only to hand it, encrypted again, to the host that runs a connection's tunnel, once site-to-site VPN is available, on the keys the platform manages only.
+- `roles/kms.objectstorage-keys-agent`: create, read, enable and undelete keys, generate data keys with them, decrypt those data keys and retire an encryption context on them, nothing else. Every organization holds its org-wide binding to object storage's service agent, which will create each project's object-storage key in a region with it and generate and decrypt each bucket's data key, once object encryption is available, on the keys the platform manages only.
 
 See [Permissions and roles](reference/index.md#permissions-and-roles).
 

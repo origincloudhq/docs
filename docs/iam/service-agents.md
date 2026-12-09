@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 15
 tags: [iam, roles, security]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-09
 ---
 
 # Service agents
@@ -21,6 +21,7 @@ A service agent is the identity one of the platform's own services acts as in yo
 | `//iam.origincloudapis.eu/serviceAgents/storage` | Storage, which manages the volumes key the platform keeps in each project. It creates that key and a data key for each new encrypted volume, and makes and deletes the KMS grants that let the platform's workers decrypt a new volume's key while they prepare the volume, on the keys the platform manages only. | [`roles/kms.grant-issuer`](roles.md#roleskmsgrant-issuer) and [`roles/kms.volume-keys-agent`](roles.md#roleskmsvolume-keys-agent), org-wide |
 | `//iam.origincloudapis.eu/serviceAgents/secretmanager` | [Secret Manager](../secret-manager/index.md). It creates a key the platform manages in each project and region where you store secrets, the [default Secret Manager key](../secret-manager/encryption.md#the-default-secret-manager-key), encrypts each secret version's data key with it, and decrypts that data key when a secret is read, on the keys the platform manages only. | [`roles/kms.secret-keys-agent`](roles.md#roleskmssecret-keys-agent), org-wide |
 | `//iam.origincloudapis.eu/serviceAgents/network` | Network, for site-to-site VPN, which isn't available yet. Once it is, it creates a key the platform manages in each project where you have VPN connections, encrypts each connection's preshared key and private key under a data key generated with it, decrypts that data key only to hand the keys, encrypted again, to the host that runs the connection's tunnel, and retires the encryption context of a deleted connection's key material, or of the key material a rotation replaced, on the keys the platform manages only. | [`roles/kms.vpn-keys-agent`](roles.md#roleskmsvpn-keys-agent), org-wide |
+| `//iam.origincloudapis.eu/serviceAgents/objectstorage` | [Object storage](../object-storage/index.md), for encrypting objects, which isn't available yet. Once it is, it creates a key the platform manages in each project and region where you have buckets, generates a data key for each bucket with it, decrypts that data key to encrypt and decrypt the bucket's objects, and retires a deleted bucket's encryption context, on the keys the platform manages only. | [`roles/kms.objectstorage-keys-agent`](roles.md#roleskmsobjectstorage-keys-agent), org-wide |
 
 A service agent's full name is `//iam.origincloudapis.eu/serviceAgents/<name>`, such as `//iam.origincloudapis.eu/serviceAgents/compute`. The REST API and the `origin iam` commands take and show a service agent by its full name only. A name the platform has no service agent for is refused with `BAD_REQUEST`.
 
@@ -45,9 +46,11 @@ Secret Manager's binding of `roles/kms.secret-keys-agent` works the same way. Wi
 
 Network's binding of `roles/kms.vpn-keys-agent` works the same way. Without it, network can't create a project's VPN keys key, nor encrypt a VPN connection's key material in your organization, nor hand it to the host that runs its tunnel, nor retire a deleted connection's encryption context: the retire waits until the binding is back.
 
+Object storage's binding of `roles/kms.objectstorage-keys-agent` works the same way. Without it, object storage can't create a project's object-storage key, nor generate or decrypt a bucket's data key, nor retire a deleted bucket's encryption context in your organization.
+
 Whatever roles a service agent holds, the KMS lets it read, use and change only the keys the platform manages for your projects, and make, renew or delete grants only on those keys too (compute's agent excepted for grants, which it makes on the keys of the volumes you attach). On a key of your own, its request is refused with `FORBIDDEN`, and a use, change or grant is recorded in the audit log with reason `not_platform_managed`.
 
-A service agent can hold only the roles its service needs: compute only `roles/kms.grant-delegate`, storage only `roles/kms.grant-issuer` and `roles/kms.volume-keys-agent`, Secret Manager only `roles/kms.secret-keys-agent`, network only `roles/kms.vpn-keys-agent`. A binding of any other role to a service agent is refused with `BAD_REQUEST`, so a service agent never becomes a way to do what your own bindings don't allow.
+A service agent can hold only the roles its service needs: compute only `roles/kms.grant-delegate`, storage only `roles/kms.grant-issuer` and `roles/kms.volume-keys-agent`, Secret Manager only `roles/kms.secret-keys-agent`, network only `roles/kms.vpn-keys-agent`, object storage only `roles/kms.objectstorage-keys-agent`. A binding of any other role to a service agent is refused with `BAD_REQUEST`, so a service agent never becomes a way to do what your own bindings don't allow.
 
 ## In the audit log
 
@@ -56,4 +59,4 @@ A binding the platform makes for a service agent is recorded as `iam.role.assign
 ## Related
 
 - [Access model](access-model.md) – principals, roles and scopes
-- [Built-in roles](roles.md) – what `roles/kms.grant-delegate`, `roles/kms.grant-issuer`, `roles/kms.volume-keys-agent`, `roles/kms.secret-keys-agent` and `roles/kms.vpn-keys-agent` allow
+- [Built-in roles](roles.md) – what `roles/kms.grant-delegate`, `roles/kms.grant-issuer`, `roles/kms.volume-keys-agent`, `roles/kms.secret-keys-agent`, `roles/kms.vpn-keys-agent` and `roles/kms.objectstorage-keys-agent` allow
