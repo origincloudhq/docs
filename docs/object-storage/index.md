@@ -60,7 +60,7 @@ Object Storage has four prices. The prices for stored data and requests depend o
 
 Egress is billed from the first gigabyte, in decimal gigabytes (10^9 bytes), with no free amount and no volume discount. The [price list](../pricing/reference/price-list-api.md#objectstorage_storage) is authoritative. See [Pricing](../pricing/index.md).
 
-During the preview, Object Storage doesn't bill your buckets' usage yet.
+Stored data is billed by the hour: once an hour, Origin Cloud reads how many bytes each bucket holds, every object version included, and bills them for the time the bucket existed in that hour. A deleted bucket is billed up to its deletion. During the preview, requests and egress aren't billed yet.
 
 ## Bucket settings
 
