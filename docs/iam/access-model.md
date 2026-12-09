@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 10
 tags: [iam, roles, security]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-09
 ---
 
 # Access model
@@ -86,7 +86,7 @@ A member can hold the same role at the same scope in one binding only for now, w
 
 All IAM operations, such as inviting members, assigning roles and creating service accounts, act on the organization. A project-scoped assignment therefore never allows them, even for `roles/owner`. To let someone manage access, assign the role org-wide. The billing roles must always be assigned org-wide; see [Billing access](../platform/billing/billing-access.md).
 
-Whoever creates an organization receives `roles/owner` and `roles/billing.administrator` org-wide, compute's service agent receives `roles/kms.grant-delegate` org-wide, storage's service agent `roles/kms.grant-issuer` and `roles/kms.volume-keys-agent` org-wide, Secret Manager's service agent `roles/kms.secret-keys-agent` org-wide, and network's service agent `roles/kms.vpn-keys-agent` org-wide ([Service agents](service-agents.md)). Anyone else holds only the roles you assign to them.
+Whoever creates an organization receives `roles/owner` and `roles/billing.administrator` org-wide, compute's service agent receives `roles/kms.grant-delegate` org-wide, storage's service agent `roles/kms.grant-issuer` and `roles/kms.volume-keys-agent` org-wide, Secret Manager's service agent `roles/kms.secret-keys-agent` org-wide, network's service agent `roles/kms.vpn-keys-agent` org-wide, and object storage's service agent `roles/kms.objectstorage-keys-agent` org-wide ([Service agents](service-agents.md)). Anyone else holds only the roles you assign to them.
 
 ## Who can assign a role
 
