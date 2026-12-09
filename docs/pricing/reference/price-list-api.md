@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 10
 tags: [reference, pricing, api]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-09
 ---
 
 # Price list API
@@ -124,6 +124,10 @@ The families appear in the following order. Traffic in `gb` is counted in decima
 | `network_vpn_connection` | `network.vpn_connection` | – | `seconds` |
 | `network_load_balancer` | `network.load_balancer` | – | `seconds` |
 | `health_check` | `health_check.<interval_class>` | `interval_class` | `seconds` |
+| `objectstorage_storage` | `objectstorage.storage_<redundancy_class>` | `redundancy_class` | `gib_hours` |
+| `objectstorage_request_write` | `objectstorage.request_write_<redundancy_class>` | `redundancy_class` | `requests` |
+| `objectstorage_request_read` | `objectstorage.request_read_<redundancy_class>` | `redundancy_class` | `requests` |
+| `objectstorage_egress` | `objectstorage.egress` | – | `gb` |
 
 ### compute_instance
 
@@ -217,6 +221,22 @@ The time a network load balancer exists, from its creation to its deletion, what
 ### health_check
 
 The time a health check you define on an instance exists while the instance is running, priced per interval class: `health_check.interval_30s` for a check every 30 seconds and `health_check.interval_10s` for one every 10 seconds. A check isn't billed while its instance is stopped. Changing a check's interval moves it to the other class's price from that moment. The health checks of a load balancer's target groups are included in the load balancer's price. A check's history is included in the same price and isn't billed under `observability_ingested_sample`. See [Service health checks](../../compute/instances/service-health-checks.md#what-a-health-check-costs).
+
+### objectstorage_storage
+
+The data a bucket stores, for the time it stores it, priced per redundancy class. The product key is `objectstorage.storage_` followed by the bucket's redundancy class. Every bucket is `single_zone` today, so the only key is `objectstorage.storage_single_zone`. The list price is 0.02 EUR per GiB-month (`unit_count` `730` `gib_hours`) at this page's last review; the price list itself is authoritative. See [Object Storage](../../object-storage/index.md#pricing).
+
+### objectstorage_request_write
+
+Each write request Object Storage answers on a bucket: `PUT`, `COPY`, `POST` and `LIST` requests, priced per redundancy class, for example `objectstorage.request_write_single_zone`. The list price is 0.0043 EUR per 1,000 requests at this page's last review. See [Object Storage](../../object-storage/index.md#pricing).
+
+### objectstorage_request_read
+
+Each read request Object Storage answers on a bucket: `GET` and every other request that isn't a write, priced per redundancy class, for example `objectstorage.request_read_single_zone`. The list price is 0.00035 EUR per 1,000 requests at this page's last review. See [Object Storage](../../object-storage/index.md#pricing).
+
+### objectstorage_egress
+
+The data Object Storage sends from your buckets to clients, in decimal gigabytes, whatever the bucket's redundancy class. Every gigabyte is billed, from the first: there is no free amount and no volume discount. The list price is 0.05 EUR per GB at this page's last review. See [Object Storage](../../object-storage/index.md#pricing).
 
 ## Response headers
 
