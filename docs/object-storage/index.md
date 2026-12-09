@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, object-storage, buckets]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-09
 availability: preview
 ---
 
@@ -46,6 +46,21 @@ An HMAC key works until it's deleted, wherever it's copied to, so it is the weak
 
 1. **An Origin Cloud token**, the one your login or your workload's federation gives you.
 2. **Temporary credentials**, issued for such a token and valid for a short time.
+
+## Pricing
+
+Object Storage has four prices. The prices for stored data and requests depend on a bucket's redundancy class, and every bucket is a single-zone bucket today: its data is kept in one zone of the region. At this page's last review, the list prices for single-zone buckets are, before VAT:
+
+| What | List price | Product key |
+|---|---|---|
+| Stored data | 0.02 EUR per GiB-month | `objectstorage.storage_single_zone` |
+| Write requests: `PUT`, `COPY`, `POST` and `LIST` | 0.0043 EUR per 1,000 requests | `objectstorage.request_write_single_zone` |
+| Read requests: `GET` and every other request | 0.00035 EUR per 1,000 requests | `objectstorage.request_read_single_zone` |
+| Egress: data sent from your buckets to clients | 0.05 EUR per GB | `objectstorage.egress` |
+
+Egress is billed from the first gigabyte, in decimal gigabytes (10^9 bytes), with no free amount and no volume discount. The [price list](../pricing/reference/price-list-api.md#objectstorage_storage) is authoritative. See [Pricing](../pricing/index.md).
+
+During the preview, Object Storage doesn't bill your buckets' usage yet.
 
 ## Bucket settings
 
