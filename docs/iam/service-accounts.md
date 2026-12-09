@@ -25,6 +25,7 @@ Pick the first of these that fits. Only the last stores a secret you have to kee
 3. **You, running a tool on your own machine**, Terraform included: your own login, `origin id login`. See [Use the CLI](../platform/access/cli.md#log-in). To run it with a service account's narrower roles instead of yours, such as a deploy account's or an AI agent's, [impersonate the account](#impersonate-a-service-account) with that login: no key needed.
 4. **Anything else**, such as a job on a server of your own with no identity provider: an `EXTERNAL` service account with a [key](#create-a-key). The key's private key is a long-lived secret: store it like one, and prefer any of the above.
 
+An S3 client that can sign requests with nothing but a static secret (SigV4) gets an [HMAC key](hmac-keys.md) of an `EXTERNAL` service account instead: the weakest credential, for Object Storage's S3 endpoint only, and the last option there too.
 
 Every service account has a type, set when it's created. It never changes.
 
@@ -447,6 +448,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 
 ## Related
 
+- [Manage HMAC keys for S3 clients](hmac-keys.md) – an `EXTERNAL` service account's static secret for S3 clients, and why it's the last option
 
 - [Access model](access-model.md)
 - [Built-in roles](roles.md)

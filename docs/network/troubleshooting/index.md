@@ -73,7 +73,24 @@ last_reviewed: 2026-12-03
 `delete-vpc` is also refused while the VPC has a VPN gateway. Delete each gateway's connections, the routes to it and the gateway first; see [Delete a site-to-site VPN](../site-to-site-vpn/delete.md).
 
 
+`delete-vpc` is also refused while the VPC has a gateway endpoint. See [Delete a gateway endpoint](../gateway-endpoints/manage.md#delete-a-gateway-endpoint).
 
+## An instance can't reach Object Storage
+
+**Symptom:** From an instance, `objectstorage.<region>.origincloud.zone` or a bucket's name under it doesn't resolve, or connections to it time out.
+
+**Cause:** An instance reaches the S3 endpoint through a gateway endpoint of its VPC whose route tables include its subnet's own, or, without one, over the internet when its subnet reaches the internet. Its subnet has neither, one link of the gateway endpoint's path is missing, or the traffic is filtered.
+
+**Resolution:** If the subnet should reach Object Storage over the internet instead, give it a NAT gateway or the instance a Floating IP, as for any other address on the internet. See [Internet access](../internet-access/index.md). Otherwise, check each item in order:
+
+1. The VPC has a gateway endpoint for Object Storage: `GET https://network.origincloudapis.eu/v1beta1/projects/<project>/regions/<region>/vpcEndpoints`. See [Create a gateway endpoint](../gateway-endpoints/manage.md#create-a-gateway-endpoint).
+2. The instance's subnet has a route table, and that table is in the endpoint's `routeTables`. Check the subnet's `routeTable` with `get-subnet`. A subnet with no route table never reaches the endpoint, and another subnet's table doesn't open this one. See [Change the attached route tables](../gateway-endpoints/manage.md#change-the-attached-route-tables).
+3. The subnet's zone is in the endpoint's `zones`.
+4. The instance asks the VPC's resolver. `dig +short objectstorage.<region>.origincloud.zone` should print the endpoint's `serviceAddress`. If the instance runs a resolver of its own, forward these names to the VPC's resolver, the subnet's second address. See [How names resolve](../gateway-endpoints/how-it-works.md#how-names-resolve).
+5. The client connects over IPv4 to port 443, with `https://`. IPv6, port 80 and plain HTTP don't reach through the endpoint.
+6. The instance's security groups allow TCP 443 out to the service address, and the subnet's network ACL allows it out and the answers back in. See [Security groups and network ACLs](../gateway-endpoints/how-it-works.md#security-groups-and-network-acls).
+
+Clients that reach the VPC over a site-to-site VPN don't reach Object Storage through its endpoint; they reach it over the internet. Answers from the S3 endpoint itself, such as `AccessDenied` or `SignatureDoesNotMatch`, mean the path works: see the [S3 API reference](../../object-storage/s3-api.md#errors).
 
 ## A connection to a Floating IP from inside the VPC hangs
 

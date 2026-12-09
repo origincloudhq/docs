@@ -372,7 +372,7 @@ Reads a project's secrets and their versions: their names, states, KMS keys, tag
 
 ## roles/objectstorage.admin
 
-Full control of a project's buckets and their objects: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys, sets a bucket's versioning and lifecycle rules, and reads, writes, lists and deletes objects. HMAC keys themselves belong to service accounts and are managed in IAM, with the `iam.hmac_key` permissions. Object Storage isn't available yet; the role is in the catalog ahead of it.
+Full control of a project's buckets and their objects: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys, sets a bucket's versioning and lifecycle rules, and reads, writes, lists and deletes objects. HMAC keys themselves belong to service accounts and are managed in IAM, with the `iam.hmac_key` permissions.
 
 **Scope:** org-wide or one project.
 
@@ -383,7 +383,7 @@ Full control of a project's buckets and their objects: creates, reads, lists and
 
 ## roles/objectstorage.viewer
 
-Reads and lists a project's buckets, their versioning and lifecycle rules and their objects: unlike [`roles/viewer`](#rolesviewer), an Object Storage Viewer downloads objects. It can't create, change or delete any of them. Object Storage isn't available yet; the role is in the catalog ahead of it.
+Reads and lists a project's buckets, their versioning and lifecycle rules and their objects: unlike [`roles/viewer`](#rolesviewer), an Object Storage Viewer downloads objects. It can't create, change or delete any of them.
 
 **Scope:** org-wide or one project.
 
@@ -394,7 +394,7 @@ Reads and lists a project's buckets, their versioning and lifecycle rules and th
 
 ## roles/objectstorage.object-user
 
-For a workload or a person that uses a project's buckets without administering them. An Object Storage Object User reads, writes, lists and deletes the objects in the project's buckets, including earlier versions of an object and unfinished multipart uploads, and views and lists the buckets themselves. It can't create, delete or configure a bucket, nor switch its HMAC keys: give a service account this role, and the requests signed with its HMAC keys can do the same. Writing an object replaces an object of the same key. Object Storage isn't available yet; the role is in the catalog ahead of it.
+For a workload or a person that uses a project's buckets without administering them. An Object Storage Object User reads, writes, lists and deletes the objects in the project's buckets, including earlier versions of an object and unfinished multipart uploads, and views and lists the buckets themselves. It can't create, delete or configure a bucket, nor switch its HMAC keys: give a service account this role, and the requests signed with its HMAC keys can do the same. Writing an object replaces an object of the same key.
 
 **Scope:** org-wide or one project.
 

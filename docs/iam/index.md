@@ -52,6 +52,8 @@ The platform's own services, such as compute, act in your organization as servic
 **Service accounts**  
 Non-interactive credentials for CI pipelines, scripts and infrastructure-as-code tools, with their own principal and roles. See [Service accounts](service-accounts.md).
 
+**HMAC keys**  
+The static secret an `EXTERNAL` service account's S3 clients sign with, for software that can do nothing else: the weakest credential, and the last option. See [Manage HMAC keys for S3 clients](hmac-keys.md).
 
 **No secrets in CI**  
 A GitHub Actions job exchanges its own OIDC token for a service account's access token, through a federated credential that trusts that repository's jobs. See [Workload identity federation](workload-identity-federation.md), [Authenticate from GitHub Actions](github-actions.md) and [GitLab CI and other CI providers](other-ci-providers.md). A person or script outside CI can do the same with a token from your own identity provider: see [Log in as a service account with your identity provider's token](identity-provider-login.md).
