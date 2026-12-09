@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 20
 tags: [observability, metrics, api]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-09
 ---
 
 # Query metrics
@@ -27,7 +27,7 @@ The query returns one data point per period, starting at the start of the window
 - Keep the total number of data points, across all metrics in the query, at or below 11,000. For example, one metric over 7 days at a 300-second period is 2,017 data points.
 - Start the window at a multiple of the period (for example, a full hour) so data points line up with clock times.
 
-Pick the metric names for the resource's type: an instance has `oc_compute_instance_cpu_seconds_total`; a health check has two metrics, a volume four and a network interface two. See [Metrics reference](reference/metrics.md).
+Pick the metric names for the resource's type: an instance has `oc_compute_instance_cpu_seconds_total`; a health check has two metrics, a volume four and a network interface two. See [Metrics reference](reference/metrics.md). A metric of another resource type is refused with `INVALID_ARGUMENT`, naming the metric and the type.
 
 ## Query metrics with the REST API
 
@@ -81,7 +81,7 @@ If the request fails, look up its HTTP status and `error.status` in [REST errors
 
 ## Empty series and billing
 
-A series with no data points means the platform has no values for that resource and metric in the window. Common reasons are an instance that was stopped (a stopped instance's health checks have no data points either), a volume or network interface that wasn't attached to a running instance, a metric name that belongs to another resource type, or a window older than the 90 days the platform keeps metrics.
+A series with no data points means the platform has no values for that resource and metric in the window. Common reasons are an instance that was stopped (a stopped instance's health checks have no data points either), a volume or network interface that wasn't attached to a running instance, or a window older than the 90 days the platform keeps metrics.
 
 > **Note:** Each successful query is billed as one request, however many metrics or data points it returns. A rejected query isn't billed. See [observability_api_request](../pricing/reference/price-list-api.md#observability_api_request).
 
