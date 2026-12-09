@@ -36,6 +36,7 @@ A NAT gateway translates IPv4 only, so a `::/0` route to a NAT gateway is refuse
 
 A route can also send an IPv4 prefix to a VPN gateway of the VPC, the VPC's end of a site-to-site VPN: its target is `vpnGateway`, and its destination is any IPv4 prefix except the default route that doesn't overlap the VPC's own IPv4 range, such as your office's `192.168.0.0/16`. It gives the subnet no internet access; it decides which subnets use the tunnel. IPv6 destinations aren't taken. See [Which subnets use a tunnel](../site-to-site-vpn/how-it-works.md#which-subnets-use-a-tunnel).
 
+A table attached to a gateway endpoint also lists the endpoint's route: to the service's address as a `/32`, with the target `vpcEndpoint`. The platform adds and removes it; you can't create or delete it, and a route of your own to exactly that `/32` is refused. It gives the subnet no internet access, only a private way to the service. See [The endpoint's route](../gateway-endpoints/how-it-works.md#the-endpoints-route).
 
 ## How internet access is decided
 
@@ -107,6 +108,7 @@ origin network delete-route-table-association --subnet <subnet-id> \
 - A route that names a VPN gateway of another VPC, or names it in another zone than its own.
 - A route to a VPN gateway whose destination is the default route, an IPv6 prefix, or overlaps the VPC's IPv4 range.
 - Deleting a VPN gateway while a route still names it.
+- A route with a `vpcEndpoint` target, a route of your own to exactly a gateway endpoint's service address, and deleting a gateway endpoint's route.
 
 ## Related
 

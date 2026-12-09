@@ -1,0 +1,58 @@
+---
+id: home
+title: What is Origin Cloud Object Storage?
+nav_title: Object Storage
+description: Object Storage keeps files as objects in buckets of a region, reached with S3-compatible tools and authorized by Origin Cloud IAM.
+page_type: overview
+parent: null
+nav_order: 0
+tags: [overview, object-storage, buckets]
+last_reviewed: 2026-12-08
+availability: preview
+---
+
+# What is Origin Cloud Object Storage?
+
+Object Storage keeps files, such as backups, exports and logs, as objects in buckets. A bucket belongs to a project and a region, and S3-compatible tools address it by its name alone, so a bucket's name is unique among all buckets of its region.
+
+> **Note:** Object Storage is a preview (`v1beta1`): names and fields may still change.
+
+Who may do what with a bucket is decided by Origin Cloud IAM, with the same roles and role bindings as every other resource. See [Roles](../iam/roles.md#rolesobjectstorageadmin).
+
+A bucket of another organization answers S3's `AccessDenied`, the same answer as a bucket of your own that your roles don't permit. Listing your buckets (S3's `ListBuckets`) shows the buckets of the region in every project of your organization where you hold `objectstorage.bucket.list`, for example through `roles/objectstorage.viewer` or `roles/objectstorage.object-user` on the project.
+
+## Get started
+
+[Get started with Object Storage](getting-started.md) walks you through creating a bucket, giving a service account an HMAC key, and storing and reading objects with the AWS CLI and an AWS SDK.
+
+## Endpoints
+
+Object Storage has two endpoints:
+
+- **The bucket API**, `https://objectstorage.origincloudapis.eu` (regional name `https://objectstorage.eu-central1.origincloudapis.eu`), creates, lists and deletes buckets and switches a bucket's HMAC key access. It's an Origin Cloud REST API like every other, reachable from the internet and authenticated with your Origin Cloud token.
+- **The S3 endpoint**, `objectstorage.<region>.origincloud.zone`, serves the objects in the buckets to S3-compatible tools.
+
+## Reaching the S3 endpoint
+
+The region's S3 endpoint, `objectstorage.<region>.origincloud.zone`, is reachable from the internet over IPv4 and HTTPS, from your computer, a CI job or another cloud. See [S3 API reference](s3-api.md#endpoint).
+
+Instances reach the same endpoint inside the region, without internet access, through a gateway endpoint of their VPC, from the subnets whose route tables it is attached to. From any other subnet they reach it over the internet, through a NAT gateway or a Floating IP, billed as VPC egress. See [Gateway endpoints](../network/gateway-endpoints/index.md).
+
+## Credentials for S3 requests
+
+S3 requests go to the region's S3 endpoint, `objectstorage.<region>.origincloud.zone`, and are signed with AWS Signature Version 4. Today they are signed with an **HMAC key**, the static secret of an `EXTERNAL` service account; see [Manage HMAC keys for S3 clients](../iam/hmac-keys.md). A bucket refuses requests signed with an HMAC key until you allow them on that bucket. See [HMAC key access](hmac-key-access.md).
+
+An HMAC key works until it's deleted, wherever it's copied to, so it is the weakest credential Origin Cloud issues. Two safer credentials are planned and not yet accepted by the S3 endpoint:
+
+1. **An Origin Cloud token**, the one your login or your workload's federation gives you.
+2. **Temporary credentials**, issued for such a token and valid for a short time.
+
+## Bucket settings
+
+- [HMAC key access](hmac-key-access.md): whether a bucket accepts requests signed with an HMAC key.
+- [Blocked buckets](blocked-buckets.md): what it means when Origin Cloud blocks a bucket reported for abuse.
+- [Delete a bucket](delete-bucket.md): empty a bucket and delete it.
+
+## Reference
+
+- [S3 API reference](s3-api.md): the endpoint, the operations it serves, the permission each needs, and its errors.

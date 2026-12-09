@@ -1,0 +1,113 @@
+---
+id: s3-api
+title: S3 API reference
+nav_title: S3 API
+description: The operations Object Storage's S3 endpoint serves, the permission each needs, how requests are signed and addressed, and every error it answers.
+page_type: reference
+parent: home
+nav_order: 90
+tags: [reference, object-storage, api, errors]
+last_reviewed: 2026-12-08
+availability: preview
+---
+
+# S3 API reference
+
+Each region has one S3 endpoint. It speaks the Amazon S3 REST API for the operations below; anything else is answered with `NotImplemented`. To set it up, see [Get started with Object Storage](getting-started.md).
+
+## Endpoint
+
+| Region | Endpoint |
+|---|---|
+| `eu-central1` | `https://objectstorage.eu-central1.origincloud.zone` |
+
+- **Path-style** requests name the bucket in the path: `https://objectstorage.eu-central1.origincloud.zone/<bucket>/<key>`.
+- **Virtual-hosted** requests name it in the host: `https://<bucket>.objectstorage.eu-central1.origincloud.zone/<key>`. A bucket name with a dot is reachable path-style only.
+- The endpoint is reachable from the internet over IPv4, on HTTPS (TCP port 443) only: it has no IPv6 address, and it doesn't answer plain HTTP on port 80. The endpoint's name and every bucket's name below it resolve to one address.
+- From a VPC, the subnets whose route tables are attached to a gateway endpoint for Object Storage reach the same address inside the region, without internet access. Any other subnet reaches it the way it reaches the internet, through a NAT gateway or an instance's Floating IP, and that traffic is billed as VPC egress and ingress. See [Gateway endpoints](../network/gateway-endpoints/index.md).
+- Each client address may hold up to 256 connections open to the endpoint at once and open up to 50 new ones a second, with short bursts of up to 200. A connection beyond that isn't accepted, and the client retries it. Many clients behind one address, such as a NAT gateway or a CI provider, share these limits.
+- Every bucket host shares one site, in a browser's sense, with every other name under `origincloud.zone`, other customers' buckets and load balancers included. Don't rely on cookies or the browser's same-site rules to keep a bucket's content apart from them; to serve content to browsers under a site of its own, put it behind a domain of yours.
+- Buckets are created, deleted and configured for HMAC keys through the bucket API at `https://objectstorage.origincloudapis.eu`, not through S3.
+
+## Operations
+
+| Operation | Notes |
+|---|---|
+| `ListBuckets` | Your organization's buckets in the region, in the projects where you may list buckets |
+| `ListObjectsV2` | `ListObjects` (version 1) isn't served |
+| `GetObject` | Ranged reads included |
+| `HeadObject` | |
+| `PutObject` | |
+| `CopyObject` | Within the region, between buckets of your organization |
+| `DeleteObject` | `DeleteObjects` (a batch) isn't served |
+| `CreateMultipartUpload`, `UploadPart`, `UploadPartCopy`, `CompleteMultipartUpload`, `AbortMultipartUpload`, `ListParts` | |
+| `GetBucketVersioning`, `PutBucketVersioning` | |
+| `GetBucketLifecycleConfiguration`, `PutBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | |
+
+Not served, answered with `NotImplemented`: creating, deleting or heading a bucket through S3, ACLs (an `x-amz-grant-*` header, or `x-amz-acl` other than `private` or `bucket-owner-full-control`), bucket policies, object lock, tagging, CORS, website hosting, object versions listing, and every other operation not in the table.
+
+## Objects in a browser
+
+Objects are served sandboxed: every answer carries `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff`, and never sets a cookie. Opened in a browser, for example through a presigned URL:
+
+- **An HTML or SVG object doesn't run.** The browser shows it without scripts, forms, cookies or storage, even with a `response-content-type` override. The endpoint doesn't host websites.
+- **Some browsers download a PDF instead of showing it.**
+- Images, video and downloads behave as usual, and so does an object embedded in another site's page, such as with `<img src>`.
+
+S3 clients and SDKs ignore these headers.
+
+## Permissions
+
+Access is decided by Origin Cloud IAM roles alone; there are no bucket policies or ACLs. Each operation needs one permission on the bucket, which a role binding on the bucket's project or organization grants. See [Roles](../iam/roles.md#rolesobjectstorageadmin) for the roles that hold them.
+
+| Operation | Permission |
+|---|---|
+| `ListBuckets` | `objectstorage.bucket.list`, on each project listed |
+| `GetObject`, `HeadObject` | `objectstorage.object.read` |
+| `PutObject`, `CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload` | `objectstorage.object.create` |
+| `CopyObject`, `UploadPartCopy` | `objectstorage.object.create` on the target bucket and `objectstorage.object.read` on the source bucket |
+| `DeleteObject`, `AbortMultipartUpload` | `objectstorage.object.delete` |
+| `ListObjectsV2`, `ListParts` | `objectstorage.object.list` |
+| `GetBucketVersioning` | `objectstorage.bucket.get_versioning` |
+| `PutBucketVersioning` | `objectstorage.bucket.set_versioning` |
+| `GetBucketLifecycleConfiguration` | `objectstorage.bucket.get_lifecycle` |
+| `PutBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | `objectstorage.bucket.set_lifecycle` |
+
+A bucket of another organization answers `AccessDenied`, the same answer as a bucket of yours that your roles don't permit.
+
+## Signing requests
+
+Every request is signed with AWS Signature Version 4, with the HMAC key of an `EXTERNAL` service account ([Manage HMAC keys for S3 clients](../iam/hmac-keys.md)), for the service `s3` and the endpoint's region. Anonymous requests are refused.
+
+- **The bucket must allow HMAC keys.** A bucket whose `hmacKeyAccess` is `DENIED`, as every new bucket is, refuses them. See [Allow or deny HMAC keys on a bucket](hmac-key-access.md).
+- **Signed headers:** the request's time must be within 15 minutes of the endpoint's clock.
+- **Presigned URLs:** valid for at most 7 days.
+- **Payloads:** `UNSIGNED-PAYLOAD`, the payload's SHA-256, or `aws-chunked` with signed chunks (`STREAMING-AWS4-HMAC-SHA256-PAYLOAD`). Checksums in a trailer (`STREAMING-UNSIGNED-PAYLOAD-TRAILER` and its signed form) aren't accepted yet: set your client's request checksum calculation to `when_required`, as [the getting-started tutorial](getting-started.md#step-5-configure-the-aws-cli) shows.
+- **Not accepted:** signature version 2, SigV4a, and temporary credentials (a session token).
+- **A deleted key** stops working within a minute, normally within 30 seconds. A new key works within seconds.
+
+## Errors
+
+Errors are S3's XML error documents. Every answer carries a request ID in `x-amz-request-id`: quote it when you contact support. S3 clients retry `ServiceUnavailable` and `SlowDown` on their own.
+
+| Code | HTTP status | Cause |
+|---|---|---|
+| `AccessDenied` | 403 | The request isn't signed; it carries a session token; its key was deleted; the presigned URL expired; an `x-amz-*` header isn't signed; your roles don't permit the operation; or the bucket refuses HMAC keys, which the message then says, with where to allow them |
+| `AllAccessDisabled` | 403 | The bucket, or the bucket you copy from, is blocked after an abuse report; see [Blocked buckets](blocked-buckets.md) |
+| `InvalidAccessKeyId` | 403 | No HMAC key has the access key ID |
+| `SignatureDoesNotMatch` | 403 | The signature isn't the one the key gives; check the secret and the region |
+| `RequestTimeTooSkewed` | 403 | Your computer's clock is more than 15 minutes off |
+| `AuthorizationHeaderMalformed` | 400 | The `Authorization` header can't be read, or is signed for another region or service |
+| `AuthorizationQueryParametersError` | 400 | The same for a presigned URL, or its expiry is longer than 7 days |
+| `InvalidRequest` | 400 | The host isn't this region's endpoint or a bucket under it; signature version 2 |
+| `InvalidArgument` | 400 | A key with a `.` or `..` segment between slashes, such as `a/../b`; a malformed `x-amz-copy-source` |
+| `InvalidURI` | 400 | The path or query isn't UTF-8 |
+| `XAmzContentSHA256Mismatch` | 400 | The body isn't the one whose SHA-256 was signed |
+| `IncompleteBody` | 400 | An `aws-chunked` body ended early or has another length than declared |
+| `NoSuchBucket` | 404 | No bucket of that name exists in the region |
+| `NotImplemented` | 501 | An operation, feature or payload form this endpoint doesn't serve |
+| `InternalError` | 500 | A fault of the platform's; retry, and contact support with the request ID if it persists |
+| `ServiceUnavailable` | 503 | The endpoint can't decide on the request right now; retry |
+| `SlowDown` | 503 | The endpoint is busy; retry after a pause |
+
+Errors about objects, such as `NoSuchKey`, `NoSuchUpload` and `InvalidRange`, are S3's, with S3's meaning.
