@@ -176,9 +176,9 @@ The write operations completed during the period.
 
 A bucket's metrics count its requests, the object data sent to and from it, and the data it stores. They're the quantities Object Storage pricing is based on, per bucket, so you can check a bill against them. Querying them isn't billed per sample: you don't pay to see your own usage. Each query is billed as one request, like any other query.
 
-> **Note:** The platform collects `objectstorage.origincloudapis.eu/bucket/stored_byte_seconds` now, from a bucket's first sample on. It doesn't collect the request and data-transfer counters yet: until it does, their series have no data points. This page will say when that collection starts.
+> **Note:** The platform collects all four bucket metrics: `objectstorage.origincloudapis.eu/bucket/stored_byte_seconds` from a bucket's first sample on, and the request and data-transfer counters from a bucket's first request on.
 
-A bucket's request and data counters are counted by each Object Storage gateway that serves the bucket and collected every 30 seconds. Its stored data is sampled at least every 5 minutes. Some counters are split by a label, such as the request's class or the client's network. A query returns one series per metric for the whole bucket: the sum over every label value and every gateway. A counter can start again from zero when a gateway restarts. `RATE` and `INCREASE` account for that.
+A bucket's request and data counters are counted by each Object Storage gateway that serves the bucket and collected every 30 seconds. A gateway counts a bucket from its first request, so a bucket with no requests has no data points. Its stored data is sampled at least every 5 minutes. Some counters are split by a label, such as the request's class or the client's network. A query returns one series per metric for the whole bucket: the sum over every label value and every gateway. A counter can start again from zero when a gateway restarts. `RATE` and `INCREASE` account for that.
 
 ## objectstorage.origincloudapis.eu/bucket/requests
 
@@ -193,6 +193,15 @@ The total requests the Object Storage gateway answered for the bucket, including
 
 **Labels**  
 `operation_class`: `read`, `write`, `list` or `delete`, the request classes Object Storage pricing uses. `status_class`: `2xx`, `3xx`, `4xx` or `5xx`, the class of the HTTP status the request was answered with.
+
+| `operation_class` | S3 operations |
+|---|---|
+| `read` | `GetObject`, `HeadObject`, `GetBucketVersioning`, `GetBucketLifecycleConfiguration` |
+| `write` | `PutObject`, `CopyObject`, `CreateMultipartUpload`, `UploadPart`, `UploadPartCopy`, `CompleteMultipartUpload`, `PutBucketVersioning`, `PutBucketLifecycleConfiguration` |
+| `list` | `ListObjectsV2`, `ListParts` |
+| `delete` | `DeleteObject`, `AbortMultipartUpload`, `DeleteBucketLifecycle` |
+
+`ListBuckets` names no bucket and isn't counted. A copy counts on its target bucket only. A request the gateway can't map to an operation, or to an existing bucket, isn't counted.
 
 **RATE**  
 Requests per second during the period.
@@ -212,7 +221,7 @@ Bucket
 The total object data clients sent to the bucket.
 
 **Labels**  
-`network`: `internet` when the client reached the public endpoint from outside the platform, `platform` when the request came through a VPC's gateway endpoint or from the platform's own network.
+`network`: `internet` when the client reached the public endpoint from outside the platform, `platform` when the request came through a VPC's gateway endpoint or from the platform's own network. The client's source address decides. An instance that reaches the public endpoint through its public address counts as `internet`; through its VPC's gateway endpoint, as `platform`.
 
 **RATE**  
 The average upload throughput during the period, in bytes per second.
