@@ -2,7 +2,7 @@
 id: s3-api
 title: S3 API reference
 nav_title: S3 API
-description: The operations Object Storage's S3 endpoint serves, the permission each needs, how requests are signed and addressed, and every error it answers.
+description: The operations Object Storage's S3 endpoint serves, the permission each needs, how requests are authenticated and addressed, and every error it answers.
 page_type: reference
 parent: home
 nav_order: 90
@@ -33,12 +33,12 @@ Each region has one S3 endpoint. It speaks the Amazon S3 REST API for the operat
 
 | Operation | Notes |
 |---|---|
-| `ListBuckets` | Your organization's buckets in the region, in the projects where you may list buckets |
+| `ListBuckets` | The buckets in the region of the projects where you may list buckets: a service account's own organization's; with your own login's token, every organization's |
 | `ListObjectsV2` | `ListObjects` (version 1) isn't served |
 | `GetObject` | Ranged reads included |
 | `HeadObject` | |
 | `PutObject` | |
-| `CopyObject` | Within the region, between buckets of your organization |
+| `CopyObject` | Within the region, between buckets you may read from and write to |
 | `DeleteObject` | `DeleteObjects` (a batch) isn't served |
 | `CreateMultipartUpload`, `UploadPart`, `UploadPartCopy`, `CompleteMultipartUpload`, `AbortMultipartUpload`, `ListParts` | |
 | `GetBucketVersioning`, `PutBucketVersioning` | |
@@ -73,11 +73,29 @@ Access is decided by Origin Cloud IAM roles alone; there are no bucket policies 
 | `GetBucketLifecycleConfiguration` | `objectstorage.bucket.get_lifecycle` |
 | `PutBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | `objectstorage.bucket.set_lifecycle` |
 
-A bucket of another organization answers `AccessDenied`, the same answer as a bucket of yours that your roles don't permit.
+A bucket of another organization answers `AccessDenied`, the same answer as a bucket of yours that your roles don't permit. A service account reaches only its own organization's buckets. A person, with their own login's token, reaches every organization's where their roles permit the request.
 
-## Signing requests
+## Authenticating requests
 
-Every request is signed with AWS Signature Version 4, for the service `s3` and the endpoint's region, with one of two credentials. Anonymous requests are refused.
+Every request carries one credential: an Origin Cloud access token, or an AWS Signature Version 4 signature. Anonymous requests are refused, and a request that carries both a token and a signature is refused with `InvalidRequest`.
+
+### With an access token
+
+Send the access token you use for the REST APIs, yours or a service account's, as a bearer token:
+
+```text
+Authorization: Bearer <access-token>
+```
+
+- **The bucket's `hmacKeyAccess` doesn't apply.** A bucket that refuses HMAC keys serves a token.
+- **The body isn't signed.** Send its SHA-256 in `x-amz-content-sha256` to have it checked. Signed chunks (`STREAMING-AWS4-HMAC-SHA256-PAYLOAD`) need a signature and are answered with `NotImplemented`.
+- **A token stops working** when it expires, and a service account's when what it was issued for is gone: its key or federated credential deleted, its instance stopped, or the account deleted.
+
+See [Use the S3 endpoint with your Origin Cloud login](use-your-login.md).
+
+### Signing requests
+
+A signed request is signed with AWS Signature Version 4, for the service `s3` and the endpoint's region, with one of two credentials:
 
 - **Temporary credentials** of an instance's service account, from its metadata service: an access key ID starting with `OT`, a secret and a session token in `X-Amz-Security-Token`. They're valid for an hour, and only while the instance runs as that service account. Every bucket accepts them, whatever its `hmacKeyAccess`. See [Use Object Storage from an instance without keys](from-an-instance.md).
 - **The HMAC key** of an `EXTERNAL` service account ([Manage HMAC keys for S3 clients](../iam/hmac-keys.md)), with an access key ID starting with `OC`. **The bucket must allow HMAC keys:** a bucket whose `hmacKeyAccess` is `DENIED`, as every new bucket is, refuses them. See [Allow or deny HMAC keys on a bucket](hmac-key-access.md).
@@ -93,7 +111,7 @@ Errors are S3's XML error documents. Every answer carries a request ID in `x-amz
 
 | Code | HTTP status | Cause |
 |---|---|---|
-| `AccessDenied` | 403 | The request isn't signed; its key was deleted; the instance its temporary credentials were issued to stopped or runs as another service account; the presigned URL expired; an `x-amz-*` header isn't signed; your roles don't permit the operation; or the bucket refuses HMAC keys, which the message then says, with where to allow them |
+| `AccessDenied` | 403 | The request carries no credential; the access token expired or isn't Origin Cloud's; its key was deleted; the instance its temporary credentials were issued to stopped or runs as another service account; the presigned URL expired; an `x-amz-*` header isn't signed; your roles don't permit the operation; or the bucket refuses HMAC keys, which the message then says, with where to allow them |
 | `AllAccessDisabled` | 403 | The bucket, or the bucket you copy from, is blocked after an abuse report; see [Blocked buckets](blocked-buckets.md) |
 | `InvalidAccessKeyId` | 403 | No HMAC key has the access key ID |
 | `InvalidToken` | 400 | The session token can't be read, wasn't issued by Origin Cloud, or isn't the access key ID's |
@@ -102,7 +120,7 @@ Errors are S3's XML error documents. Every answer carries a request ID in `x-amz
 | `RequestTimeTooSkewed` | 403 | Your computer's clock is more than 15 minutes off |
 | `AuthorizationHeaderMalformed` | 400 | The `Authorization` header can't be read, or is signed for another region or service |
 | `AuthorizationQueryParametersError` | 400 | The same for a presigned URL, or its expiry is longer than 7 days |
-| `InvalidRequest` | 400 | The host isn't this region's endpoint or a bucket under it; signature version 2 |
+| `InvalidRequest` | 400 | The host isn't this region's endpoint or a bucket under it; signature version 2; an access token beside a signature |
 | `InvalidArgument` | 400 | A key with a `.` or `..` segment between slashes, such as `a/../b`; a malformed `x-amz-copy-source` |
 | `InvalidURI` | 400 | The path or query isn't UTF-8 |
 | `XAmzContentSHA256Mismatch` | 400 | The body isn't the one whose SHA-256 was signed |
