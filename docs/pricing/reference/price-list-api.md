@@ -228,15 +228,15 @@ The data a bucket stores, for the time it stores it, priced per redundancy class
 
 ### objectstorage_request_write
 
-Each write request Object Storage answers on a bucket: `PUT`, `COPY`, `POST` and `LIST` requests, priced per redundancy class, for example `objectstorage.request_write_single_zone`. The list price is 0.0043 EUR per 1,000 requests at this page's last review. See [Object Storage](../../object-storage/index.md#pricing).
+Each write request Object Storage answers on a bucket: `PUT`, `COPY`, `POST` and `LIST` requests, priced per redundancy class, for example `objectstorage.request_write_single_zone`. Refused requests and server errors aren't billed. The list price is 0.0043 EUR per 1,000 requests at this page's last review. See [Object Storage](../../object-storage/index.md#pricing).
 
 ### objectstorage_request_read
 
-Each read request Object Storage answers on a bucket: `GET` and every other request that isn't a write, priced per redundancy class, for example `objectstorage.request_read_single_zone`. The list price is 0.00035 EUR per 1,000 requests at this page's last review. See [Object Storage](../../object-storage/index.md#pricing).
+Each read request Object Storage answers on a bucket: `GET` and every other request that isn't a write, priced per redundancy class, for example `objectstorage.request_read_single_zone`. Refused requests and server errors aren't billed. The list price is 0.00035 EUR per 1,000 requests at this page's last review. See [Object Storage](../../object-storage/index.md#pricing).
 
 ### objectstorage_egress
 
-The data Object Storage sends from your buckets to clients, in decimal gigabytes, whatever the bucket's redundancy class. Every gigabyte is billed, from the first: there is no free amount and no volume discount. The list price is 0.05 EUR per GB at this page's last review. See [Object Storage](../../object-storage/index.md#pricing).
+The data Object Storage sends from your buckets to clients on the internet, in decimal gigabytes, whatever the bucket's redundancy class. Data sent to your instances through a VPC's gateway endpoint isn't billed. Every gigabyte is billed, from the first: there is no free amount and no volume discount. The list price is 0.05 EUR per GB at this page's last review. See [Object Storage](../../object-storage/index.md#pricing).
 
 ## Response headers
 

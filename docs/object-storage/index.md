@@ -69,11 +69,18 @@ Object Storage has four prices. The prices for stored data and requests depend o
 | Stored data | 0.01 EUR per GiB-month | `objectstorage.storage_single_zone` |
 | Write requests: `PUT`, `COPY`, `POST` and `LIST` | 0.0043 EUR per 1,000 requests | `objectstorage.request_write_single_zone` |
 | Read requests: `GET` and every other request | 0.00035 EUR per 1,000 requests | `objectstorage.request_read_single_zone` |
-| Egress: data sent from your buckets to clients | 0.05 EUR per GB | `objectstorage.egress` |
+| Egress: data sent from your buckets to clients on the internet | 0.05 EUR per GB | `objectstorage.egress` |
 
 Egress is billed from the first gigabyte, in decimal gigabytes (10^9 bytes), with no free amount and no volume discount. The [price list](../pricing/reference/price-list-api.md#objectstorage_storage) is authoritative. See [Pricing](../pricing/index.md).
 
-Stored data is billed by the hour: once an hour, Origin Cloud reads how many bytes each bucket holds, every object version included, and bills them for the time the bucket existed in that hour. A deleted bucket is billed up to its deletion. During the preview, requests and egress aren't billed yet.
+Stored data is billed by the hour: once an hour, Origin Cloud reads how many bytes each bucket holds, every object version included, and bills them for the time the bucket existed in that hour. A deleted bucket is billed up to its deletion.
+
+Requests and egress are billed per bucket, per hour:
+
+- A request is billed once Object Storage accepted it and the bucket answered it, including an answer such as `NoSuchKey` or a failed precondition. A request refused for its credential or its permissions, to a bucket that doesn't exist or is blocked, or that failed with a server error (`5xx`) isn't billed.
+- Listing your buckets (`ListBuckets`) isn't billed.
+- A copy is billed once, on the bucket it copies to.
+- Egress is the data in the answers sent to clients on the internet. Downloads by your instances through a VPC's [gateway endpoint](../network/gateway-endpoints/index.md) aren't billed as egress, though their requests are billed as any other. Data you upload isn't billed as egress.
 
 Your project's first bucket in a region also creates a KMS key in your project, tagged `origin:name=objectstorage`, which holds your buckets' data keys. Its key version, one `GenerateDataKey` request per bucket, and the `Decrypt` requests that open a bucket's data key are billed as [KMS usage](../kms/index.md#pricing). A bucket's data key is opened when the bucket's objects are read or written, at most once every five minutes per server answering the region's S3 requests, not once per request.
 
