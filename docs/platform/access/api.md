@@ -106,7 +106,7 @@ The host is the service of the resource named, which can differ from the service
 
 A VPC, security group, network ACL, route table, Internet Gateway or resolver policy is in a region; a subnet, network interface, NAT gateway or Floating IP is in a zone; a hosted zone is in no region. A resource you use with another, such as the subnet of a network interface, the route table of a subnet, the VPC a private zone is attached to or the Floating IP an alias answers with, must be in the same project, and in the same zone or region, as the resource it is used with. A project or a billing account used with an organization, such as a support case's `project` or the `billingAccount` a project is charged to, must be in that organization.
 
-A role binding's member is a user's, a service account's or a platform service agent's full name, never an email address, except that `CreateRoleBinding` takes `user:<email>` for a person who may not have an account yet, which makes a [pending role binding](../../iam/assign-roles.md#pending-role-bindings). IAM's `LookupUser` finds a user's full name by their verified address.
+A role binding's member is a user's, a service account's or a platform service agent's full name, never an email address, except that `CreateRoleBinding` takes `user:<email>` for a person who may not have an account yet, which makes a [pending role binding](../../iam/assign-roles.md#pending-role-bindings). IAM's `LookupUser` finds a user's full name by their verified address, and the address of a user bound in your organization by their full name.
 
 ## Enums
 
