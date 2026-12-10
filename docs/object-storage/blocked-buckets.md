@@ -1,12 +1,12 @@
 ---
 id: blocked-buckets
 title: Blocked buckets
-description: Origin Cloud blocks a bucket whose content was reported for abuse. A blocked bucket refuses every S3 request, shows the block in its details and can't be deleted until the block is lifted.
+description: A bucket reported for abuse can be blocked. It refuses every S3 request and can't be deleted until the block is lifted; if the case isn't resolved, Origin Cloud can remove it.
 page_type: concept
 parent: home
 nav_order: 30
 tags: [object-storage, buckets, security]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-10
 availability: preview
 ---
 
@@ -24,17 +24,26 @@ While a bucket is blocked:
 
 Deleting your organization still deletes its blocked buckets.
 
+## When Origin Cloud removes a blocked bucket
+
+If an abuse case about a blocked bucket isn't resolved, for instance because nobody answers it, an Origin Cloud operator can remove the bucket. Only a blocked bucket is removed this way. Removing it is a delete, the same as yours:
+
+- The bucket's state becomes `DELETED`, with `deleteTime`. It is gone from your bucket list, and nothing is served from it.
+- Its name stays your project's for 30 days, as after any delete. Within that time only your project can create a bucket of that name, and that bucket is a new, empty one that isn't blocked.
+- Its objects can't be recovered through Origin Cloud. A removal can't be undone.
+
 ```mermaid
 stateDiagram-v2
   accTitle: A bucket's block
-  accDescr: A live bucket is blocked by an Origin Cloud operator after an abuse report. While blocked, every S3 request to it is refused with AllAccessDisabled, its details show blocked and blockTime and its owner's DeleteBucket is refused with FAILED_PRECONDITION. An operator lifts the block and the bucket is live as before, and can be deleted again.
+  accDescr: A live bucket is blocked by an Origin Cloud operator after an abuse report. While blocked, every S3 request to it is refused with AllAccessDisabled, its details show blocked and blockTime and its owner's DeleteBucket is refused with FAILED_PRECONDITION. An operator lifts the block and the bucket is live as before, and can be deleted again; or, if the case isn't resolved, an operator removes the blocked bucket, which deletes it.
   [*] --> Live: CreateBucket
   Live --> Blocked: operator blocks it after an abuse report
   Blocked --> Live: operator lifts the block
   Live --> [*]: DeleteBucket
   Blocked --> Blocked: DeleteBucket refused (FAILED_PRECONDITION)
+  Blocked --> [*]: operator removes it, case unresolved
 ```
 
 ## Getting a block lifted
 
-Contact Origin Cloud support about a blocked bucket, naming it by its resource name, `projects/<project-id>/regions/<region>/buckets/<bucket-id>`. Once the reported content is dealt with, an operator lifts the block, and the bucket shows `blocked: false` again. S3 requests are served again within moments.
+Contact Origin Cloud support about a blocked bucket as soon as you can, naming it by its resource name, `projects/<project-id>/regions/<region>/buckets/<bucket-id>`. Once the reported content is dealt with, an operator lifts the block, and the bucket shows `blocked: false` again. S3 requests are served again within moments.
