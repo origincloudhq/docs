@@ -46,18 +46,20 @@ Sixteen metrics cover CPU time, the history of your health checks, network traff
 **Metric queries**  
 One query returns a series of data points per metric for each of up to 20 resources over a time window you choose, billed as one request. See [Query metrics](query-metrics.md).
 
+**Metric listing**  
+A listing returns the metrics your project can query, with each one's unit, statistics and the resource types it can be queried on, filtered by a name prefix or a resource type. See [List the metrics for a resource type](query-metrics.md#list-the-metrics-for-a-resource-type).
+
 ## Ways to access Observability
 
 **CLI**  
 The `origin observability query-time-series` command queries a resource's metrics. See [Query metrics](query-metrics.md#query-metrics-with-the-cli), [Use the CLI](../platform/access/cli.md) to install and log in, and [`origin observability` commands](reference/cli.md) for every option.
 
 **REST API**  
-The Observability API answers at `https://observability.origincloudapis.eu`, with one method, `QueryTimeSeries`. It's a preview (`v1beta1`): names and fields may still change. See [Query metrics](query-metrics.md#query-metrics-with-the-rest-api). For authenticating, see [Use the REST APIs](../platform/access/api.md).
+The Observability API answers at `https://observability.origincloudapis.eu`, with two methods: `QueryTimeSeries` and `ListMetricDescriptors`. It's a preview (`v1beta1`): names and fields may still change. See [Query metrics](query-metrics.md#query-metrics-with-the-rest-api). For authenticating, see [Use the REST APIs](../platform/access/api.md).
 
 ## What Observability doesn't do
 
 - Metrics are collected by the platform only. You can't submit your own metrics.
-- There's no query that lists metric names. The complete list is in the [Metrics reference](reference/metrics.md).
 - Metrics measure your resources from the outside. They don't show memory use, processes, or file systems inside an instance.
 - There are no alarms or notifications on metric values.
 

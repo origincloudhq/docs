@@ -2,7 +2,7 @@
 id: reference-metrics
 title: Metrics reference
 nav_title: Metrics
-description: Every metric Observability provides, with resource type, unit, and meaning, plus the REST query fields, limits, and errors.
+description: Every metric Observability provides, with resource type, unit, and meaning, plus the REST query and listing fields, limits, and errors.
 page_type: reference
 parent: reference
 nav_order: 20
@@ -12,7 +12,7 @@ last_reviewed: 2026-12-10
 
 # Metrics reference
 
-The platform provides the metrics below, listed by resource type. Every metric is a counter. The platform reads an instance's counters every 30 seconds while the instance runs; a bucket's counters are collected as described in [Object Storage bucket metrics](#object-storage-bucket-metrics). A metric can be queried only on the resource types listed for it; any other is refused with `INVALID_ARGUMENT`. To query them, see [Query metrics](../query-metrics.md); for how counters and statistics work, see [What is Origin Cloud Observability?](../index.md).
+The platform provides the metrics below, listed by resource type. Every metric is a counter. The platform reads an instance's counters every 30 seconds while the instance runs; a bucket's counters are collected as described in [Object Storage bucket metrics](#object-storage-bucket-metrics). A metric can be queried only on the resource types listed for it; any other is refused with `INVALID_ARGUMENT`. To query them, see [Query metrics](../query-metrics.md); to list them from the API, see [List metric descriptors](#list-metric-descriptors); for how counters and statistics work, see [What is Origin Cloud Observability?](../index.md).
 
 A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. Each section below is headed by a metric's name, which is what a query's `metrics` takes and what each series' `metric` returns.
 
@@ -325,3 +325,44 @@ A REST error is a JSON body `{"error": {...}}` with the HTTP status, its `status
 | 503 | `UNAVAILABLE` | The query didn't finish within 30 seconds, or metrics are temporarily unavailable. | Retry. If it keeps timing out, query a shorter window, fewer resources, or fewer metrics. |
 
 A query that fails isn't billed.
+
+## List metric descriptors
+
+`ListMetricDescriptors` is `GET https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/metricDescriptors`, with its fields as query parameters. It returns the metrics on this page, in the order of this page, and isn't billed. It needs the permission `observability.metric.list` on the project; the built-in Owner and Viewer roles include it. For an example, see [List the metrics for a resource type](../query-metrics.md#list-the-metrics-for-a-resource-type).
+
+### Request fields
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `prefix` | string | no | Only the metrics whose name starts with it, such as `pvs.origincloudapis.eu/` for a service's metrics or `pvs.origincloudapis.eu/volume/` for those named for a resource type. A prefix no name starts with returns an empty list. |
+| `resourceType` | string | no | Only the metrics that can be queried on this resource type. A metric matches when the type is any of its `resourceTypes`, not only the one in its name. |
+| `pageSize` | integer | no | The most entries to return, at most 500. `0` or leaving it out returns up to 50. |
+| `pageToken` | string | no | The `nextPageToken` of the previous response, for the next page. Send the same `prefix` and `resourceType` with it. |
+
+`resourceType` takes `compute.origincloudapis.eu/Instance`, `compute.origincloudapis.eu/HealthCheck`, `pvs.origincloudapis.eu/Volume`, `network.origincloudapis.eu/NetworkInterface` or `objectstorage.origincloudapis.eu/Bucket`.
+
+
+### Response fields
+
+The response holds `metricDescriptors`, one per metric, and `nextPageToken`.
+
+| Field | Type | Description |
+|---|---|---|
+| `metricDescriptors.name` | string | The metric's name, as a query's `metrics` takes it. |
+| `metricDescriptors.displayName` | string | A short name for the metric, such as `CPU time`. |
+| `metricDescriptors.description` | string | What the metric counts, and how to read it. |
+| `metricDescriptors.unit` | string | Unit of the counter: `seconds`, `bytes`, `operations`, `connections`, `requests`, or `byte_seconds`. |
+| `metricDescriptors.kind` | string | How the values behave over time. `COUNTER` for every metric today. |
+| `metricDescriptors.resourceTypes` | list of strings | The resource types the metric can be queried on. |
+| `metricDescriptors.statistics` | list of strings | The values a query's `statistic` accepts for the metric: `RATE` and `INCREASE`. |
+| `metricDescriptors.billedPerSample` | boolean | Whether each collected value is billed as an ingested sample. `false` when the values are included in the resource's own price. |
+| `nextPageToken` | string | The token of the next page. Empty on the last page. |
+
+### Errors
+
+| HTTP status | `status` | Cause | What to do |
+|---|---|---|---|
+| 400 | `INVALID_ARGUMENT` | `resourceType` isn't a resource type any metric can be queried on, `pageSize` is negative, or `pageToken` wasn't returned for this request's `prefix` and `resourceType`. | Correct the field the error names. |
+| 401 | `UNAUTHENTICATED` | No access token, or an expired or invalid one. | Get a new token. See [Use the REST APIs](../../platform/access/api.md#authenticate). |
+| 403 | `PERMISSION_DENIED` | You don't have `observability.metric.list` on the project. | Ask for a role that includes it, such as Viewer. See [Roles](../../iam/roles.md). |
+| 404 | `NOT_FOUND` | The project of the path doesn't exist. | Correct the project ID. |

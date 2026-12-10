@@ -466,6 +466,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | Permission | Title | Description |
 |---|---|---|
 | `observability.metric.get` | Read metrics | Read the metrics of an instance, a volume or a network interface, such as its CPU or traffic. |
+| `observability.metric.list` | List metrics | List the metrics a project can query, with their units and the resource types they can be queried on. |
 
 ## Secret Manager (`secretmanager`)
 
