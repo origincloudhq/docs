@@ -174,7 +174,7 @@ The write operations completed during the period.
 
 ## Object Storage bucket metrics
 
-A bucket's metrics count its requests, the object data sent to and from it, and the data it stores. They're the quantities Object Storage pricing is based on, per bucket, so you can check a bill against them. Querying them isn't billed per sample: you don't pay to see your own usage. Each query is billed as one request, like any other query.
+A bucket's metrics count its requests, the object data sent to and from it, and the data it stores. They're the quantities Object Storage pricing is based on, per bucket, so you can check a bill against them. Querying them isn't billed per sample: you don't pay to see your own usage. Each query is billed as one request, like any other query. For example queries and how to check a bill against them, see [Monitor a bucket's usage](../../object-storage/monitor-usage.md).
 
 > **Note:** The platform collects all four bucket metrics: `objectstorage.origincloudapis.eu/bucket/stored_byte_seconds` from a bucket's first sample on, and the request and data-transfer counters from a bucket's first request on.
 
