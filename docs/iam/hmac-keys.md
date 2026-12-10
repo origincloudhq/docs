@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 51
 tags: [iam, service-accounts, security, api]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-10
 availability: preview
 ---
 
@@ -21,7 +21,7 @@ An HMAC key is the weakest credential Origin Cloud issues. Its secret never chan
 
 1. **Your own Origin Cloud token**, which the `origin` CLI, the SDKs and the console send for you.
 2. **Federation**: a CI job's or an instance's own identity, exchanged for a `WORKLOAD` service account's token. See [Workload identity federation](workload-identity-federation.md).
-3. **Temporary credentials**, issued for such a token and valid for a short time. See [Credentials for S3 requests](../object-storage/index.md#credentials-for-s3-requests).
+3. **Temporary credentials**, valid for an hour, which an instance running as a service account gets from its metadata service. See [Use Object Storage from an instance without keys](../object-storage/from-an-instance.md).
 
 People have no HMAC keys. A person signs in with their login, multi-factor authentication included, and their organization can end their access in one place; a static key would keep working after that. Every static credential belongs to a service account, which the organization's admins see and manage.
 

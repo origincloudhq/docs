@@ -6,13 +6,13 @@ page_type: task
 parent: home
 nav_order: 20
 tags: [object-storage, buckets, security, api]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-10
 availability: preview
 ---
 
 # Allow or deny HMAC keys on a bucket
 
-An HMAC key is the static secret of an `EXTERNAL` service account that S3 tools sign requests with; it's created, rotated and deleted in IAM, see [Manage HMAC keys for S3 clients](../iam/hmac-keys.md). It works until it's deleted, wherever it's copied to, so it is the weakest credential Origin Cloud issues. Use it only for software that can sign with nothing else, and prefer an Origin Cloud token or temporary credentials.
+An HMAC key is the static secret of an `EXTERNAL` service account that S3 tools sign requests with; it's created, rotated and deleted in IAM, see [Manage HMAC keys for S3 clients](../iam/hmac-keys.md). It works until it's deleted, wherever it's copied to, so it is the weakest credential Origin Cloud issues. Use it only for software that can sign with nothing else. On an instance, use [temporary credentials](from-an-instance.md) instead.
 
 Each bucket has a setting, `hmacKeyAccess`, that decides whether it accepts requests signed with an HMAC key:
 
@@ -21,16 +21,16 @@ Each bucket has a setting, `hmacKeyAccess`, that decides whether it accepts requ
 | `DENIED` | Every request signed with an HMAC key is refused with S3's `AccessDenied`, presigned URLs included. Every new bucket starts `DENIED`. |
 | `ALLOWED` | Requests signed with an HMAC key are accepted, and authorized by the key's service account's roles like any other request. |
 
-The setting is about HMAC keys only. Origin Cloud tokens and temporary credentials, which the S3 endpoint doesn't accept yet, won't be affected by it once it does.
+The setting is about HMAC keys only. Temporary credentials are accepted whatever it is.
 
 ```mermaid
 flowchart TD
   accTitle: How a bucket checks an S3 request's credential
-  accDescr: Every request is first checked by IAM against the caller's roles; a caller without the permission is refused with AccessDenied. A permitted request signed with an Origin Cloud token or temporary credentials, once the endpoint accepts them, is served. A permitted request signed with an HMAC key is refused with AccessDenied, saying where to switch HMAC keys on, while the bucket's hmacKeyAccess is DENIED, and served while it is ALLOWED.
+  accDescr: Every request is first checked by IAM against the caller's roles; a caller without the permission is refused with AccessDenied. A permitted request signed with temporary credentials is served. A permitted request signed with an HMAC key is refused with AccessDenied, saying where to switch HMAC keys on, while the bucket's hmacKeyAccess is DENIED, and served while it is ALLOWED.
   req[S3 request to a bucket] --> iam{"IAM check of the caller's roles"}
   iam -->|not permitted| denied["Refused: AccessDenied"]
   iam -->|permitted| cred{Signed with}
-  cred -->|"Origin Cloud token or temporary credentials (not yet accepted)"| served[Served]
+  cred -->|temporary credentials| served[Served]
   cred -->|HMAC key| setting{"Bucket's hmacKeyAccess"}
   setting -->|DENIED| refused["Refused: AccessDenied, HMAC keys are switched off"]
   setting -->|ALLOWED| served

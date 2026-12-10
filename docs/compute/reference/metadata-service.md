@@ -8,7 +8,7 @@ parent: reference
 nav_order: 30
 tags: [reference, compute, instances]
 related: [instances-guest-environment, instances-service-account]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-10
 ---
 
 # Instance metadata service
@@ -97,7 +97,36 @@ cloud-init's NoCloud datasource reads the instance's boot configuration from `ht
 
 ## Credentials
 
-An instance that runs as a service account gets its credential from `/latest/meta-data/service-account/token`, with a session token from `PUT /latest/api/token`. These paths are described in [Run an instance as a service account](../instances/service-account.md#get-the-credential-on-the-instance). They're the only ones that need a session token.
+An instance that runs as a service account gets its credential from `/latest/meta-data/service-account/token`, with a session token from `PUT /latest/api/token`. These paths are described in [Run an instance as a service account](../instances/service-account.md#get-the-credential-on-the-instance).
+
+### Session tokens
+
+`PUT /latest/api/token` answers a session token for the instance asking. Name its lifetime, 1 to 21600 seconds, in `X-Origincloud-Metadata-Token-TTL-Seconds` or in EC2's `X-aws-ec2-metadata-token-TTL-Seconds`; the answer names it back in both. Present the token in `X-Origincloud-Metadata-Token` or in EC2's `X-aws-ec2-metadata-token`. A session works only from the address that asked for it.
+
+### S3 credentials
+
+An instance that runs as a service account gets temporary S3 credentials for it on EC2's credential paths, where the AWS CLI and the AWS SDKs look for them. See [Use Object Storage from an instance without keys](../../object-storage/from-an-instance.md).
+
+| Path | Value |
+|---|---|
+| `/latest/meta-data/iam/security-credentials/` | The service account's id: the one name listed. |
+| `/latest/meta-data/iam/security-credentials/<service-account-id>` | The account's temporary S3 credentials, as JSON. |
+
+```json
+{
+  "Code": "Success",
+  "LastUpdated": "2026-12-10T09:15:00Z",
+  "Type": "AWS-HMAC",
+  "AccessKeyId": "OT...",
+  "SecretAccessKey": "...",
+  "Token": "...",
+  "Expiration": "2026-12-10T10:15:00Z"
+}
+```
+
+The credentials are valid for an hour and are handed out with at least 30 minutes left. Asked again, the path answers the same credentials for about 20 minutes, then new ones.
+
+The credential paths are the only ones that need a session token. Without a valid one they answer `401`; to an instance that runs as no service account, or for another name, `404`; when the instance asks for new S3 credentials too often, `429`; and while the machine can't issue them, `503`.
 
 ## Responses
 
