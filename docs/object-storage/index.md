@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, object-storage, buckets]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 availability: preview
 ---
 
@@ -40,12 +40,12 @@ Instances reach the same endpoint inside the region, without internet access, th
 
 ## Credentials for S3 requests
 
-S3 requests go to the region's S3 endpoint, `objectstorage.<region>.origincloud.zone`, and are signed with AWS Signature Version 4. Today they are signed with an **HMAC key**, the static secret of an `EXTERNAL` service account; see [Manage HMAC keys for S3 clients](../iam/hmac-keys.md). A bucket refuses requests signed with an HMAC key until you allow them on that bucket. See [HMAC key access](hmac-key-access.md).
+S3 requests go to the region's S3 endpoint, `objectstorage.<region>.origincloud.zone`, and are signed with AWS Signature Version 4, with one of two credentials:
 
-An HMAC key works until it's deleted, wherever it's copied to, so it is the weakest credential Origin Cloud issues. Two safer credentials are planned and not yet accepted by the S3 endpoint:
+- **Temporary credentials** of an instance's service account, valid for an hour, which software on the instance gets from its metadata service with no key stored. See [Use Object Storage from an instance without keys](from-an-instance.md).
+- **An HMAC key**, the static secret of an `EXTERNAL` service account, for software outside the platform; see [Manage HMAC keys for S3 clients](../iam/hmac-keys.md). A bucket refuses requests signed with an HMAC key until you allow them on that bucket. See [HMAC key access](hmac-key-access.md).
 
-1. **An Origin Cloud token**, the one your login or your workload's federation gives you.
-2. **Temporary credentials**, issued for such a token and valid for a short time.
+An HMAC key works until it's deleted, wherever it's copied to, so it is the weakest credential Origin Cloud issues. Signing with an Origin Cloud token, the one your login or your workload's federation gives you, is planned and not yet accepted by the S3 endpoint.
 
 ## Pricing
 
@@ -63,6 +63,10 @@ Egress is billed from the first gigabyte, in decimal gigabytes (10^9 bytes), wit
 Stored data is billed by the hour: once an hour, Origin Cloud reads how many bytes each bucket holds, every object version included, and bills them for the time the bucket existed in that hour. A deleted bucket is billed up to its deletion. During the preview, requests and egress aren't billed yet.
 
 Your project's first bucket in a region also creates a KMS key in your project, tagged `origin:name=objectstorage`, which holds your buckets' data keys. Its key version and one `GenerateDataKey` request per bucket are billed as [KMS usage](../kms/index.md#pricing); S3 requests make no KMS request.
+
+## Use Object Storage
+
+- [Use Object Storage from an instance without keys](from-an-instance.md): temporary credentials from the metadata service, found by the AWS CLI and the AWS SDKs.
 
 ## Bucket settings
 

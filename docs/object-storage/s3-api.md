@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 90
 tags: [reference, object-storage, api, errors]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-10
 availability: preview
 ---
 
@@ -77,13 +77,14 @@ A bucket of another organization answers `AccessDenied`, the same answer as a bu
 
 ## Signing requests
 
-Every request is signed with AWS Signature Version 4, with the HMAC key of an `EXTERNAL` service account ([Manage HMAC keys for S3 clients](../iam/hmac-keys.md)), for the service `s3` and the endpoint's region. Anonymous requests are refused.
+Every request is signed with AWS Signature Version 4, for the service `s3` and the endpoint's region, with one of two credentials. Anonymous requests are refused.
 
-- **The bucket must allow HMAC keys.** A bucket whose `hmacKeyAccess` is `DENIED`, as every new bucket is, refuses them. See [Allow or deny HMAC keys on a bucket](hmac-key-access.md).
+- **Temporary credentials** of an instance's service account, from its metadata service: an access key ID starting with `OT`, a secret and a session token in `X-Amz-Security-Token`. They're valid for an hour, and only while the instance runs as that service account. Every bucket accepts them, whatever its `hmacKeyAccess`. See [Use Object Storage from an instance without keys](from-an-instance.md).
+- **The HMAC key** of an `EXTERNAL` service account ([Manage HMAC keys for S3 clients](../iam/hmac-keys.md)), with an access key ID starting with `OC`. **The bucket must allow HMAC keys:** a bucket whose `hmacKeyAccess` is `DENIED`, as every new bucket is, refuses them. See [Allow or deny HMAC keys on a bucket](hmac-key-access.md).
 - **Signed headers:** the request's time must be within 15 minutes of the endpoint's clock.
 - **Presigned URLs:** valid for at most 7 days.
 - **Payloads:** `UNSIGNED-PAYLOAD`, the payload's SHA-256, or `aws-chunked` with signed chunks (`STREAMING-AWS4-HMAC-SHA256-PAYLOAD`). Checksums in a trailer (`STREAMING-UNSIGNED-PAYLOAD-TRAILER` and its signed form) aren't accepted yet: set your client's request checksum calculation to `when_required`, as [the getting-started tutorial](getting-started.md#step-5-configure-the-aws-cli) shows.
-- **Not accepted:** signature version 2, SigV4a, and temporary credentials (a session token).
+- **Not accepted:** signature version 2 and SigV4a.
 - **A deleted key** stops working within a minute, normally within 30 seconds. A new key works within seconds.
 
 ## Errors
@@ -92,9 +93,11 @@ Errors are S3's XML error documents. Every answer carries a request ID in `x-amz
 
 | Code | HTTP status | Cause |
 |---|---|---|
-| `AccessDenied` | 403 | The request isn't signed; it carries a session token; its key was deleted; the presigned URL expired; an `x-amz-*` header isn't signed; your roles don't permit the operation; or the bucket refuses HMAC keys, which the message then says, with where to allow them |
+| `AccessDenied` | 403 | The request isn't signed; its key was deleted; the instance its temporary credentials were issued to stopped or runs as another service account; the presigned URL expired; an `x-amz-*` header isn't signed; your roles don't permit the operation; or the bucket refuses HMAC keys, which the message then says, with where to allow them |
 | `AllAccessDisabled` | 403 | The bucket, or the bucket you copy from, is blocked after an abuse report; see [Blocked buckets](blocked-buckets.md) |
 | `InvalidAccessKeyId` | 403 | No HMAC key has the access key ID |
+| `InvalidToken` | 400 | The session token can't be read, wasn't issued by Origin Cloud, or isn't the access key ID's |
+| `ExpiredToken` | 400 | The temporary credentials expired; SDKs fetch new ones and retry |
 | `SignatureDoesNotMatch` | 403 | The signature isn't the one the key gives; check the secret and the region |
 | `RequestTimeTooSkewed` | 403 | Your computer's clock is more than 15 minutes off |
 | `AuthorizationHeaderMalformed` | 400 | The `Authorization` header can't be read, or is signed for another region or service |

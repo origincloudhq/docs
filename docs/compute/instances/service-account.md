@@ -8,7 +8,7 @@ parent: instances
 nav_order: 85
 tags: [compute, instances, iam, service-accounts, api]
 related: [instances-launch]
-last_reviewed: 2026-11-15
+last_reviewed: 2026-12-10
 ---
 
 # Run an instance as a service account
@@ -124,3 +124,4 @@ A credential issued before the change is refused from the moment the instance sh
 - [Use service accounts](../../iam/service-accounts.md)
 - [Built-in roles](../../iam/roles.md)
 - [Launch an instance](launch.md)
+- [Use Object Storage from an instance without keys](../../object-storage/from-an-instance.md): temporary S3 credentials for the same service account, found by the AWS CLI and SDKs.
