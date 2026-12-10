@@ -40,12 +40,13 @@ Instances reach the same endpoint inside the region, without internet access, th
 
 ## Credentials for S3 requests
 
-S3 requests go to the region's S3 endpoint, `objectstorage.<region>.origincloud.zone`, and are signed with AWS Signature Version 4, with one of two credentials:
+S3 requests go to the region's S3 endpoint, `objectstorage.<region>.origincloud.zone`, and carry one of three credentials:
 
-- **Temporary credentials** of an instance's service account, valid for an hour, which software on the instance gets from its metadata service with no key stored. See [Use Object Storage from an instance without keys](from-an-instance.md).
-- **An HMAC key**, the static secret of an `EXTERNAL` service account, for software outside the platform; see [Manage HMAC keys for S3 clients](../iam/hmac-keys.md). A bucket refuses requests signed with an HMAC key until you allow them on that bucket. See [HMAC key access](hmac-key-access.md).
+- **An Origin Cloud access token,** yours or a service account's, the one the REST APIs take. Your own tools send it as a bearer token, and a bucket serves it whatever its HMAC key setting. See [Use the S3 endpoint with your Origin Cloud login](use-your-login.md).
+- **Temporary credentials** of an instance's service account, valid for an hour, which software on the instance gets from its metadata service with no key stored, and signs with AWS Signature Version 4. See [Use Object Storage from an instance without keys](from-an-instance.md).
+- **An HMAC key**, the static secret of an `EXTERNAL` service account, for the AWS CLI, the AWS SDKs and other S3 tools outside the platform, which sign with AWS Signature Version 4; see [Manage HMAC keys for S3 clients](../iam/hmac-keys.md). A bucket refuses requests signed with an HMAC key until you allow them on that bucket. See [HMAC key access](hmac-key-access.md).
 
-An HMAC key works until it's deleted, wherever it's copied to, so it is the weakest credential Origin Cloud issues. Signing with an Origin Cloud token, the one your login or your workload's federation gives you, is planned and not yet accepted by the S3 endpoint.
+An HMAC key works until it's deleted, wherever it's copied to, so it is the weakest credential Origin Cloud issues: prefer an access token or temporary credentials wherever your software can use one.
 
 ## Pricing
 
@@ -70,6 +71,7 @@ Your project's first bucket in a region also creates a KMS key in your project, 
 
 ## Bucket settings
 
+- [Use your login](use-your-login.md): send S3 requests with your Origin Cloud access token, no HMAC key needed.
 - [HMAC key access](hmac-key-access.md): whether a bucket accepts requests signed with an HMAC key.
 - [Blocked buckets](blocked-buckets.md): what it means when Origin Cloud blocks a bucket reported for abuse.
 - [Delete a bucket](delete-bucket.md): empty a bucket and delete it.

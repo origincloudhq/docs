@@ -21,16 +21,16 @@ Each bucket has a setting, `hmacKeyAccess`, that decides whether it accepts requ
 | `DENIED` | Every request signed with an HMAC key is refused with S3's `AccessDenied`, presigned URLs included. Every new bucket starts `DENIED`. |
 | `ALLOWED` | Requests signed with an HMAC key are accepted, and authorized by the key's service account's roles like any other request. |
 
-The setting is about HMAC keys only. Temporary credentials are accepted whatever it is.
+The setting is about HMAC keys only. Temporary credentials and Origin Cloud access tokens are accepted whatever it is; see [Use your login](use-your-login.md).
 
 ```mermaid
 flowchart TD
   accTitle: How a bucket checks an S3 request's credential
-  accDescr: Every request is first checked by IAM against the caller's roles; a caller without the permission is refused with AccessDenied. A permitted request signed with temporary credentials is served. A permitted request signed with an HMAC key is refused with AccessDenied, saying where to switch HMAC keys on, while the bucket's hmacKeyAccess is DENIED, and served while it is ALLOWED.
+  accDescr: Every request is first checked by IAM against the caller's roles; a caller without the permission is refused with AccessDenied. A permitted request with an Origin Cloud access token or signed with temporary credentials is served. A permitted request signed with an HMAC key is refused with AccessDenied, saying where to switch HMAC keys on, while the bucket's hmacKeyAccess is DENIED, and served while it is ALLOWED.
   req[S3 request to a bucket] --> iam{"IAM check of the caller's roles"}
   iam -->|not permitted| denied["Refused: AccessDenied"]
-  iam -->|permitted| cred{Signed with}
-  cred -->|temporary credentials| served[Served]
+  iam -->|permitted| cred{Credential}
+  cred -->|"Origin Cloud access token or temporary credentials"| served[Served]
   cred -->|HMAC key| setting{"Bucket's hmacKeyAccess"}
   setting -->|DENIED| refused["Refused: AccessDenied, HMAC keys are switched off"]
   setting -->|ALLOWED| served
