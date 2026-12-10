@@ -176,7 +176,7 @@ The write operations completed during the period.
 
 A bucket's metrics count its requests, the object data sent to and from it, and the data it stores. They're the quantities Object Storage pricing is based on, per bucket, so you can check a bill against them. Querying them isn't billed per sample: you don't pay to see your own usage. Each query is billed as one request, like any other query.
 
-> **Note:** You can query a bucket's metrics now, but the platform doesn't collect them yet. Until it does, each series has no data points. This page will say when collection starts.
+> **Note:** The platform collects `objectstorage.origincloudapis.eu/bucket/stored_byte_seconds` now, from a bucket's first sample on. It doesn't collect the request and data-transfer counters yet: until it does, their series have no data points. This page will say when that collection starts.
 
 A bucket's request and data counters are counted by each Object Storage gateway that serves the bucket and collected every 30 seconds. Its stored data is sampled at least every 5 minutes. Some counters are split by a label, such as the request's class or the client's network. A query returns one series per metric for the whole bucket: the sum over every label value and every gateway. A counter can start again from zero when a gateway restarts. `RATE` and `INCREASE` account for that.
 
@@ -250,6 +250,8 @@ Bucket
 
 **Counts**  
 The bucket's stored bytes multiplied by the time they were stored: 1 GiB stored for an hour adds 2^30 × 3,600.
+
+Each sample adds the size the previous sample read, multiplied by the seconds since that sample. If samples are missed, the gap counts for up to 24 hours at that size. A bucket you delete and create again under the same name starts again from zero. `RATE` and `INCREASE` account for that.
 
 **RATE**  
 The average bytes stored during the period. The stored data is sampled at least every 5 minutes, so use a period of at least 10 minutes: a shorter one often has no data point.
