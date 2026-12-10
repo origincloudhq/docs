@@ -2,12 +2,12 @@
 id: manage-members
 title: Manage organization members
 nav_title: Manage members
-description: Add people to your organization by email, list members and pending role bindings, remove a member's access, and withdraw an invitation before it applies.
+description: Add people to your organization by email, list members and pending role bindings, see a member's email address, remove a member's access, and withdraw an invitation before it applies.
 page_type: task
 parent: home
 nav_order: 40
 tags: [iam, organizations, cli, api]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-10
 ---
 
 # Manage organization members
@@ -58,6 +58,18 @@ In the console, the **Access** page adds a member with **Send invite**, which do
   ```
 
 - The console's **Access** page shows every principal with a role, at any scope, with its grants, and the pending bindings under pending invites: the email address, role, who created it and when. A pending binding disappears from that list once it activates or is withdrawn.
+
+## See who a member is
+
+A role binding names a user by their full name, `//iam.origincloudapis.eu/users/<user-id>`. To show the person behind it, look up their email address with IAM's [`LookupUser`](reference/index.md#rest-api), giving the full name as `member`:
+
+```http
+GET /v1beta1/users:lookup?member=//iam.origincloudapis.eu/users/<user-id>&organization=//resourcemanager.origincloudapis.eu/organizations/<org-id>
+```
+
+The answer carries the user's `email` and whether they verified it, `email_verified`. Anyone who may list the organization's members (`iam.member.list`, part of `roles/owner`, `roles/viewer` and `roles/iam.editor`) can look up the users who hold a role binding in it, at any scope. Other members see each other's email address this way, and nothing more: given and family names stay private to the user.
+
+A user who holds no active binding in the organization, such as a former member named in an old audit entry, is `NOT_FOUND`, as is an id no account has. There is no listing of an organization's users: look up each member you show. A service account's display name is read with `GetServiceAccount`, and a service agent's id, such as `compute`, is its name.
 
 ## Remove a member
 

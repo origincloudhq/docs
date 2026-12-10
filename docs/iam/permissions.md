@@ -108,7 +108,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 
 | Permission | Title | Description |
 |---|---|---|
-| `iam.member.list` | List members | List an organization's role bindings, active and pending, which shows who has access to what. |
+| `iam.member.list` | List members | List an organization's role bindings, active and pending, which shows who has access to what, and look up the email address of a user bound in it. |
 | `iam.member.create` | Invite members | Grant a role by email address to someone without an account, which emails them an invitation. |
 | `iam.member.revoke` | Remove members | Reserved for removing members; no operation checks it today, as removing a member revokes their roles. |
 
