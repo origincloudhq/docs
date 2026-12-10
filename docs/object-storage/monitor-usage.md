@@ -78,9 +78,9 @@ A bucket has four metrics. Each is a counter, which you query as a per-second `R
 | `objectstorage.origincloudapis.eu/bucket/sent_bytes` | Object data the bucket sent to clients |
 | `objectstorage.origincloudapis.eu/bucket/stored_byte_seconds` | Stored bytes multiplied by the seconds they were stored |
 
-A query names the bucket by its full name, `//objectstorage.origincloudapis.eu/projects/<project-id>/regions/eu-central1/buckets/<bucket>`, and returns one series per metric: the bucket's total.
+A query names the bucket by its full name, `//objectstorage.origincloudapis.eu/projects/<project-id>/regions/eu-central1/buckets/<bucket>`, and returns one series per metric: the bucket's total, summed over every label value.
 
-> **Note:** A query can't yet split a metric by its labels. The requests are counted by class (`read`, `write`, `list`, `delete`) and status (`2xx` to `5xx`), and the data by network (`internet` or `platform`), but a query returns the sum over all of them. So you can't yet query requests of one class, or `internet` egress alone.
+The requests are counted by class (`operation_class`: `read`, `write`, `list` or `delete`) and by status (`status_class`: `2xx`, `3xx`, `4xx` or `5xx`), and the data by network (`network`: `internet` or `platform`). To get one part, add a `labelFilters` parameter, `<label>=<value>`, as in [Egress to the internet](#egress-to-the-internet) and [Requests of one class](#requests-of-one-class). The answer is still one series per metric, summed over the labels you don't filter on. Every metric in a filtered query must have the label, so query the requests and the data separately.
 
 ### Requests and traffic per hour
 
@@ -103,6 +103,44 @@ curl -sS -G \
 It returns three series of 24 data points each. Each point's `value` is the requests, or bytes, in the hour that ends at its `endTime`. Use `statistic=RATE` instead for requests per second or bytes per second.
 
 A bucket's requests and data are counted from its first request: a bucket nobody has used yet has no data points.
+
+### Egress to the internet
+
+Only the data a bucket sends to the `internet` is billed as egress. This query asks for it alone, over November 2026 as one period:
+
+```sh
+curl -sS -G \
+  "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query" \
+  -H "$(origin id token --as-header --raw)" \
+  --data-urlencode "resources=//objectstorage.origincloudapis.eu/projects/<project-id>/regions/eu-central1/buckets/<bucket>" \
+  --data-urlencode "metrics=objectstorage.origincloudapis.eu/bucket/sent_bytes" \
+  --data-urlencode "labelFilters=network=internet" \
+  --data-urlencode "startTime=2026-11-01T00:00:00Z" \
+  --data-urlencode "endTime=2026-12-01T00:00:00Z" \
+  --data-urlencode "period=2592000s" \
+  --data-urlencode "statistic=INCREASE"
+```
+
+Its one data point is the bytes sent to the internet in the month, by every gateway that served the bucket. With `labelFilters=network=platform` instead, it's the data sent through a VPC's gateway endpoint or within the platform.
+
+### Requests of one class
+
+This query asks for the bucket's `write` requests in the same month:
+
+```sh
+curl -sS -G \
+  "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query" \
+  -H "$(origin id token --as-header --raw)" \
+  --data-urlencode "resources=//objectstorage.origincloudapis.eu/projects/<project-id>/regions/eu-central1/buckets/<bucket>" \
+  --data-urlencode "metrics=objectstorage.origincloudapis.eu/bucket/requests" \
+  --data-urlencode "labelFilters=operation_class=write" \
+  --data-urlencode "startTime=2026-11-01T00:00:00Z" \
+  --data-urlencode "endTime=2026-12-01T00:00:00Z" \
+  --data-urlencode "period=2592000s" \
+  --data-urlencode "statistic=INCREASE"
+```
+
+Use `operation_class=read`, `list` or `delete` for the other classes. Add a second filter, such as `labelFilters=status_class=5xx`, to get the requests of that class answered with that status; to watch a bucket's errors as they happen, query `status_class=5xx` alone with `statistic=RATE`. Each label can be given once, so each class or status is its own query.
 
 ### Average GiB stored, and GiB-months
 
@@ -151,10 +189,10 @@ Compare each of the bucket's charges with its metric over the billing month. For
 The GiB-months above, times the price per GiB-month. Observability and billing read the same sampled size. Billing reads it once an hour, and Observability adds it up every sample, so the two can differ slightly.
 
 **Requests**  
-The `INCREASE` of `requests` over the month is every request the bucket answered. Write requests (`write` and `list`) and read requests (`read` and `delete`) have different prices, and a query can't split them yet, so the total tells you how many requests the bill can hold at most.
+Write requests (`write` and `list`) and read requests (`read` and `delete`) have different prices. Query the month's `INCREASE` of `requests` once per class, as in [Requests of one class](#requests-of-one-class), and add up `write` and `list`, then `read` and `delete`. Requests that failed with a server error aren't billed: subtract each class's `status_class=5xx` requests. What's left is at most what the bill holds for that price. A request refused for its credential or permissions is counted as a `4xx` but isn't billed, so the bill can hold fewer.
 
 **Egress**  
-Only data sent to the `internet` is billed. The `INCREASE` of `sent_bytes` also holds the data sent through a VPC's gateway endpoint or within the platform, so it's an upper bound on your billed egress. Egress is priced per GB, 10^9 bytes, not per GiB.
+Only data sent to the `internet` is billed. The month's `INCREASE` of `sent_bytes` with `labelFilters=network=internet`, as in [Egress to the internet](#egress-to-the-internet), is the billed egress. Egress is priced per GB, 10^9 bytes, not per GiB.
 
 During the preview, requests and egress aren't billed yet: only stored data is.
 

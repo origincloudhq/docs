@@ -118,6 +118,25 @@ For one query over several resources, such as an instance together with its volu
 
 If you lack `observability.metric.get` on any of the resources, the whole query is refused with `PERMISSION_DENIED`, naming the first such resource; no query answers only part of its resources. If the request fails, look up its HTTP status and `error.status` in [REST errors](reference/metrics.md#rest-errors). A `429` with the code [`RATE_LIMITED`](../platform/reference/errors.md#rate_limited) means your organization is running more queries than it may, 60 a minute or 4 at once: wait the delay the error gives, in its `Retry-After` header, then send the same query again. Every field is described in [REST request fields](reference/metrics.md#rest-request-fields).
 
+## Select one label value of a bucket's metric
+
+A bucket's metrics are split by labels, such as `network` on `objectstorage.origincloudapis.eu/bucket/sent_bytes`, and a query returns their sum. To read one value's part, such as the egress to the `internet` that's billed, add a `labelFilters` parameter, `<label>=<value>`, to the REST query:
+
+```sh
+curl -sS -G \
+  "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query" \
+  -H "$(origin id token --as-header --raw)" \
+  --data-urlencode "resources=//objectstorage.origincloudapis.eu/projects/<project-id>/regions/eu-central1/buckets/<bucket>" \
+  --data-urlencode "metrics=objectstorage.origincloudapis.eu/bucket/sent_bytes" \
+  --data-urlencode "labelFilters=network=internet" \
+  --data-urlencode "startTime=2026-11-01T00:00:00Z" \
+  --data-urlencode "endTime=2026-12-01T00:00:00Z" \
+  --data-urlencode "period=2592000s" \
+  --data-urlencode "statistic=INCREASE"
+```
+
+The answer is still one series per resource and metric, summed over the labels you don't filter on. Repeat `labelFilters` for several labels, each once, such as `operation_class=write` and `status_class=5xx` on `objectstorage.origincloudapis.eu/bucket/requests`. Every metric in the query must have each label you filter on, with the value you give: the labels and their values are listed in the [Metrics reference](reference/metrics.md#object-storage-bucket-metrics). Anything else is refused with `INVALID_ARGUMENT` on `labelFilters`, naming the label and the metric. For more bucket queries, see [Monitor a bucket's usage](../object-storage/monitor-usage.md).
+
 ## Empty series and billing
 
 A series with no data points means the platform has no values for that resource and metric in the window. Common reasons are an instance that was stopped (a stopped instance's health checks have no data points either), a volume or network interface that wasn't attached to a running instance, or a window older than the 90 days the platform keeps metrics.
