@@ -18,7 +18,7 @@ Each bucket has a setting, `hmacKeyAccess`, that decides whether it accepts requ
 
 | Value | What happens |
 |---|---|
-| `DENIED` | Every request signed with an HMAC key is refused with S3's `AccessDenied`, presigned URLs included. Every new bucket starts `DENIED`. |
+| `DENIED` | Every request signed with an HMAC key is refused with S3's `AccessDenied`, presigned URLs included, and so is a copy whose source is the bucket. Every new bucket starts `DENIED`. |
 | `ALLOWED` | Requests signed with an HMAC key are accepted, and authorized by the key's service account's roles like any other request. |
 
 The setting is about HMAC keys only. Temporary credentials and Origin Cloud access tokens are accepted whatever it is; see [Use your login](use-your-login.md).
