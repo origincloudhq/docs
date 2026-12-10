@@ -80,6 +80,7 @@ Your project's first bucket in a region also creates a KMS key in your project, 
 ## Use Object Storage
 
 - [Use Object Storage from an instance without keys](from-an-instance.md): temporary credentials from the metadata service, found by the AWS CLI and the AWS SDKs.
+- [Monitor a bucket's usage](monitor-usage.md): a bucket's size, and its requests, traffic and stored GiB-months in Observability, to check against your bill.
 
 ## Bucket settings
 
