@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, observability, metrics]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 ---
 
 # What is Origin Cloud Observability?
@@ -44,7 +44,7 @@ The platform collects a value for each counter every 30 seconds, but only while 
 Sixteen metrics cover CPU time, the history of your health checks, network traffic, volume reads and writes, in bytes and in operations, and a network load balancer's connections, bytes and targets' health. See [Metrics reference](reference/metrics.md).
 
 **Metric queries**  
-One query returns a series of data points per metric for one resource over a time window you choose. See [Query metrics](query-metrics.md).
+One query returns a series of data points per metric for each of up to 20 resources over a time window you choose, billed as one request. See [Query metrics](query-metrics.md).
 
 ## Ways to access Observability
 

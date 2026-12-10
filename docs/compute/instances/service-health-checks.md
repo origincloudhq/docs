@@ -8,7 +8,7 @@ parent: instances
 nav_order: 35
 tags: [compute, instances, api]
 related: [reference-health-checks, instances-health-checks, instances-terminate]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 ---
 
 # Define a health check for a service on an instance
@@ -94,7 +94,7 @@ A check's state over time is kept as two metrics, the seconds it was `HEALTHY` a
 curl -sS -G \
   "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query" \
   -H "$(origin id token --as-header --raw)" \
-  --data-urlencode "resource=//compute.origincloudapis.eu/<name>" \
+  --data-urlencode "resources=//compute.origincloudapis.eu/<name>" \
   --data-urlencode "metrics=compute.origincloudapis.eu/health_check/healthy_seconds" \
   --data-urlencode "metrics=compute.origincloudapis.eu/health_check/unhealthy_seconds" \
   --data-urlencode "startTime=2026-12-03T10:00:00Z" \
