@@ -38,13 +38,15 @@ Each region has one S3 endpoint. It speaks the Amazon S3 REST API for the operat
 | `GetObject` | Ranged reads included |
 | `HeadObject` | |
 | `PutObject` | |
-| `CopyObject` | Within the region, between buckets you may read from and write to |
+| `CopyObject` | Within the region, between buckets you may read from and write to. The source is at most 5 GiB: copy a larger object as a multipart upload of `UploadPartCopy` parts, as the AWS CLI's `aws s3 cp` does on its own |
 | `DeleteObject` | `DeleteObjects` (a batch) isn't served |
-| `CreateMultipartUpload`, `UploadPart`, `UploadPartCopy`, `CompleteMultipartUpload`, `AbortMultipartUpload`, `ListParts` | |
+| `CreateMultipartUpload`, `UploadPart`, `UploadPartCopy`, `CompleteMultipartUpload`, `AbortMultipartUpload`, `ListParts` | A part copied with `UploadPartCopy` is at most 5 GiB |
 | `GetBucketVersioning`, `PutBucketVersioning` | |
 | `GetBucketLifecycleConfiguration`, `PutBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | |
 
-Not served, answered with `NotImplemented`: creating, deleting or heading a bucket through S3, ACLs (an `x-amz-grant-*` header, or `x-amz-acl` other than `private` or `bucket-owner-full-control`), bucket policies, object lock, tagging, CORS, website hosting, object versions listing, and every other operation not in the table.
+Not served, answered with `NotImplemented`: creating, deleting or heading a bucket through S3, ACLs (an `x-amz-grant-*` header, or `x-amz-acl` other than `private` or `bucket-owner-full-control`), bucket policies, object lock, choosing server-side encryption (any `x-amz-server-side-encryption*` or `x-amz-copy-source-server-side-encryption*` header: every object is encrypted with a key Origin Cloud manages, see [Encryption](index.md#encryption)), tagging, CORS, website hosting, object versions listing, and every other operation not in the table.
+
+A copy that takes longer than 10 seconds is answered `200 OK` right away, and its result, or its error, follows in the body once the copy ends, as on Amazon S3. S3 SDKs and the AWS CLI read both; if you call the API yourself, check the body of a copy's `200` for an `<Error>`.
 
 ## Objects in a browser
 
@@ -111,7 +113,7 @@ Errors are S3's XML error documents. Every answer carries a request ID in `x-amz
 
 | Code | HTTP status | Cause |
 |---|---|---|
-| `AccessDenied` | 403 | The request carries no credential; the access token expired or isn't Origin Cloud's; its key was deleted; the instance its temporary credentials were issued to stopped or runs as another service account; the presigned URL expired; an `x-amz-*` header isn't signed; your roles don't permit the operation; or the bucket refuses HMAC keys, which the message then says, with where to allow them |
+| `AccessDenied` | 403 | The request carries no credential; the access token expired or isn't Origin Cloud's; its key was deleted; the instance its temporary credentials were issued to stopped or runs as another service account; the presigned URL expired; an `x-amz-*` header isn't signed; your roles don't permit the operation; or the bucket refuses HMAC keys, which the message then says, with where to allow them; or your project's object storage key in the KMS is disabled or scheduled for deletion, which the message names |
 | `AllAccessDisabled` | 403 | The bucket, or the bucket you copy from, is blocked after an abuse report; see [Blocked buckets](blocked-buckets.md) |
 | `InvalidAccessKeyId` | 403 | No HMAC key has the access key ID |
 | `InvalidToken` | 400 | The session token can't be read, wasn't issued by Origin Cloud, or isn't the access key ID's |
@@ -120,15 +122,15 @@ Errors are S3's XML error documents. Every answer carries a request ID in `x-amz
 | `RequestTimeTooSkewed` | 403 | Your computer's clock is more than 15 minutes off |
 | `AuthorizationHeaderMalformed` | 400 | The `Authorization` header can't be read, or is signed for another region or service |
 | `AuthorizationQueryParametersError` | 400 | The same for a presigned URL, or its expiry is longer than 7 days |
-| `InvalidRequest` | 400 | The host isn't this region's endpoint or a bucket under it; signature version 2; an access token beside a signature |
-| `InvalidArgument` | 400 | A key with a `.` or `..` segment between slashes, such as `a/../b`; a malformed `x-amz-copy-source` |
+| `InvalidRequest` | 400 | The host isn't this region's endpoint or a bucket under it; signature version 2; an access token beside a signature; a copy's source, or a copied part, is larger than 5 GiB; a copy of an object onto itself that changes nothing |
+| `InvalidArgument` | 400 | A key with a `.` or `..` segment between slashes, such as `a/../b`; a malformed `x-amz-copy-source`, `x-amz-copy-source-range` or `x-amz-metadata-directive`; a copy range beyond the end of the source |
 | `InvalidURI` | 400 | The path or query isn't UTF-8 |
 | `XAmzContentSHA256Mismatch` | 400 | The body isn't the one whose SHA-256 was signed |
 | `IncompleteBody` | 400 | An `aws-chunked` body ended early or has another length than declared |
 | `NoSuchBucket` | 404 | No bucket of that name exists in the region |
 | `NotImplemented` | 501 | An operation, feature or payload form this endpoint doesn't serve |
 | `InternalError` | 500 | A fault of the platform's; retry, and contact support with the request ID if it persists |
-| `ServiceUnavailable` | 503 | The endpoint can't decide on the request right now; retry |
+| `ServiceUnavailable` | 503 | The endpoint can't decide on the request right now, or a new bucket's encryption key isn't ready yet; retry |
 | `SlowDown` | 503 | The endpoint is busy; retry after a pause |
 
-Errors about objects, such as `NoSuchKey`, `NoSuchUpload` and `InvalidRange`, are S3's, with S3's meaning.
+Errors about objects, such as `NoSuchKey`, `NoSuchUpload`, `InvalidRange` and a copy's `PreconditionFailed`, are S3's, with S3's meaning.

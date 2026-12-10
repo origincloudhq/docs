@@ -12,7 +12,7 @@ last_reviewed: 2026-12-10
 
 # What is Origin Cloud Observability?
 
-Origin Cloud Observability gives you usage metrics for your own resources: how much CPU time an instance consumes, how long a health check on it was healthy, how many bytes a network interface sends and receives, and how many bytes an instance reads from and writes to a volume. The platform collects these metrics for you. You query them through the REST API to graph activity, size instances, or find a busy disk.
+Origin Cloud Observability gives you usage metrics for your own resources: how much CPU time an instance consumes, how long a health check on it was healthy, how many bytes a network interface sends and receives, and how many bytes an instance reads from and writes to a volume. The platform collects these metrics for you. You query them with the `origin` CLI or the REST API to graph activity, size instances, or find a busy disk.
 
 ## How metrics flow
 
@@ -48,10 +48,11 @@ One query returns a series of data points per metric for each of up to 20 resour
 
 ## Ways to access Observability
 
+**CLI**  
+The `origin observability query-time-series` command queries a resource's metrics. See [Query metrics](query-metrics.md#query-metrics-with-the-cli), [Use the CLI](../platform/access/cli.md) to install and log in, and [`origin observability` commands](reference/cli.md) for every option.
+
 **REST API**  
 The Observability API answers at `https://observability.origincloudapis.eu`, with one method, `QueryTimeSeries`. It's a preview (`v1beta1`): names and fields may still change. See [Query metrics](query-metrics.md#query-metrics-with-the-rest-api). For authenticating, see [Use the REST APIs](../platform/access/api.md).
-
-The `origin` CLI has no command for metrics.
 
 ## What Observability doesn't do
 

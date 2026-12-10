@@ -7,12 +7,12 @@ parent: home
 nav_order: 38
 tags: [security, storage, volumes, snapshots, images]
 related: [organizations]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-09
 ---
 
 # Encryption at rest
 
-Origin Cloud encrypts your volumes, local disks, snapshots and the images you create, each with a data key of its own. Origin Cloud holds every key: the key that protects your volumes' data keys lives in your project in the [KMS](../kms/index.md), where you can see it, its grants and every use of it, but you can't change it. This page lists what is encrypted, with which key, and who holds it.
+Origin Cloud encrypts your volumes, local disks, snapshots, the images you create and your objects in Object Storage, each with a data key of its own. Origin Cloud holds every key: the key that protects your volumes' data keys lives in your project in the [KMS](../kms/index.md), where you can see it, its grants and every use of it, but you can't change it. This page lists what is encrypted, with which key, and who holds it.
 
 ## What is encrypted
 
@@ -23,6 +23,7 @@ Origin Cloud encrypts your volumes, local disks, snapshots and the images you cr
 | Snapshots | Yes | The data key of the snapshot's volume | Origin Cloud, as for the volume |
 | Images you create | Yes | The data keys of the volume and snapshot the image is made from | Origin Cloud, as for the volume |
 | Public images | No | None | They hold no data of yours |
+| Object Storage objects | Yes, AES-256 | A key of the object's own, derived from its bucket's data key | Origin Cloud: each bucket's data key is wrapped by your project's object storage key, `origin:name=objectstorage`. See [Object Storage encryption](../object-storage/index.md#encryption) |
 | Secret Manager secrets' values | Yes | A data key of the version's own | Origin Cloud, wrapped by the secret's KMS key, your project's [default Secret Manager key](../secret-manager/encryption.md) |
 | KMS keys, yours and the platform's | Yes | The region's root key | Origin Cloud: split across the region's zones, with offline recovery shares |
 | The disks of the storage cluster | Yes | A key per disk | Origin Cloud's storage cluster |

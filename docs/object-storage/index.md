@@ -48,6 +48,18 @@ S3 requests go to the region's S3 endpoint, `objectstorage.<region>.origincloud.
 
 An HMAC key works until it's deleted, wherever it's copied to, so it is the weakest credential Origin Cloud issues: prefer an access token or temporary credentials wherever your software can use one.
 
+## Encryption
+
+Every object is encrypted at rest, always, with a key of its own. You don't choose or send a key, and there is no setting to turn encryption off:
+
+- Each bucket has a data key, wrapped by your project's object storage key in the [KMS](../kms/index.md), tagged `origin:name=objectstorage`, which Origin Cloud creates with your project's first bucket in the region. You see the key and its audit log entries, but you can't change it.
+- Each object's key is derived from its bucket's data key, its bucket and its name. The storage cluster keeps no key. A copy (`CopyObject`, `UploadPartCopy`) is decrypted with its source's key and encrypted again with its target's, so a copied object, like any other, opens only with its own.
+- An answer about an object carries `x-amz-server-side-encryption: AES256`.
+- A request that sets its own server-side encryption (any `x-amz-server-side-encryption*` header) is answered with `NotImplemented`.
+- While your project's object storage key is disabled or scheduled for deletion, reading and writing objects in its buckets is answered with `AccessDenied`, naming the key.
+
+See [Encryption at rest](../platform/encryption-at-rest.md).
+
 ## Pricing
 
 Object Storage has four prices. The prices for stored data and requests depend on a bucket's redundancy class, and every bucket is a single-zone bucket today: its data is kept in one zone of the region. At this page's last review, the list prices for single-zone buckets are, before VAT:
@@ -63,7 +75,7 @@ Egress is billed from the first gigabyte, in decimal gigabytes (10^9 bytes), wit
 
 Stored data is billed by the hour: once an hour, Origin Cloud reads how many bytes each bucket holds, every object version included, and bills them for the time the bucket existed in that hour. A deleted bucket is billed up to its deletion. During the preview, requests and egress aren't billed yet.
 
-Your project's first bucket in a region also creates a KMS key in your project, tagged `origin:name=objectstorage`, which holds your buckets' data keys. Its key version and one `GenerateDataKey` request per bucket are billed as [KMS usage](../kms/index.md#pricing); S3 requests make no KMS request.
+Your project's first bucket in a region also creates a KMS key in your project, tagged `origin:name=objectstorage`, which holds your buckets' data keys. Its key version, one `GenerateDataKey` request per bucket, and the `Decrypt` requests that open a bucket's data key are billed as [KMS usage](../kms/index.md#pricing). A bucket's data key is opened when the bucket's objects are read or written, at most once every five minutes per server answering the region's S3 requests, not once per request.
 
 ## Use Object Storage
 
