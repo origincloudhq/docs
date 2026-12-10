@@ -276,9 +276,9 @@ The byte-seconds stored during the period. Divide by 2^30 and by the period's le
 |---|---|---|---|
 | `resources` | string, repeated | yes | Full names of 1 to 20 resources, each in the project of the path and none twice. Repeat the parameter for several. Each is a compute instance (`//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>`), health check (`//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks/<health-check-id>`), volume (`//pvs.origincloudapis.eu/projects/<project-id>/zones/<zone>/volumes/<volume-id>`), or network interface (`//network.origincloudapis.eu/projects/<project-id>/zones/<zone>/networkInterfaces/<network-interface-id>`), or one of the regional resources below. A relative name, more than 20 names, a name given twice, or a resource of another project is refused with `INVALID_ARGUMENT` on `resources`. |
 | `metrics` | string, repeated | yes | One or more metric names from this page. Each is answered for every resource of a type it's listed for, and left out for the others; a metric listed for none of the resources' types is refused. Repeat the parameter for several. |
-| `startTime` | RFC 3339 timestamp | yes | Start of the time window. The first data point is at `startTime`. Fractions of a second are ignored. |
-| `endTime` | RFC 3339 timestamp | yes | End of the time window. Must not be earlier than `startTime`. |
-| `period` | duration, such as `300s` | yes | Length of each period and spacing of the data points, in whole seconds, at least `1s`. Use at least `60s`, because each data point needs two values collected 30 seconds apart. |
+| `startTime` | RFC 3339 timestamp | yes | Start of the time window. The first data point covers the first period after `startTime` and ends one `period` after it; no data point covers time before `startTime`. Fractions of a second are ignored. |
+| `endTime` | RFC 3339 timestamp | yes | End of the time window. Must not be earlier than `startTime`. The last data point ends at or before `endTime`: a window that isn't a multiple of `period` has no data point for its last, partial period. |
+| `period` | duration, such as `300s` | yes | Length of each period and spacing of the data points, in whole seconds, at least `1s` and not longer than the window from `startTime` to `endTime`; a longer one is refused with `INVALID_ARGUMENT` on `period`. Use at least `60s`, because each data point needs two values collected 30 seconds apart. |
 | `statistic` | `RATE` or `INCREASE` | yes | `RATE` (average per-second increase over the period) or `INCREASE` (total increase over the period). |
 
 
@@ -302,7 +302,7 @@ The response holds `timeSeries`: one series for each resource in `resources` and
 | Limit | Value |
 |---|---|
 | Resources per query | 20, each named once. |
-| Data points per query | 11,000, summed over all series the query returns. Each series contributes the window's length divided by the period, plus one: `(endTime - startTime) / period + 1`. A metric that isn't listed for a resource's type adds no series for it. |
+| Data points per query | 11,000, summed over all series the query returns. Each series contributes the window's length divided by the period, rounded down: `floor((endTime - startTime) / period)`. A metric that isn't listed for a resource's type adds no series for it. |
 | Queries per minute | 60 per organization. Every admitted query counts once, however many resources it names. A query that names an unknown metric is refused before admission and doesn't count. |
 | Concurrent queries | 4 per organization, each counting once however many resources it names. |
 | Query duration | 30 seconds. A query that runs longer is stopped and returns `503 UNAVAILABLE`. |
@@ -315,7 +315,7 @@ A REST error is a JSON body `{"error": {...}}` with the HTTP status, its `status
 
 | HTTP status | `status` | Cause | What to do |
 |---|---|---|---|
-| 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page or isn't listed for any of the resources' types; in `resources`, a name that isn't a resource this page lists metrics for, one of another project than the path's, one given twice, or more than 20; an `endTime` before `startTime`, a `period` that isn't whole seconds. | Correct the field the error names. |
+| 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page or isn't listed for any of the resources' types; in `resources`, a name that isn't a resource this page lists metrics for, one of another project than the path's, one given twice, or more than 20; an `endTime` before `startTime`, a `period` that isn't whole seconds or is longer than the window from `startTime` to `endTime`. | Correct the field the error names. |
 | 401 | `UNAUTHENTICATED` | No access token, or an expired or invalid one. | Get a new token. See [Use the REST APIs](../../platform/access/api.md#authenticate). |
 | 403 | `PERMISSION_DENIED` | You don't have `observability.metric.get` on one of the resources. The message names the first such resource, and nothing is returned for the others. | Ask for a role that includes it, such as Viewer. See [Roles](../../iam/roles.md). |
 | 404 | `NOT_FOUND` | The project of the path doesn't exist. | Correct the project ID. |

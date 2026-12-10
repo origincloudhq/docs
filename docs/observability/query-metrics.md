@@ -21,10 +21,12 @@ Get a series of data points for compute instances, health checks, volumes, netwo
 
 ## Choose the window and the period
 
-The query returns one series for each resource and each metric that applies to it, and one data point per period in each series, starting at the start of the window. So a series has the window's length divided by the period, plus one, data points, and the query has that many times the number of series it returns.
+The query returns one series for each resource and each metric that applies to it, and one data point per period of the window in each series. The first data point covers the first period of the window and ends one period after its start; no data point covers time before the start. So a series has the window's length divided by the period, rounded down, data points, and the query has that many times the number of series it returns.
 
+- Make the window at least one period long. A window shorter than the period has no data point, and the query is refused with `INVALID_ARGUMENT` on `period`.
+- Make the window a multiple of the period. Otherwise its last, partial period has no data point: the last data point ends at or before the end of the window, never after it. For example, 10:00 to 10:14 at a 300-second period returns data points ending at 10:05 and 10:10.
 - Use a period of at least 60 seconds. The platform collects a value every 30 seconds, and each data point needs two collected values inside its period; a shorter period often returns no data points.
-- Keep the total number of data points, across all series in the query, at or below 11,000. For example, one series over 7 days at a 300-second period is 2,017 data points, so a query of five series over that window is 10,085. A metric that doesn't apply to a resource adds no series for it and costs nothing.
+- Keep the total number of data points, across all series in the query, at or below 11,000. For example, one series over 7 days at a 300-second period is 2,016 data points, so a query of five series over that window is 10,080. A metric that doesn't apply to a resource adds no series for it and costs nothing.
 - Start the window at a multiple of the period (for example, a full hour) so data points line up with clock times.
 
 A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. Pick the metric names for the resources' types: an instance has `compute.origincloudapis.eu/instance/cpu_seconds`; a health check has two metrics, a volume four, a network interface two and a bucket four. See [Metrics reference](reference/metrics.md). Each metric is answered for the resources of a type it applies to and left out for the others, so one query can mix types. A metric that applies to none of the resources is refused with `INVALID_ARGUMENT`, naming the metric.
@@ -55,7 +57,7 @@ A metric's name is `{service host}/{resource type}/{counter}`, such as `network.
      --data-urlencode "statistic=RATE"
    ```
 
-   Repeat `resources` for up to 20 resources, each named once, and `metrics` for several metrics. The CPU metric applies to the instance and not the volume, and the read metric the other way round, so this query returns two series and has 2 × 4 = 8 data points.
+   Repeat `resources` for up to 20 resources, each named once, and `metrics` for several metrics. The CPU metric applies to the instance and not the volume, and the read metric the other way round, so this query returns two series and has 2 × 3 = 6 data points, ending at 10:05, 10:10 and 10:15.
 
 3. Check the response. It contains one series for each resource and each metric that applies to it, ordered by resource as you listed them, then by metric as you listed them. Each series names its `resource` and `metric`, and each point's `endTime` is the end of the period it covers.
 
@@ -69,7 +71,6 @@ A metric's name is `{service host}/{resource type}/{counter}`, such as `network.
          "resource": "//compute.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/instances/<instance-id>",
          "unit": "seconds",
          "points": [
-           { "endTime": "2026-10-03T10:00:00Z", "value": 0.12 },
            { "endTime": "2026-10-03T10:05:00Z", "value": 0.48 },
            { "endTime": "2026-10-03T10:10:00Z", "value": 1.73 },
            { "endTime": "2026-10-03T10:15:00Z", "value": 0.51 }
@@ -80,7 +81,6 @@ A metric's name is `{service host}/{resource type}/{counter}`, such as `network.
          "resource": "//pvs.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/volumes/<volume-id>",
          "unit": "bytes",
          "points": [
-           { "endTime": "2026-10-03T10:00:00Z", "value": 0 },
            { "endTime": "2026-10-03T10:05:00Z", "value": 81920 },
            { "endTime": "2026-10-03T10:10:00Z", "value": 1258291.2 },
            { "endTime": "2026-10-03T10:15:00Z", "value": 40960 }
