@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 10
 tags: [reference, pricing, api]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 ---
 
 # Price list API
@@ -224,7 +224,7 @@ The time a health check you define on an instance exists while the instance is r
 
 ### objectstorage_storage
 
-The data a bucket stores, for the time it stores it, priced per redundancy class. The product key is `objectstorage.storage_` followed by the bucket's redundancy class. Every bucket is `single_zone` today, so the only key is `objectstorage.storage_single_zone`. The list price is 0.02 EUR per GiB-month (`unit_count` `730` `gib_hours`) at this page's last review; the price list itself is authoritative. See [Object Storage](../../object-storage/index.md#pricing).
+The data a bucket stores, for the time it stores it, priced per redundancy class. The product key is `objectstorage.storage_` followed by the bucket's redundancy class. Every bucket is `single_zone` today, so the only key is `objectstorage.storage_single_zone`. The list price is 0.01 EUR per GiB-month (`unit_count` `730` `gib_hours`) at this page's last review; the price list itself is authoritative. See [Object Storage](../../object-storage/index.md#pricing).
 
 ### objectstorage_request_write
 
