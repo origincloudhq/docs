@@ -1,23 +1,23 @@
 ---
 id: query-metrics
 title: Query metrics
-description: Query the CPU, health check, network, or volume metrics of up to 20 resources over a time window with the REST API, and choose the period and statistic.
+description: Query the CPU, health check, network, or volume metrics of up to 20 resources over a time window with the origin CLI or the REST API, and choose the period and statistic.
 page_type: task
 parent: home
 nav_order: 20
-tags: [observability, metrics, api]
+tags: [observability, metrics, cli, api]
 last_reviewed: 2026-12-10
 ---
 
 # Query metrics
 
-Get a series of data points for compute instances, health checks, volumes, network interfaces, network load balancers, and buckets with the REST API's `QueryTimeSeries` method. One query reads up to 20 resources, such as an instance together with its volumes and network interfaces. You choose the metrics, the time window, the length of each period, and whether each data point is a per-second rate or a total increase. The limits are in the [Metrics reference](reference/metrics.md#limits).
+Get a series of data points for compute instances, health checks, volumes, network interfaces, network load balancers, and buckets with the `origin observability query-time-series` command or the REST API's `QueryTimeSeries` method. The command queries one resource at a time; one REST query reads up to 20 resources, such as an instance together with its volumes and network interfaces. You choose the metrics, the time window, the length of each period, and whether each data point is a per-second rate or a total increase. The limits are in the [Metrics reference](reference/metrics.md#limits).
 
 ## Before you begin
 
 - The `origin` CLI, logged in, with a default project: the project that holds the resources you want metrics for. See [Use the CLI](../platform/access/cli.md#set-a-default-project-zone-and-region).
 - Permission `observability.metric.get` on each resource you query. The built-in Owner and Viewer roles include it. See [Roles](../iam/roles.md).
-- An access token for the API. The examples get one from the `origin` CLI with `origin id token`. See [Use the REST APIs](../platform/access/api.md).
+- For the REST API, an access token. The examples get one from the `origin` CLI with `origin id token`. See [Use the REST APIs](../platform/access/api.md).
 
 ## Choose the window and the period
 
@@ -26,10 +26,36 @@ The query returns one series for each resource and each metric that applies to i
 - Make the window at least one period long. A window shorter than the period has no data point, and the query is refused with `INVALID_ARGUMENT` on `period`.
 - Make the window a multiple of the period. Otherwise its last, partial period has no data point: the last data point ends at or before the end of the window, never after it. For example, 10:00 to 10:14 at a 300-second period returns data points ending at 10:05 and 10:10.
 - Use a period of at least 60 seconds. The platform collects a value every 30 seconds, and each data point needs two collected values inside its period; a shorter period often returns no data points.
-- Keep the total number of data points, across all series in the query, at or below 11,000. For example, one series over 7 days at a 300-second period is 2,016 data points, so a query of five series over that window is 10,080. A metric that doesn't apply to a resource adds no series for it and costs nothing.
+- Keep the total number of data points, across all series in the query, at or below 11,000. For example, one series over 7 days at a 300-second period is 2,016 data points, so a query of five series over that window is 10,080. A metric that doesn't apply to a resource adds no series for it and costs nothing. A query over the limit is refused with `400 INVALID_ARGUMENT`, naming its data points and the limit, and fails the same way whenever it's sent: use a longer period, a shorter window, or fewer metrics or resources.
 - Start the window at a multiple of the period (for example, a full hour) so data points line up with clock times.
 
 A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. Pick the metric names for the resources' types: an instance has `compute.origincloudapis.eu/instance/cpu_seconds`; a health check has two metrics, a volume four, a network interface two and a bucket four. See [Metrics reference](reference/metrics.md). Each metric is answered for the resources of a type it applies to and left out for the others, so one query can mix types. A metric that applies to none of the resources is refused with `INVALID_ARGUMENT`, naming the metric.
+
+## Query metrics with the CLI
+
+1. Find the full name of the resource: its service's host followed by its `name` field, such as `//compute.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/instances/<instance-id>`. List the project's instances, in every zone, with their `name`:
+
+   ```sh
+   origin compute list-instances
+   ```
+
+2. Run `origin observability query-time-series` with the resource's full name in `--resource` and each metric in a `--metric` option. This example asks for the CPU use of an instance as a per-second rate, in 5-minute periods, over 15 minutes:
+
+   ```sh
+   origin observability query-time-series \
+     --resource "//compute.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/instances/<instance-id>" \
+     --metric compute.origincloudapis.eu/instance/cpu_seconds \
+     --start-time 2026-10-03T10:00:00Z \
+     --end-time 2026-10-03T10:15:00Z \
+     --period 5m \
+     --statistic RATE
+   ```
+
+   For the last 15 minutes up to now, give `--since 15m` instead of `--start-time` and `--end-time`. The command queries the resource in your default project; give `--project` for another. Repeat `--metric` for several metrics of the same resource. `--statistic` defaults to `RATE`, and `--period`, when you leave it out, to the window's length divided by 60, but at least 60 seconds.
+
+3. Check the output. It has one series for each metric, in the order you listed them, with a data point at the end of each period. Add `-o json` to get the response as the API sends it, in the same form as the [REST API's response](#query-metrics-with-the-rest-api).
+
+For one query over several resources, such as an instance together with its volumes, use the REST API. Every option is described in [`origin observability` commands](reference/cli.md).
 
 ## Query metrics with the REST API
 
@@ -90,7 +116,7 @@ A metric's name is `{service host}/{resource type}/{counter}`, such as `network.
    }
    ```
 
-If you lack `observability.metric.get` on any of the resources, the whole query is refused with `PERMISSION_DENIED`, naming the first such resource; no query answers only part of its resources. If the request fails, look up its HTTP status and `error.status` in [REST errors](reference/metrics.md#rest-errors). Every field is described in [REST request fields](reference/metrics.md#rest-request-fields).
+If you lack `observability.metric.get` on any of the resources, the whole query is refused with `PERMISSION_DENIED`, naming the first such resource; no query answers only part of its resources. If the request fails, look up its HTTP status and `error.status` in [REST errors](reference/metrics.md#rest-errors). A `429` with the code [`RATE_LIMITED`](../platform/reference/errors.md#rate_limited) means your organization is running more queries than it may, 60 a minute or 4 at once: wait the delay the error gives, in its `Retry-After` header, then send the same query again. Every field is described in [REST request fields](reference/metrics.md#rest-request-fields).
 
 ## Empty series and billing
 

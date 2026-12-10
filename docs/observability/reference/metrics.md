@@ -302,9 +302,9 @@ The response holds `timeSeries`: one series for each resource in `resources` and
 | Limit | Value |
 |---|---|
 | Resources per query | 20, each named once. |
-| Data points per query | 11,000, summed over all series the query returns. Each series contributes the window's length divided by the period, rounded down: `floor((endTime - startTime) / period)`. A metric that isn't listed for a resource's type adds no series for it. |
-| Queries per minute | 60 per organization. Every admitted query counts once, however many resources it names. A query that names an unknown metric is refused before admission and doesn't count. |
-| Concurrent queries | 4 per organization, each counting once however many resources it names. |
+| Data points per query | 11,000, summed over all series the query returns. Each series contributes the window's length divided by the period, rounded down: `floor((endTime - startTime) / period)`. A metric that isn't listed for a resource's type adds no series for it. A query over it is refused with `400 INVALID_ARGUMENT`, naming its data points and the limit. It fails the same way whenever it's sent. |
+| Queries per minute | 60 per organization. Every admitted query counts once, however many resources it names. A query that names an unknown metric is refused before admission and doesn't count. A query over it is refused with `429 RESOURCE_EXHAUSTED` and the code `RATE_LIMITED`, with the delay until the next query is allowed. |
+| Concurrent queries | 4 per organization, each counting once however many resources it names. A query over it is refused with `429 RESOURCE_EXHAUSTED` and the code `RATE_LIMITED`, with a delay of 1 second. |
 | Query duration | 30 seconds. A query that runs longer is stopped and returns `503 UNAVAILABLE`. |
 | Data retention | 90 days. Older periods return no data points. |
 | Collection interval | 30 seconds, while the instance runs. A bucket's stored data: at least every 5 minutes. |
@@ -316,10 +316,11 @@ A REST error is a JSON body `{"error": {...}}` with the HTTP status, its `status
 | HTTP status | `status` | Cause | What to do |
 |---|---|---|---|
 | 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page or isn't listed for any of the resources' types; in `resources`, a name that isn't a resource this page lists metrics for, one of another project than the path's, one given twice, or more than 20; an `endTime` before `startTime`, a `period` that isn't whole seconds or is longer than the window from `startTime` to `endTime`. | Correct the field the error names. |
+| 400 | `INVALID_ARGUMENT` | The query asks for more than 11,000 data points. The message gives the query's data points and the limit, such as `the query asks for 12,960 points, at most 11,000 are allowed`. | Use a longer period, a shorter window, or fewer metrics or resources. Sending the same query again fails the same way. |
 | 401 | `UNAUTHENTICATED` | No access token, or an expired or invalid one. | Get a new token. See [Use the REST APIs](../../platform/access/api.md#authenticate). |
 | 403 | `PERMISSION_DENIED` | You don't have `observability.metric.get` on one of the resources. The message names the first such resource, and nothing is returned for the others. | Ask for a role that includes it, such as Viewer. See [Roles](../../iam/roles.md). |
 | 404 | `NOT_FOUND` | The project of the path doesn't exist. | Correct the project ID. |
-| 409 | `FAILED_PRECONDITION` | The query exceeds the data point limit, the per-minute limit, or the concurrency limit. All three return the message `metric query rate limit exceeded; please retry later`. | Check that the query has at most 11,000 data points. If it does, wait a few seconds and retry. |
+| 429 | `RESOURCE_EXHAUSTED` | Your organization ran 60 queries in the last minute, or is running 4 at once. The code is `RATE_LIMITED`, and the message names the limit. | Wait the delay the error gives, then send the same query again. The `RetryInfo` detail has it as `retryDelay`, such as `"1.250s"`, and the `Retry-After` header in whole seconds. |
 | 503 | `UNAVAILABLE` | The query didn't finish within 30 seconds, or metrics are temporarily unavailable. | Retry. If it keeps timing out, query a shorter window, fewer resources, or fewer metrics. |
 
 A query that fails isn't billed.

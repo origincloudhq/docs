@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [errors, reference, api]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 ---
 
 # Error codes
@@ -15,7 +15,7 @@ Every error the API returns carries a stable code. This page lists each code wit
 
 ## How errors are returned
 
-Every Origin Cloud REST API answers a failed request with an `error` object, in the form of a `google.rpc.Status`. The HTTP status code is in `code`, and `status` is the closest canonical code. The code this page lists travels as the `reason` of its `ErrorInfo` detail. The correlation ID, which you quote when you contact support because it ties your error to the platform's own record of what happened, is the `requestId` of its `RequestInfo` detail. A code that is retryable also carries a `RetryInfo` detail.
+Every Origin Cloud REST API answers a failed request with an `error` object, in the form of a `google.rpc.Status`. The HTTP status code is in `code`, and `status` is the closest canonical code. The code this page lists travels as the `reason` of its `ErrorInfo` detail. The correlation ID, which you quote when you contact support because it ties your error to the platform's own record of what happened, is the `requestId` of its `RequestInfo` detail. A code that is retryable also carries a `RetryInfo` detail. Where the platform knows how long to wait, as for `RATE_LIMITED`, the detail has a `retryDelay`, such as `"1.250s"`, and the response a `Retry-After` header with the delay in whole seconds.
 
 ```json
 {
@@ -40,11 +40,11 @@ Branch on the `reason`. An error about a resource you can act on also names it i
 | `BAD_REQUEST` | `INVALID_ARGUMENT` |
 | `NOT_FOUND` | `NOT_FOUND` |
 | `CONFLICT`, `PRODUCT_UNAVAILABLE`, `PAYMENT_METHOD_REQUIRED`, `LEGAL_ACCEPTANCE_REQUIRED` | `FAILED_PRECONDITION` |
-| `INSUFFICIENT_CAPACITY` | `RESOURCE_EXHAUSTED` |
+| `RATE_LIMITED`, `INSUFFICIENT_CAPACITY` | `RESOURCE_EXHAUSTED` |
 | `INTERNAL_SERVER_ERROR`, `SERVER_ERROR` | `INTERNAL` |
 | `SERVICE_UNAVAILABLE` | `UNAVAILABLE` |
 
-A `CONFLICT` is `409` and a `PAYMENT_METHOD_REQUIRED` is `402`, although both have the `status` `FAILED_PRECONDITION`.
+A `CONFLICT` is `409` and a `PAYMENT_METHOD_REQUIRED` is `402`, although both have the `status` `FAILED_PRECONDITION`. A `RATE_LIMITED` is `429` and an `INSUFFICIENT_CAPACITY` is `409`, although both have the `status` `RESOURCE_EXHAUSTED`.
 
 The `origin` CLI prints the API's message and code in its failure envelope, and exits with `1`. See [Use the CLI](../access/cli.md#read-the-output).
 
@@ -52,7 +52,7 @@ The `origin` CLI prints the API's message and code in its failure envelope, and 
 
 Every code is one of two kinds, and the difference tells you who has to act:
 
-- **A refusal you can act on.** The platform understood the request and declined it, for a reason the message states: invalid input, missing permission, an exhausted quota, a missing payment method, a legal document version not yet accepted, no capacity right now. Nothing was created or changed. Fix what the message names, or wait where the code says so, then send the request again.
+- **A refusal you can act on.** The platform understood the request and declined it, for a reason the message states: invalid input, missing permission, an exhausted quota, a missing payment method, a legal document version not yet accepted, no capacity right now, too many requests in a minute or at once. Nothing was created or changed. Fix what the message names, or wait where the code says so, then send the request again.
 - **A platform fault.** Something inside the platform failed. The message is deliberately generic and names no internal detail. Nothing about your request is wrong; retry if the code is retryable, and otherwise report the correlation ID.
 
 | Code | Kind | Retryable |
@@ -66,6 +66,7 @@ Every code is one of two kinds, and the difference tells you who has to act:
 | [`LEGAL_ACCEPTANCE_REQUIRED`](#legal_acceptance_required) | Refusal | No |
 | [`PRODUCT_UNAVAILABLE`](#product_unavailable) | Refusal | No |
 | [`INSUFFICIENT_CAPACITY`](#insufficient_capacity) | Refusal | Yes |
+| [`RATE_LIMITED`](#rate_limited) | Refusal | Yes |
 | [`SERVICE_UNAVAILABLE`](#service_unavailable) | Fault | Yes |
 | [`INTERNAL_SERVER_ERROR`](#internal_server_error) | Fault | No |
 | [`SERVER_ERROR`](#server_error) | Fault | No |
@@ -112,6 +113,7 @@ The codes below are ordered the same way: refusals first, then faults.
 - A billing detail that isn't accepted: `invoice_email`, `country`, `vat_id` or `display_name`.
 - A payment method setup that wasn't completed, isn't in progress, or isn't needed. The field is `billing_account_id`. See [Add a payment method](../billing/payment-method.md#if-the-confirmation-fails).
 - A VPC without an address range, when the platform has no default range left to pick. The field is `ipv4_cidr`.
+- A metric query that asks for more than 11,000 data points. The message gives the query's data points and the limit. See [Metrics reference](../../observability/reference/metrics.md#limits).
 
 **What to do:** Read the field and cause in the message, change the request accordingly, and send it again. For a quota, free up usage, set a higher project budget, or ask for a higher organization quota. Sending the identical request again doesn't help.
 
@@ -187,6 +189,16 @@ The codes below are ordered the same way: refusals first, then faults.
 - Allocating a Floating IP, or launching into a subnet that assigns public IPs, in a zone with no public IPv4 address free.
 
 **What to do:** Send the identical request again later, or choose a smaller instance type. For a public address, allocate the Floating IP in another zone, or launch into a subnet that doesn't assign public IPs. Nothing was created by the refused request.
+
+## RATE_LIMITED
+
+**Meaning:** Your organization sent more requests than a limit allows, in a minute or at once. Nothing about the request is wrong. The HTTP status is `429`, and the message names the limit. The `RetryInfo` detail says how long to wait as `retryDelay`, such as `"1.250s"`, and the `Retry-After` header gives the same delay in whole seconds, rounded up.
+
+**Common causes:**
+
+- Querying metrics more than 60 times a minute, or running more than 4 metric queries at once. See [Metrics reference](../../observability/reference/metrics.md#limits).
+
+**What to do:** Wait the delay the error gives, then send the identical request again. If you're refused often, spread your requests out or run fewer at once. A metric query that asks for more data points than allowed isn't refused with this code: it's a [`BAD_REQUEST`](#bad_request), because waiting doesn't help.
 
 ## SERVICE_UNAVAILABLE
 
