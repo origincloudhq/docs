@@ -54,7 +54,7 @@ Object Storage has four prices. The prices for stored data and requests depend o
 
 | What | List price | Product key |
 |---|---|---|
-| Stored data | 0.02 EUR per GiB-month | `objectstorage.storage_single_zone` |
+| Stored data | 0.01 EUR per GiB-month | `objectstorage.storage_single_zone` |
 | Write requests: `PUT`, `COPY`, `POST` and `LIST` | 0.0043 EUR per 1,000 requests | `objectstorage.request_write_single_zone` |
 | Read requests: `GET` and every other request | 0.00035 EUR per 1,000 requests | `objectstorage.request_read_single_zone` |
 | Egress: data sent from your buckets to clients | 0.05 EUR per GB | `objectstorage.egress` |
