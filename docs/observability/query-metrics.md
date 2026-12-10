@@ -16,7 +16,7 @@ Get a series of data points for compute instances, health checks, volumes, netwo
 ## Before you begin
 
 - The `origin` CLI, logged in, with a default project: the project that holds the resources you want metrics for. See [Use the CLI](../platform/access/cli.md#set-a-default-project-zone-and-region).
-- Permission `observability.metric.get` on each resource you query. The built-in Owner and Viewer roles include it. See [Roles](../iam/roles.md).
+- Permission `observability.metric.get` on each resource you query, and `observability.metric.list` on the project to list its metrics. The built-in Owner and Viewer roles include both. See [Roles](../iam/roles.md).
 - For the REST API, an access token. The examples get one from the `origin` CLI with `origin id token`. See [Use the REST APIs](../platform/access/api.md).
 
 ## Choose the window and the period
@@ -29,7 +29,45 @@ The query returns one series for each resource and each metric that applies to i
 - Keep the total number of data points, across all series in the query, at or below 11,000. For example, one series over 7 days at a 300-second period is 2,016 data points, so a query of five series over that window is 10,080. A metric that doesn't apply to a resource adds no series for it and costs nothing. A query over the limit is refused with `400 INVALID_ARGUMENT`, naming its data points and the limit, and fails the same way whenever it's sent: use a longer period, a shorter window, or fewer metrics or resources.
 - Start the window at a multiple of the period (for example, a full hour) so data points line up with clock times.
 
-A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. Pick the metric names for the resources' types: an instance has `compute.origincloudapis.eu/instance/cpu_seconds`; a health check has two metrics, a volume four, a network interface two and a bucket four. See [Metrics reference](reference/metrics.md). Each metric is answered for the resources of a type it applies to and left out for the others, so one query can mix types. A metric that applies to none of the resources is refused with `INVALID_ARGUMENT`, naming the metric.
+A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. Pick the metric names for the resources' types: an instance has `compute.origincloudapis.eu/instance/cpu_seconds`; a health check has two metrics, a volume four, a network interface two and a bucket four. To get them from the API, see [List the metrics for a resource type](#list-the-metrics-for-a-resource-type); each is described in the [Metrics reference](reference/metrics.md). Each metric is answered for the resources of a type it applies to and left out for the others, so one query can mix types. A metric that applies to none of the resources is refused with `INVALID_ARGUMENT`, naming the metric.
+
+## List the metrics for a resource type
+
+Ask the API which metrics a resource type can be queried on, instead of copying names from the reference.
+
+1. Send a `GET` request to the `metricDescriptors` collection of your project, with the resource type in `resourceType`. A resource type is its service's host and its kind, such as `compute.origincloudapis.eu/Instance`, `compute.origincloudapis.eu/HealthCheck`, `pvs.origincloudapis.eu/Volume`, `network.origincloudapis.eu/NetworkInterface` or `objectstorage.origincloudapis.eu/Bucket`:
+
+   ```sh
+   curl -sS -G \
+     "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/metricDescriptors" \
+     -H "$(origin id token --as-header --raw)" \
+     --data-urlencode "resourceType=compute.origincloudapis.eu/Instance"
+   ```
+
+   To list a service's metrics instead, pass the start of their names in `prefix`, such as `prefix=pvs.origincloudapis.eu/`. Leave both out to list every metric.
+
+2. Check the response. Each entry's `name` is what a query's `metrics` takes, and its `statistics` the values a query's `statistic` accepts for it.
+
+   Example output (illustrative):
+
+   ```json
+   {
+     "metricDescriptors": [
+       {
+         "name": "compute.origincloudapis.eu/instance/cpu_seconds",
+         "displayName": "CPU time",
+         "description": "The CPU time the instance consumed, summed over all its vCPUs. Its rate is the average number of busy vCPUs.",
+         "unit": "seconds",
+         "kind": "COUNTER",
+         "resourceTypes": ["compute.origincloudapis.eu/Instance"],
+         "statistics": ["RATE", "INCREASE"],
+         "billedPerSample": true
+       }
+     ]
+   }
+   ```
+
+   A response with a `nextPageToken` has more entries: send the same request again with `pageToken` set to it. Listing metrics isn't billed.
 
 ## Query metrics with the CLI
 
