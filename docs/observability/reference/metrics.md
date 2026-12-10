@@ -7,7 +7,7 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [reference, observability, metrics, api, errors]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 ---
 
 # Metrics reference
@@ -265,19 +265,19 @@ The byte-seconds stored during the period. Divide by 2^30 and by the period's le
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `resource` | string | yes | Full name of one compute instance (`//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>`), health check (`//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks/<health-check-id>`), volume (`//pvs.origincloudapis.eu/projects/<project-id>/zones/<zone>/volumes/<volume-id>`), or network interface (`//network.origincloudapis.eu/projects/<project-id>/zones/<zone>/networkInterfaces/<network-interface-id>`), in the project of the path. A relative name is refused with `BAD_REQUEST`. |
-| `metrics` | string, repeated | yes | One or more metric names from this page, each one the resource's type may be queried on. Each name returns one series, in the order given. Repeat the parameter for several. |
+| `resources` | string, repeated | yes | Full names of 1 to 20 resources, each in the project of the path and none twice. Repeat the parameter for several. Each is a compute instance (`//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>`), health check (`//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks/<health-check-id>`), volume (`//pvs.origincloudapis.eu/projects/<project-id>/zones/<zone>/volumes/<volume-id>`), or network interface (`//network.origincloudapis.eu/projects/<project-id>/zones/<zone>/networkInterfaces/<network-interface-id>`), or one of the regional resources below. A relative name, more than 20 names, a name given twice, or a resource of another project is refused with `INVALID_ARGUMENT` on `resources`. |
+| `metrics` | string, repeated | yes | One or more metric names from this page. Each is answered for every resource of a type it's listed for, and left out for the others; a metric listed for none of the resources' types is refused. Repeat the parameter for several. |
 | `startTime` | RFC 3339 timestamp | yes | Start of the time window. The first data point is at `startTime`. Fractions of a second are ignored. |
 | `endTime` | RFC 3339 timestamp | yes | End of the time window. Must not be earlier than `startTime`. |
 | `period` | duration, such as `300s` | yes | Length of each period and spacing of the data points, in whole seconds, at least `1s`. Use at least `60s`, because each data point needs two values collected 30 seconds apart. |
 | `statistic` | `RATE` or `INCREASE` | yes | `RATE` (average per-second increase over the period) or `INCREASE` (total increase over the period). |
 
 
-`resource` can also be a bucket, in a region: `//objectstorage.origincloudapis.eu/projects/<project-id>/regions/<region>/buckets/<bucket-name>`.
+A resource in `resources` can also be a bucket, in a region: `//objectstorage.origincloudapis.eu/projects/<project-id>/regions/<region>/buckets/<bucket-name>`.
 
 ## REST response fields
 
-The response holds `timeSeries`, one series per requested metric.
+The response holds `timeSeries`: one series for each resource in `resources` and each metric in `metrics` listed for its type, ordered by resource as requested, then by metric as requested.
 
 | Field | Type | Description |
 |---|---|---|
@@ -292,9 +292,10 @@ The response holds `timeSeries`, one series per requested metric.
 
 | Limit | Value |
 |---|---|
-| Data points per query | 11,000, summed over all metrics in the query. Each metric contributes the window's length divided by the period, plus one: `(endTime - startTime) / period + 1`. |
-| Queries per minute | 60 per organization. Every admitted query counts. A query that names an unknown metric is refused before admission and doesn't count. |
-| Concurrent queries | 4 per organization. |
+| Resources per query | 20, each named once. |
+| Data points per query | 11,000, summed over all series the query returns. Each series contributes the window's length divided by the period, plus one: `(endTime - startTime) / period + 1`. A metric that isn't listed for a resource's type adds no series for it. |
+| Queries per minute | 60 per organization. Every admitted query counts once, however many resources it names. A query that names an unknown metric is refused before admission and doesn't count. |
+| Concurrent queries | 4 per organization, each counting once however many resources it names. |
 | Query duration | 30 seconds. A query that runs longer is stopped and returns `503 UNAVAILABLE`. |
 | Data retention | 90 days. Older periods return no data points. |
 | Collection interval | 30 seconds, while the instance runs. A bucket's stored data: at least every 5 minutes. |
@@ -305,11 +306,11 @@ A REST error is a JSON body `{"error": {...}}` with the HTTP status, its `status
 
 | HTTP status | `status` | Cause | What to do |
 |---|---|---|---|
-| 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page or isn't listed for the resource's type, a `resource` that isn't an instance, health check, volume, network interface, or bucket in the project of the path, an `endTime` before `startTime`, a `period` that isn't whole seconds. | Correct the field the error names. |
+| 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page or isn't listed for any of the resources' types; in `resources`, a name that isn't a resource this page lists metrics for, one of another project than the path's, one given twice, or more than 20; an `endTime` before `startTime`, a `period` that isn't whole seconds. | Correct the field the error names. |
 | 401 | `UNAUTHENTICATED` | No access token, or an expired or invalid one. | Get a new token. See [Use the REST APIs](../../platform/access/api.md#authenticate). |
-| 403 | `PERMISSION_DENIED` | You don't have `observability.metric.get` on the resource. | Ask for a role that includes it, such as Viewer. See [Roles](../../iam/roles.md). |
+| 403 | `PERMISSION_DENIED` | You don't have `observability.metric.get` on one of the resources. The message names the first such resource, and nothing is returned for the others. | Ask for a role that includes it, such as Viewer. See [Roles](../../iam/roles.md). |
 | 404 | `NOT_FOUND` | The project of the path doesn't exist. | Correct the project ID. |
 | 409 | `FAILED_PRECONDITION` | The query exceeds the data point limit, the per-minute limit, or the concurrency limit. All three return the message `metric query rate limit exceeded; please retry later`. | Check that the query has at most 11,000 data points. If it does, wait a few seconds and retry. |
-| 503 | `UNAVAILABLE` | The query didn't finish within 30 seconds, or metrics are temporarily unavailable. | Retry. If it keeps timing out, query a shorter window or fewer metrics. |
+| 503 | `UNAVAILABLE` | The query didn't finish within 30 seconds, or metrics are temporarily unavailable. | Retry. If it keeps timing out, query a shorter window, fewer resources, or fewer metrics. |
 
 A query that fails isn't billed.
