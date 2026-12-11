@@ -7,7 +7,7 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [reference, observability, metrics, api, errors]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-11
 ---
 
 # Metrics reference
@@ -18,6 +18,8 @@ A metric's name is `{service host}/{resource type}/{counter}`, such as `network.
 
 All counters start again from zero when an instance is stopped and started. `RATE` and `INCREASE` account for such a restart, so a data point never turns negative. `INCREASE` is extrapolated to the full period, so it can be a fractional number even for a byte counter.
 
+Each metric lists two units. **Unit** is the counter's, which an `INCREASE` is in. **Unit under RATE** is what a `RATE` is in: a count per second, such as `bytes/s`, or for a counter of seconds or byte-seconds what its rate measures, such as `vcpus`. Each series a query returns names the one for the statistic it asked in its `unit`.
+
 ## compute.origincloudapis.eu/instance/cpu_seconds
 
 **Resource type**  
@@ -25,6 +27,9 @@ Compute instance
 
 **Unit**  
 `seconds`
+
+**Unit under RATE**  
+`vcpus`
 
 **Counts**  
 The total CPU time the instance has consumed, summed over all its vCPUs.
@@ -43,6 +48,9 @@ Health check of a compute instance
 **Unit**  
 `seconds`
 
+**Unit under RATE**  
+`ratio`
+
 **Counts**  
 The total time the health check was `HEALTHY`. Time counts only while the check has a current result: time when it's `NO_DATA` counts for neither this metric nor `compute.origincloudapis.eu/health_check/unhealthy_seconds`.
 
@@ -59,6 +67,9 @@ Health check of a compute instance
 
 **Unit**  
 `seconds`
+
+**Unit under RATE**  
+`ratio`
 
 **Counts**  
 The total time the health check was `UNHEALTHY`, counted the same way as `compute.origincloudapis.eu/health_check/healthy_seconds`.
@@ -77,6 +88,9 @@ Network interface
 **Unit**  
 `bytes`
 
+**Unit under RATE**  
+`bytes/s`
+
 **Counts**  
 The total bytes the instance has received on the network interface.
 
@@ -93,6 +107,9 @@ Network interface
 
 **Unit**  
 `bytes`
+
+**Unit under RATE**  
+`bytes/s`
 
 **Counts**  
 The total bytes the instance has sent on the network interface.
@@ -111,6 +128,9 @@ Volume
 **Unit**  
 `bytes`
 
+**Unit under RATE**  
+`bytes/s`
+
 **Counts**  
 The total bytes the instance has read from the volume while attached.
 
@@ -127,6 +147,9 @@ Volume
 
 **Unit**  
 `bytes`
+
+**Unit under RATE**  
+`bytes/s`
 
 **Counts**  
 The total bytes the instance has written to the volume while attached.
@@ -145,6 +168,9 @@ Volume
 **Unit**  
 `operations`
 
+**Unit under RATE**  
+`operations/s`
+
 **Counts**  
 The total read operations the instance has completed on the volume while attached. An operation can be any size; the guest operating system may merge or split reads before they reach the volume.
 
@@ -161,6 +187,9 @@ Volume
 
 **Unit**  
 `operations`
+
+**Unit under RATE**  
+`operations/s`
 
 **Counts**  
 The total write operations the instance has completed on the volume while attached. An operation can be any size; the guest operating system may merge or split writes before they reach the volume.
@@ -187,6 +216,9 @@ Bucket
 
 **Unit**  
 `requests`
+
+**Unit under RATE**  
+`requests/s`
 
 **Counts**  
 The total requests the Object Storage gateway answered for the bucket, including requests refused before authentication, such as a request with a bad signature or one to a blocked bucket.
@@ -217,6 +249,9 @@ Bucket
 **Unit**  
 `bytes`
 
+**Unit under RATE**  
+`bytes/s`
+
 **Counts**  
 The total object data clients sent to the bucket.
 
@@ -237,6 +272,9 @@ Bucket
 **Unit**  
 `bytes`
 
+**Unit under RATE**  
+`bytes/s`
+
 **Counts**  
 The total object data the bucket sent to clients.
 
@@ -256,6 +294,9 @@ Bucket
 
 **Unit**  
 `byte_seconds`
+
+**Unit under RATE**  
+`bytes`
 
 **Counts**  
 The bucket's stored bytes multiplied by the time they were stored: 1 GiB stored for an hour adds 2^30 × 3,600.
@@ -293,10 +334,10 @@ The response holds `timeSeries`: one series for each resource in `resources` and
 |---|---|---|
 | `timeSeries.metric` | string | The metric name, as requested. |
 | `timeSeries.resource` | string | The resource's full name, as requested. |
-| `timeSeries.unit` | string | Unit of the underlying counter: `seconds`, `bytes`, `operations`, `connections`, `requests`, or `byte_seconds`. A `RATE` value is this unit per second. |
+| `timeSeries.unit` | string | The unit the series' values are in, which follows `statistic`. For `INCREASE`, the counter's unit, the metric's **Unit** on this page: `seconds`, `bytes`, `operations`, `connections`, `requests`, or `byte_seconds`. For `RATE`, the metric's **Unit under RATE**: `bytes/s`, `operations/s`, `connections/s`, `requests/s`, `bytes`, `vcpus`, `connections`, `targets`, or `ratio`. |
 | `timeSeries.points` | list | The data points in time order. Empty when the platform has no values for the window. |
 | `timeSeries.points.endTime` | RFC 3339 timestamp | End of the period the data point covers. |
-| `timeSeries.points.value` | number | The `RATE` or `INCREASE` for that period. |
+| `timeSeries.points.value` | number | The `RATE` or `INCREASE` for that period, in the series' `unit`. |
 
 ## Limits
 
@@ -351,7 +392,8 @@ The response holds `metricDescriptors`, one per metric, and `nextPageToken`.
 | `metricDescriptors.name` | string | The metric's name, as a query's `metrics` takes it. |
 | `metricDescriptors.displayName` | string | A short name for the metric, such as `CPU time`. |
 | `metricDescriptors.description` | string | What the metric counts, and how to read it. |
-| `metricDescriptors.unit` | string | Unit of the counter: `seconds`, `bytes`, `operations`, `connections`, `requests`, or `byte_seconds`. |
+| `metricDescriptors.unit` | string | Unit of the counter, which an `INCREASE` is in: `seconds`, `bytes`, `operations`, `connections`, `requests`, or `byte_seconds`. |
+| `metricDescriptors.rateUnit` | string | The unit a `RATE` is in: `bytes/s`, `operations/s`, `connections/s` or `requests/s` for a count per second; `bytes` for the average bytes stored; `vcpus` for the average busy vCPUs; `connections` for the average connections open at once; `targets` for the average healthy or unhealthy targets; `ratio` for a share of the period, from `0` to `1`. A series queried with `RATE` returns it as its `unit`. |
 | `metricDescriptors.kind` | string | How the values behave over time. `COUNTER` for every metric today. |
 | `metricDescriptors.resourceTypes` | list of strings | The resource types the metric can be queried on. |
 | `metricDescriptors.statistics` | list of strings | The values a query's `statistic` accepts for the metric: `RATE` and `INCREASE`. |

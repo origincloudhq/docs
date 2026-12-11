@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, observability, metrics]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-11
 ---
 
 # What is Origin Cloud Observability?
@@ -34,7 +34,7 @@ Every metric is a counter: a running total, such as total CPU seconds or total b
 - `RATE` returns the average per-second increase over the period, for example bytes per second.
 - `INCREASE` returns the total increase over the period, for example bytes transferred in the last five minutes.
 
-A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. A name never carries a statistic or a unit: you choose the statistic in the query, and the unit comes back with each series.
+A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. A name never carries a statistic or a unit: you choose the statistic in the query, and the unit comes back with each series: the unit its values are in for that statistic, such as `bytes/s` for a `RATE` of bytes and `bytes` for an `INCREASE`.
 
 The platform collects a value for each counter every 30 seconds, but only while the instance runs. Volumes and network interfaces are measured through the instance they're attached to, so a volume or interface that isn't attached to a running instance has no data points.
 
@@ -47,7 +47,7 @@ Sixteen metrics cover CPU time, the history of your health checks, network traff
 One query returns a series of data points per metric for each of up to 20 resources over a time window you choose, billed as one request. See [Query metrics](query-metrics.md).
 
 **Metric listing**  
-A listing returns the metrics your project can query, with each one's unit, statistics and the resource types it can be queried on, filtered by a name prefix or a resource type. See [List the metrics for a resource type](query-metrics.md#list-the-metrics-for-a-resource-type).
+A listing returns the metrics your project can query, with each one's units under `INCREASE` and `RATE`, statistics and the resource types it can be queried on, filtered by a name prefix or a resource type. See [List the metrics for a resource type](query-metrics.md#list-the-metrics-for-a-resource-type).
 
 ## Ways to access Observability
 
