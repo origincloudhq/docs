@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 20
 tags: [observability, metrics, cli, api]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-11
 ---
 
 # Query metrics
@@ -46,7 +46,7 @@ Ask the API which metrics a resource type can be queried on, instead of copying 
 
    To list a service's metrics instead, pass the start of their names in `prefix`, such as `prefix=pvs.origincloudapis.eu/`. Leave both out to list every metric.
 
-2. Check the response. Each entry's `name` is what a query's `metrics` takes, and its `statistics` the values a query's `statistic` accepts for it.
+2. Check the response. Each entry's `name` is what a query's `metrics` takes, and its `statistics` the values a query's `statistic` accepts for it. Its `unit` is what an `INCREASE` of it is in, and its `rateUnit` what a `RATE` is in.
 
    Example output (illustrative):
 
@@ -61,7 +61,8 @@ Ask the API which metrics a resource type can be queried on, instead of copying 
          "kind": "COUNTER",
          "resourceTypes": ["compute.origincloudapis.eu/Instance"],
          "statistics": ["RATE", "INCREASE"],
-         "billedPerSample": true
+         "billedPerSample": true,
+         "rateUnit": "vcpus"
        }
      ]
    }
@@ -123,7 +124,7 @@ For one query over several resources, such as an instance together with its volu
 
    Repeat `resources` for up to 20 resources, each named once, and `metrics` for several metrics. The CPU metric applies to the instance and not the volume, and the read metric the other way round, so this query returns two series and has 2 × 3 = 6 data points, ending at 10:05, 10:10 and 10:15.
 
-3. Check the response. It contains one series for each resource and each metric that applies to it, ordered by resource as you listed them, then by metric as you listed them. Each series names its `resource` and `metric`, and each point's `endTime` is the end of the period it covers.
+3. Check the response. It contains one series for each resource and each metric that applies to it, ordered by resource as you listed them, then by metric as you listed them. Each series names its `resource`, its `metric` and the `unit` its values are in, which follows the statistic: under `RATE`, CPU seconds are busy vCPUs (`vcpus`) and bytes read are `bytes/s`; under `INCREASE`, they'd be `seconds` and `bytes`. Each point's `endTime` is the end of the period it covers.
 
    Example output (illustrative):
 
@@ -133,7 +134,7 @@ For one query over several resources, such as an instance together with its volu
        {
          "metric": "compute.origincloudapis.eu/instance/cpu_seconds",
          "resource": "//compute.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/instances/<instance-id>",
-         "unit": "seconds",
+         "unit": "vcpus",
          "points": [
            { "endTime": "2026-10-03T10:05:00Z", "value": 0.48 },
            { "endTime": "2026-10-03T10:10:00Z", "value": 1.73 },
@@ -143,7 +144,7 @@ For one query over several resources, such as an instance together with its volu
        {
          "metric": "pvs.origincloudapis.eu/volume/read_bytes",
          "resource": "//pvs.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/volumes/<volume-id>",
-         "unit": "bytes",
+         "unit": "bytes/s",
          "points": [
            { "endTime": "2026-10-03T10:05:00Z", "value": 81920 },
            { "endTime": "2026-10-03T10:10:00Z", "value": 1258291.2 },
