@@ -45,6 +45,7 @@ Internet Gateways, route tables, NAT gateways and Floating IPs decide whether an
 Stateful security groups on each network interface and stateless network ACLs on each subnet. See [Traffic control](traffic-control/index.md).
 
 
+
 **Site-to-site VPN**  
 Encrypted IPsec or WireGuard tunnels between a VPC and your office or data center. See [Site-to-site VPN](site-to-site-vpn/index.md).
 
