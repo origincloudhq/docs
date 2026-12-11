@@ -80,7 +80,7 @@ A bucket has four metrics. Each is a counter, which you query as a per-second `R
 
 A query names the bucket by its full name, `//objectstorage.origincloudapis.eu/projects/<project-id>/regions/eu-central1/buckets/<bucket>`, and returns one series per metric: the bucket's total, summed over every label value.
 
-The requests are counted by class (`operation_class`: `read`, `write`, `list` or `delete`) and by status (`status_class`: `2xx`, `3xx`, `4xx` or `5xx`), and the data by network (`network`: `internet` or `platform`). To get one part, add a `labelFilters` parameter, `<label>=<value>`, as in [Egress to the internet](#egress-to-the-internet) and [Requests of one class](#requests-of-one-class). The answer is still one series per metric, summed over the labels you don't filter on. Every metric in a filtered query must have the label, so query the requests and the data separately.
+The requests are counted by class (`operation_class`: `read`, `write`, `list` or `delete`), by status (`status_class`: `2xx`, `3xx`, `4xx` or `5xx`) and by who answered them (`answered_by`: `storage` when the request reached the bucket's storage, `gateway` when Object Storage refused it first, for example for a blocked bucket, a bad signature or a missing permission). The data is counted by network (`network`: `internet` or `platform`). To get one part, add a `labelFilters` parameter, `<label>=<value>`, as in [Egress to the internet](#egress-to-the-internet) and [Requests of one class](#requests-of-one-class). The answer is still one series per metric, summed over the labels you don't filter on. Every metric in a filtered query must have the label, so query the requests and the data separately.
 
 ### Requests and traffic per hour
 
@@ -140,7 +140,7 @@ curl -sS -G \
   --data-urlencode "statistic=INCREASE"
 ```
 
-Use `operation_class=read`, `list` or `delete` for the other classes. Add a second filter, such as `labelFilters=status_class=5xx`, to get the requests of that class answered with that status; to watch a bucket's errors as they happen, query `status_class=5xx` alone with `statistic=RATE`. Each label can be given once, so each class or status is its own query.
+Use `operation_class=read`, `list` or `delete` for the other classes. Add a second filter, such as `labelFilters=status_class=5xx`, to get the requests of that class answered with that status; to watch a bucket's errors as they happen, query `status_class=5xx` alone with `statistic=RATE`. With `labelFilters=answered_by=gateway`, you get the requests that were refused before they reached the bucket's storage. Each label can be given once, so each class or status is its own query.
 
 ### Average GiB stored, and GiB-months
 
@@ -183,16 +183,32 @@ The stored data is sampled at least every 5 minutes, so use a period of at least
 
 ## Check a bill against your metrics
 
-Compare each of the bucket's charges with its metric over the billing month. For the prices, see [Pricing](index.md#pricing).
+Each of the bucket's charges is an hourly usage record. Compare the records of an hour, or the month's total, with the `INCREASE` of the matching metric over the same period. For the prices, see [Pricing](index.md#pricing).
 
-**Stored data**  
-The GiB-months above, times the price per GiB-month. Observability and billing read the same sampled size. Billing reads it once an hour, and Observability adds it up every sample, so the two can differ slightly.
+| Charge | Metric and label filters | What agrees |
+|---|---|---|
+| Write requests | `requests` with `answered_by=storage`, for `operation_class=write` plus `operation_class=list`, minus the same with `status_class=5xx` | Equal |
+| Read requests | `requests` with `answered_by=storage`, for `operation_class=read` plus `operation_class=delete`, minus the same with `status_class=5xx` | Equal |
+| Egress | `sent_bytes` with `network=internet` | Equal |
+| Stored data | `stored_byte_seconds` / 2^30 / the period's seconds | Within the bound below |
 
 **Requests**  
-Write requests (`write` and `list`) and read requests (`read` and `delete`) have different prices. Query the month's `INCREASE` of `requests` once per class, as in [Requests of one class](#requests-of-one-class), and add up `write` and `list`, then `read` and `delete`. Requests that failed with a server error aren't billed: subtract each class's `status_class=5xx` requests. What's left is at most what the bill holds for that price. A request refused for its credential or permissions is counted as a `4xx` but isn't billed, so the bill can hold fewer.
+Only requests that reached the bucket's storage (`answered_by=storage`) are billed, except those that failed with a server error (`5xx`). A `4xx` the storage answered, such as an object that doesn't exist, is billed. A `4xx` Object Storage answered itself (`answered_by=gateway`), such as a refused credential or permission, isn't. A copy is one write request on the bucket it copies to, and nothing on the bucket it copies from. Listing your buckets names no bucket, so it isn't counted for any bucket and isn't billed.
+
+Each label can be given once per query, so the write requests take four queries: `operation_class=write` and `operation_class=list`, each with `answered_by=storage`, and each of those again with `status_class=5xx` added. Add the first two and subtract the other two.
 
 **Egress**  
-Only data sent to the `internet` is billed. The month's `INCREASE` of `sent_bytes` with `labelFilters=network=internet`, as in [Egress to the internet](#egress-to-the-internet), is the billed egress. Egress is priced per GB, 10^9 bytes, not per GiB.
+Only data sent to the `internet` is billed, and `sent_bytes` with `labelFilters=network=internet` counts exactly that data: the error answer of a billed request, such as a `404`, is included, and the body of a server error is neither billed nor counted. Data sent through a VPC's gateway endpoint (`network=platform`) is free. A copy sends you no object data and is no one's egress. Egress is priced per GB, 10^9 bytes, not per GiB.
+
+Requests and egress are counted when they happen and pushed every 30 seconds. An hour's record and that hour's `INCREASE` can therefore differ by the requests of the 30 seconds around the hour's start or end, which fall into the neighbouring hour on one side. A month's total doesn't have this difference, apart from the first and last 30 seconds of the month.
+
+**Stored data**  
+Billing and the metric count the stored bytes in different ways:
+
+- Billing reads the bucket's size once, just after each hour ends, and bills that size for the whole hour: GiB × 1 hour.
+- `stored_byte_seconds` reads the size at least every 5 minutes and counts each reading until the next one. An hour's `INCREASE` / 2^30 / 3,600 is the hour's average GiB, accurate to within one 5-minute reading.
+
+While the bucket's size doesn't change during the hour, the two agree. When it changes, they differ by at most the change in GiB within that hour: the most minus the fewest GiB the bucket held, including at the hour's end. For example, 100 GiB uploaded at 12:58 is billed as 100 GiB-hours for 12:00 to 13:00, but adds only about 0 GiB to that hour's average. The next hour bills and averages it the same, so a size that stays put for an hour or more after a change agrees again. Over a month, the bill and the metric differ by at most the sum of those hourly changes, and usually much less.
 
 During the preview, requests and egress aren't billed yet: only stored data is.
 
