@@ -55,7 +55,7 @@ A listing returns the metrics your project can query, with each one's units unde
 The `origin observability query-time-series` command queries a resource's metrics. See [Query metrics](query-metrics.md#query-metrics-with-the-cli), [Use the CLI](../platform/access/cli.md) to install and log in, and [`origin observability` commands](reference/cli.md) for every option.
 
 **REST API**  
-The Observability API answers at `https://observability.origincloudapis.eu`, with two methods: `QueryTimeSeries` and `ListMetricDescriptors`. It's a preview (`v1beta1`): names and fields may still change. See [Query metrics](query-metrics.md#query-metrics-with-the-rest-api). For authenticating, see [Use the REST APIs](../platform/access/api.md).
+The Observability API answers at `https://observability.origincloudapis.eu`, with three methods: `QueryTimeSeries`, `QueryTopTimeSeries` and `ListMetricDescriptors`. It's a preview (`v1beta1`): names and fields may still change. See [Query metrics](query-metrics.md#query-metrics-with-the-rest-api). For authenticating, see [Use the REST APIs](../platform/access/api.md).
 
 ## What Observability doesn't do
 
