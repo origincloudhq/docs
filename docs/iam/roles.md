@@ -14,7 +14,7 @@ last_reviewed: 2026-12-09
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has twenty-eight built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
+Origin Cloud has twenty-nine built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
 
 A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own, which you create and change yourself, and bind to members the same way as a built-in role. See [Manage custom roles](custom-roles.md) and [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
@@ -29,6 +29,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/iam.service-account-token-creator`](#rolesiamservice-account-token-creator) | Service Account Token Creator | Getting short-lived tokens of the organization's service accounts, by impersonating them |
 | [`roles/dns.editor`](#rolesdnseditor) | DNS Editor | A program that keeps DNS records in step, such as external-dns: a project's record sets; no zones created or deleted |
 | [`roles/pvs.csi-driver`](#rolespvscsi-driver) | PVS CSI Driver | A Kubernetes cluster's CSI driver: a project's volumes and snapshots, and attaching volumes to its instances |
+| [`roles/compute.cloud-controller`](#rolescomputecloud-controller) | Compute Cloud Controller | A Kubernetes cluster's cloud controller manager: a project's network load balancers and floating IPs, and tagging its instances |
 | [`roles/pvs.image-importer`](#rolespvsimage-importer) | PVS Image Importer | A program that turns a disk image into a protected snapshot; nothing in compute |
 | [`roles/kms.admin`](#roleskmsadmin) | KMS Admin | Managing a project's KMS keys, without using them or making grants |
 | [`roles/kms.viewer`](#roleskmsviewer) | KMS Viewer | Reading a project's KMS keys, public keys and grants |
@@ -222,6 +223,25 @@ To install the driver and give the cluster's nodes this role, see [Install the O
 | `compute.instance` | `get`, `list`, `attach`, `detach` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `protect`, `unprotect` |
 | `pvs.volume` | `get`, `list`, `create`, `update`, `delete` |
+
+## roles/compute.cloud-controller
+
+For the Origin cloud controller manager of a Kubernetes cluster on Origin Cloud, bound to the service account the cluster's nodes run as. It turns a `Service` of type `LoadBalancer` into a network load balancer, and keeps the cluster's nodes in step with their instances.
+
+It reads the project's instances, so the cloud controller manager can learn a node's addresses, zone and state, and changes an instance's tags, which is how it marks a node's instance as a load balancer target. It creates, reads, changes and deletes network load balancers and their listeners (a listener is changed with its load balancer's `update` and read with its `get`), creates, reads, changes and deletes target groups and reads their targets, allocates, reads and releases floating IPs and reads what they are associated with, and reads subnets and network interfaces. An operation is read with its resource's `get`.
+
+It can't launch, start, stop or terminate an instance. Because `compute.instance.update` is what changing an instance's tags takes, it can also change an instance's type, shutdown behavior or service account; setting a service account also needs `iam.service_account.act_as`, which the role doesn't hold.
+
+**Scope:** org-wide or one project. Bind it on the cluster's project.
+
+| Resource | Actions |
+|---|---|
+| `compute.instance` | `get`, `list`, `update` |
+| `network.floating_ip` | `get`, `list`, `create`, `delete` |
+| `network.interface` | `get`, `list` |
+| `network.network_load_balancer` | `get`, `list`, `create`, `update`, `delete` |
+| `network.subnet` | `get`, `list` |
+| `network.target_group` | `get`, `list`, `create`, `update`, `delete` |
 
 ## roles/pvs.image-importer
 
