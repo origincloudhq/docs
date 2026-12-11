@@ -157,6 +157,62 @@ For one query over several resources, such as an instance together with its volu
 
 If you lack `observability.metric.get` on any of the resources, the whole query is refused with `PERMISSION_DENIED`, naming the first such resource; no query answers only part of its resources. If the request fails, look up its HTTP status and `error.status` in [REST errors](reference/metrics.md#rest-errors). A `429` with the code [`RATE_LIMITED`](../platform/reference/errors.md#rate_limited) means your organization is running more queries than it may, 60 a minute or 4 at once: wait the delay the error gives, in its `Retry-After` header, then send the same query again. Every field is described in [REST request fields](reference/metrics.md#rest-request-fields).
 
+## Find the busiest resources in a project
+
+To see which of a project's instances, network interfaces, or volumes are busiest, such as the five instances that used the most CPU time, and the project's total, use the REST API's `QueryTopTimeSeries` method. One query ranks every resource of the metric's kind in the project, however many there are, and counts as one query against the limits.
+
+1. Send a `GET` request to the `timeSeries:queryTop` method of the project, with one metric. The metric decides the kind of resource ranked: an instance's, a network interface's, or a volume's metric. This example asks for the 3 instances that used the most CPU time over an hour, each as a per-second rate in 5-minute periods:
+
+   ```sh
+   curl -sS -G \
+     "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:queryTop" \
+     -H "$(origin id token --as-header --raw)" \
+     --data-urlencode "metric=compute.origincloudapis.eu/instance/cpu_seconds" \
+     --data-urlencode "startTime=2026-10-03T10:00:00Z" \
+     --data-urlencode "endTime=2026-10-03T11:00:00Z" \
+     --data-urlencode "period=300s" \
+     --data-urlencode "statistic=RATE" \
+     --data-urlencode "limit=3"
+   ```
+
+   `limit` is 1 to 10, and 5 when you leave it out. The query's data points are counted for each ranked resource and for the total, `limit` + 1 series: here 4 × 12 = 48.
+
+2. Check the response. `ranked` lists the busiest resources, highest first, each with its series and its `windowValue`: the metric over the whole window, which they're ranked by. Under `RATE` it's the average per-second increase over the window, and under `INCREASE` the total increase. `total` is the sum over all of the project's resources of that kind, not only the ranked ones, and names the project as its `resource`.
+
+   Example output (illustrative, shortened to one ranked resource and two points per series):
+
+   ```json
+   {
+     "ranked": [
+       {
+         "series": {
+           "metric": "compute.origincloudapis.eu/instance/cpu_seconds",
+           "resource": "//compute.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/instances/<instance-id>",
+           "unit": "vcpus",
+           "points": [
+             { "endTime": "2026-10-03T10:05:00Z", "value": 1.92 },
+             { "endTime": "2026-10-03T10:10:00Z", "value": 1.87 }
+           ]
+         },
+         "windowValue": 1.9
+       }
+     ],
+     "total": {
+       "metric": "compute.origincloudapis.eu/instance/cpu_seconds",
+       "resource": "//resourcemanager.origincloudapis.eu/projects/<project-id>",
+       "unit": "vcpus",
+       "points": [
+         { "endTime": "2026-10-03T10:05:00Z", "value": 3.41 },
+         { "endTime": "2026-10-03T10:10:00Z", "value": 3.12 }
+       ]
+     }
+   }
+   ```
+
+   A project with no values for the metric in the window answers an empty `ranked` and a `total` without points.
+
+The query needs `observability.metric.get` on the project itself: holding it on some of the project's resources isn't enough, and the query is refused with `PERMISSION_DENIED`. Values collected before the platform named resources by their full names aren't ranked or summed. Every field is described in [Query top time series](reference/metrics.md#query-top-time-series).
+
 ## Select one label value of a bucket's metric
 
 A bucket's metrics are split by labels, such as `network` on `objectstorage.origincloudapis.eu/bucket/sent_bytes`, and a query returns their sum. To read one value's part, such as the egress to the `internet` that's billed, add a `labelFilters` parameter, `<label>=<value>`, to the REST query:

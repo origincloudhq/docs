@@ -367,6 +367,47 @@ A REST error is a JSON body `{"error": {...}}` with the HTTP status, its `status
 
 A query that fails isn't billed.
 
+## Query top time series
+
+`QueryTopTimeSeries` is `GET https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:queryTop`, with its fields as query parameters. It ranks the project's resources of one kind by a metric's increase over the window, and returns the busiest with their series and the project's total. It needs the permission `observability.metric.get` on the project; the built-in Owner and Viewer roles include it. For an example, see [Find the busiest resources in a project](../query-metrics.md#find-the-busiest-resources-in-a-project).
+
+### Request fields
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `metric` | string | yes | One metric name from this page, of a compute instance, a network interface, or a volume: the kind of resource ranked. A health check's, a network load balancer's or a bucket's metric is refused with `INVALID_ARGUMENT` on `metric`. |
+| `startTime` | RFC 3339 timestamp | yes | As in [REST request fields](#rest-request-fields). |
+| `endTime` | RFC 3339 timestamp | yes | As in [REST request fields](#rest-request-fields). The resources are ranked by their values up to it. |
+| `period` | duration, such as `300s` | yes | As in [REST request fields](#rest-request-fields). |
+| `statistic` | `RATE` or `INCREASE` | yes | How each data point and each `windowValue` is computed. |
+| `limit` | integer | no | How many resources to return, 1 to 10. `0` or leaving it out returns up to 5. |
+
+### Response fields
+
+| Field | Type | Description |
+|---|---|---|
+| `ranked` | list | The busiest resources, at most `limit`, highest `windowValue` first. Empty when none of the project's resources of the metric's kind has values in the window. |
+| `ranked.series` | object | The resource's series, with the fields of `timeSeries` in [REST response fields](#rest-response-fields). Its `resource` is the resource's full name. |
+| `ranked.windowValue` | number | The metric over the whole window: the average per-second increase under `RATE`, the total increase under `INCREASE`. |
+| `total` | object | The sum over all of the project's resources of the metric's kind, with the fields of `timeSeries`. Its `resource` is the project's full name, `//resourcemanager.origincloudapis.eu/projects/<project-id>`. No points when none of them has values in the window. |
+
+Only values that name their resource by its full name are read: values collected before the platform named resources that way aren't ranked or summed.
+
+### Limits and billing
+
+A top query counts against the [Limits](#limits) as one query. Its data points are the window's length divided by the period, rounded down, for each of `limit` + 1 series: the ranked resources and the total, however many resources the project has. Over 11,000, it's refused with `400 INVALID_ARGUMENT`. Each successful query is billed as one request; a refused one isn't.
+
+### Errors
+
+| HTTP status | `status` | Cause | What to do |
+|---|---|---|---|
+| 400 | `INVALID_ARGUMENT` | `metric` is missing, isn't on this page, or isn't a compute instance's, network interface's, or volume's metric; `limit` is outside 0 to 10; the window or `period` is invalid as for `QueryTimeSeries`; or the query asks for more than 11,000 data points. | Correct the field the error names, or use a longer period, a shorter window, or a lower `limit`. |
+| 401 | `UNAUTHENTICATED` | No access token, or an expired or invalid one. | Get a new token. See [Use the REST APIs](../../platform/access/api.md#authenticate). |
+| 403 | `PERMISSION_DENIED` | You don't have `observability.metric.get` on the project. Having it on some of its resources isn't enough. | Ask for a role on the project that includes it, such as Viewer. See [Roles](../../iam/roles.md). |
+| 404 | `NOT_FOUND` | The project of the path doesn't exist. | Correct the project ID. |
+| 429 | `RESOURCE_EXHAUSTED` | As in [REST errors](#rest-errors). | As in [REST errors](#rest-errors). |
+| 503 | `UNAVAILABLE` | As in [REST errors](#rest-errors). | Retry. |
+
 ## List metric descriptors
 
 `ListMetricDescriptors` is `GET https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/metricDescriptors`, with its fields as query parameters. It returns the metrics on this page, in the order of this page, and isn't billed. It needs the permission `observability.metric.list` on the project; the built-in Owner and Viewer roles include it. For an example, see [List the metrics for a resource type](../query-metrics.md#list-the-metrics-for-a-resource-type).

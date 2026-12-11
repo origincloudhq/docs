@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 90
 tags: [reference, observability, metrics]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-11
 ---
 
 # Observability reference
@@ -20,7 +20,7 @@ The reference pages list everything Observability exposes, so you can look up an
 Every `origin observability` command with its options. See [`origin observability` commands](cli.md).
 
 **Metrics**  
-Every metric with its resource type, unit, and what `RATE` and `INCREASE` mean for it, plus the REST API's `QueryTimeSeries`: its fields, limits, and errors. See [Metrics reference](metrics.md).
+Every metric with its resource type, unit, and what `RATE` and `INCREASE` mean for it, plus the REST API's methods: `QueryTimeSeries`, `QueryTopTimeSeries` for a project's busiest resources, and `ListMetricDescriptors`, with their fields, limits, and errors. See [Metrics reference](metrics.md).
 
 ## Related references
 
