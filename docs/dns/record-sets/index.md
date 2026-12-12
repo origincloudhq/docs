@@ -53,6 +53,7 @@ An alias record set answers with the current address of a Floating IP, and follo
 
 An alias can follow a network load balancer of the zone's project instead (`alias.networkLoadBalancer`), in a public zone: it answers with the addresses of the network load balancer's zones that are healthy now, as the network load balancer's own DNS name does, at a TTL of 60 seconds.
 
+See [Use your own domain](../../network/load-balancing/create-internet-facing.md#use-your-own-domain).
 
 ## Changes
 

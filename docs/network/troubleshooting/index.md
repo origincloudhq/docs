@@ -72,6 +72,7 @@ last_reviewed: 2026-12-03
 
 `delete-vpc` is also refused while the VPC has a VPN gateway. Delete each gateway's connections, the routes to it and the gateway first; see [Delete a site-to-site VPN](../site-to-site-vpn/delete.md).
 
+`delete-vpc` is also refused while the VPC has a network load balancer or a target group, and `delete-subnet` while a network load balancer has a part in the subnet. See [Delete a network load balancer](../load-balancing/delete.md).
 
 `delete-vpc` is also refused while the VPC has a gateway endpoint. See [Delete a gateway endpoint](../gateway-endpoints/manage.md#delete-a-gateway-endpoint).
 

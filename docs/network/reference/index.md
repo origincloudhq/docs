@@ -61,6 +61,14 @@ The Network API answers at `https://network.origincloudapis.eu`. It's a preview 
 
 Customer gateways are regional; VPN gateways and VPN connections are zonal. See [Site-to-site VPN reference](../site-to-site-vpn/reference.md#rest-resources).
 
+| Resource | Collection, below the region |
+|---|---|
+| Network load balancer | `networkLoadBalancers` |
+| Listener | `networkLoadBalancers/<network-load-balancer-id>/listeners` |
+| Target group | `targetGroups` |
+| Target | `targetGroups/<target-group-id>/targets` |
+
+The `origin` CLI doesn't have commands for network load balancers yet. All four are regional; their fields and limits are in [Network load balancer reference](../load-balancing/reference.md). A listener's `targetGroup` is a full name, as every other reference. A target is read-only: an instance is one when its tags match its target group's `targetSelector`.
 
 VPCs, resolver policies and their associations, Internet Gateways, route tables, routes, ACLs, ACL rules, security groups and their rules are regional. Subnets, interfaces, NAT gateways, Floating IPs and their associations are zonal, as in the CLI.
 

@@ -14,6 +14,7 @@ last_reviewed: 2026-12-09
 
 Origin Cloud publishes the current list price of every billable product in one public price list: instance types, volume storage classes, snapshots, host-local drives, Floating IPs, NAT gateways, site-to-site VPN connections, network traffic, observability, DNS, and Object Storage. You read it over HTTP, without an account or an access token. Use it to estimate costs before you launch anything, or to show current prices on your own website.
 
+The list includes network load balancers too. See [Network load balancers](../network/load-balancing/index.md#pricing).
 
 ## How the price list is organized
 
