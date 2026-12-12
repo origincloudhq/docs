@@ -98,7 +98,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.vpc_endpoint` | `get`, `list`, `create`, `update`, `delete` |
 | `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete`, `rotate_key` |
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
-| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `get_versioning`, `set_versioning`, `get_lifecycle`, `set_lifecycle` |
+| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `set_public_access`, `get_versioning`, `set_versioning`, `get_lifecycle`, `set_lifecycle` |
 | `objectstorage.object` | `read`, `list`, `create`, `delete` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `update`, `protect`, `unprotect` |
@@ -403,13 +403,13 @@ Reads a project's secrets and their versions: their names, states, KMS keys, tag
 
 ## roles/objectstorage.admin
 
-Full control of a project's buckets and their objects: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys, sets a bucket's versioning and lifecycle rules, and reads, writes, lists and deletes objects. HMAC keys themselves belong to service accounts and are managed in IAM, with the `iam.hmac_key` permissions.
+Full control of a project's buckets and their objects: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys and whether its objects are public, sets a bucket's versioning and lifecycle rules, and reads, writes, lists and deletes objects. HMAC keys themselves belong to service accounts and are managed in IAM, with the `iam.hmac_key` permissions.
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
-| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `get_versioning`, `set_versioning`, `get_lifecycle`, `set_lifecycle` |
+| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `set_public_access`, `get_versioning`, `set_versioning`, `get_lifecycle`, `set_lifecycle` |
 | `objectstorage.object` | `read`, `list`, `create`, `delete` |
 
 ## roles/objectstorage.viewer
