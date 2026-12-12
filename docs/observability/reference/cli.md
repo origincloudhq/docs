@@ -7,7 +7,7 @@ page_type: reference
 parent: reference
 nav_order: 10
 tags: [observability, cli, reference]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-11
 ---
 
 # origin observability commands
@@ -29,7 +29,7 @@ Every `origin observability` command also accepts:
 
 ### query-time-series
 
-Returns a resource's time series for the metrics asked, one per metric, in the order asked. Needs `observability.metric.get` on the resource. A query is limited in what it costs. Its points, the window's length divided by `--period`, rounded down, for each of its metrics, are at most 11,000 in all, and an organization may run 60 queries a minute and 4 at a time. A query over the points limit is refused with `INVALID_ARGUMENT`, naming its points and the limit: it fails the same way whenever it is sent, so ask for a longer `--period`, a shorter window or fewer metrics. A query over the rate or the concurrency limit is refused with `RATE_LIMITED` (`RESOURCE_EXHAUSTED`), naming the limit: send it again after the delay the error gives. Each query answered is billed as one request, however many series or points it returns; a refused one isn't.
+Returns a resource's time series for the metrics asked, one per metric, in the order asked. Needs `observability.metric.get` on the resource. A query is limited in what it costs. Its points, the window's length divided by `--period`, rounded down, for each of its metrics, are at most 11,000 in all, the values it reads, every value collected in the window and the minute before it for each metric, at most 1,000,000, and an organization may run 60 queries a minute and 4 at a time. A query over the points limit is refused with `INVALID_ARGUMENT`, naming its points and the limit: it fails the same way whenever it is sent, so ask for a longer `--period`, a shorter window or fewer metrics. A query over the values limit is refused the same way: ask for a shorter window or fewer metrics. A query over the rate or the concurrency limit is refused with `RATE_LIMITED` (`RESOURCE_EXHAUSTED`), naming the limit: send it again after the delay the error gives. Each query answered is billed as one request, however many series or points it returns; a refused one isn't.
 
 ```sh
 origin observability query-time-series [OPTIONS] --resource <RESOURCE> --metric <METRIC>
@@ -44,4 +44,4 @@ origin observability query-time-series [OPTIONS] --resource <RESOURCE> --metric 
 | `--start-time <TIME>` | no | The start of the window: the first point is at it. As RFC 3339, such as `2026-11-01T12:00:00Z`. Give this or `--since`. |
 | `--since <DURATION>` | no | How long before the end of the window it starts, instead of `--start-time`. Such as `1h`, `30m` or `2h30m`. |
 | `--end-time <TIME>` | no | The end of the window, not before `--start-time`. As RFC 3339, such as `2026-11-01T12:00:00Z`. Now when not given. |
-| `--period <DURATION>` | no | The length of each period, in whole seconds, at least one: the points are this far apart, and each covers the period that ends at it. A value is collected every 30 seconds and a point needs two inside its period, so a period under 60 seconds often has none. Such as `30s`, `1m`, `12h` or `7d`. When not given, the window's length divided by 60, but at least `60s`. |
+| `--period <DURATION>` | no | The length of each period, in whole seconds, at least one: the points are this far apart, and each covers the period that ends at it. A value is collected every 30 seconds, so a period under 60 seconds often holds none and has no point. Each point is the counter's exact change over its period, so a short period loses nothing. Such as `30s`, `1m`, `12h` or `7d`. When not given, the window's length divided by 60, but at least `60s`. |

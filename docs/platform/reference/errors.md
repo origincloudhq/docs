@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [errors, reference, api]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-11
 ---
 
 # Error codes
@@ -113,7 +113,7 @@ The codes below are ordered the same way: refusals first, then faults.
 - A billing detail that isn't accepted: `invoice_email`, `country`, `vat_id` or `display_name`.
 - A payment method setup that wasn't completed, isn't in progress, or isn't needed. The field is `billing_account_id`. See [Add a payment method](../billing/payment-method.md#if-the-confirmation-fails).
 - A VPC without an address range, when the platform has no default range left to pick. The field is `ipv4_cidr`.
-- A metric query that asks for more than 11,000 data points. The message gives the query's data points and the limit. See [Metrics reference](../../observability/reference/metrics.md#limits).
+- A metric query that asks for more than 11,000 data points, or reads more than 1,000,000 collected values. The message gives the query's data points or values and the limit. See [Metrics reference](../../observability/reference/metrics.md#limits).
 
 **What to do:** Read the field and cause in the message, change the request accordingly, and send it again. For a quota, free up usage, set a higher project budget, or ask for a higher organization quota. Sending the identical request again doesn't help.
 
