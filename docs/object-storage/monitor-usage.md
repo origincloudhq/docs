@@ -179,7 +179,7 @@ Example output (illustrative):
 
 139,156,940,390,400,000 / 2^30 / 2,592,000 = 50, so the bucket stored 50 GiB on average in November: 50 GiB-months. To see how the size changed over the month, query the same window with `period=86400s`: each day's `INCREASE` / 2^30 / 86,400 is that day's average GiB.
 
-The stored data is sampled at least every 5 minutes, so use a period of at least 10 minutes for this metric.
+The stored data is sampled every 5 minutes, so this metric needs a period of at least 600 seconds: a shorter one has periods without a data point, and data points that hold more than their period's stored data. A query that asks for it with a shorter period, alone or beside the other metrics, is refused with `INVALID_ARGUMENT` on `period`, naming the metric and its minimum. To see the request and data-transfer counters in shorter periods, query them separately.
 
 ## Check a bill against your metrics
 
