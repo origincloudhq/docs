@@ -187,7 +187,7 @@ In a program that runs elsewhere, pass the key through the environment (`AWS_ACC
 
 ## What works
 
-The endpoint serves objects (put, get with ranges, head, copy, delete), `ListObjectsV2`, multipart uploads, presigned URLs, and a bucket's versioning and lifecycle configuration. Anything else is answered with `NotImplemented`. Commands you may reach for that need an operation it doesn't serve:
+The endpoint serves objects (put, get with ranges, head, copy, delete), object tags, `ListObjectsV2`, multipart uploads, presigned URLs, and a bucket's versioning and lifecycle configuration. Anything else is answered with `NotImplemented`. Commands you may reach for that need an operation it doesn't serve:
 
 - `aws s3 mb` and `aws s3 rb`: create and delete buckets through the management API instead.
 - `aws s3 rm --recursive` and `aws s3 sync --delete`: they delete with `DeleteObjects`; delete objects one by one instead.
