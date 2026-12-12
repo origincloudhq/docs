@@ -39,6 +39,7 @@ Each service answers at its own host. A path starts with the API version, `/v1be
 | `https://location.origincloudapis.eu` | Regions and zones |
 | `https://sts.origincloudapis.eu` | The security token service, which exchanges a credential for an access token |
 
+`https://network.origincloudapis.eu` also serves network load balancers and target groups.
 
 A request and a response are JSON, with `lowerCamelCase` field names. Each guide lists its service's methods with their HTTP method and path, for example [IAM reference](../../iam/reference/index.md#rest-api) and [Billing REST API](../billing/rest-api.md).
 

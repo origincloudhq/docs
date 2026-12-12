@@ -184,3 +184,4 @@ To upgrade, change the `?ref=` in the overlay to the new release tag and apply i
 - [Storage classes and topology](storage-classes.md)
 - [Snapshot and restore a persistent volume](snapshots.md)
 - [Use service accounts](../../iam/service-accounts.md)
+- [Install the Origin cloud controller manager](../../network/kubernetes/install.md), for load balancers and node addresses
