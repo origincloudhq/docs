@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, object-storage, buckets]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-12
 availability: preview
 ---
 
@@ -29,7 +29,7 @@ A bucket of another organization answers S3's `AccessDenied`, the same answer as
 
 Object Storage has two endpoints:
 
-- **The bucket API**, `https://objectstorage.origincloudapis.eu` (regional name `https://objectstorage.eu-central1.origincloudapis.eu`), creates, lists and deletes buckets and switches a bucket's HMAC key access. It's an Origin Cloud REST API like every other, reachable from the internet and authenticated with your Origin Cloud token.
+- **The bucket API**, `https://objectstorage.origincloudapis.eu` (regional name `https://objectstorage.eu-central1.origincloudapis.eu`), creates, lists and deletes buckets and switches a bucket's HMAC key access and public access. It's an Origin Cloud REST API like every other, reachable from the internet and authenticated with your Origin Cloud token.
 - **The S3 endpoint**, `objectstorage.<region>.origincloud.zone`, serves the objects in the buckets to S3-compatible tools.
 
 ## Reaching the S3 endpoint
@@ -93,6 +93,7 @@ Your project's first bucket in a region also creates a KMS key in your project, 
 
 - [Use your login](use-your-login.md): send S3 requests with your Origin Cloud access token, no HMAC key needed.
 - [HMAC key access](hmac-key-access.md): whether a bucket accepts requests signed with an HMAC key.
+- [Make objects public](public-access.md): whether anyone may read a bucket's objects without a credential.
 - [Blocked buckets](blocked-buckets.md): what it means when Origin Cloud blocks a bucket reported for abuse.
 - [Delete a bucket](delete-bucket.md): empty a bucket and delete it.
 
