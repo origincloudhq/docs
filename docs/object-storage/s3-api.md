@@ -80,7 +80,7 @@ A bucket of another organization answers `AccessDenied`, the same answer as a bu
 
 ## Authenticating requests
 
-Every request carries one credential: an Origin Cloud access token, or an AWS Signature Version 4 signature. Anonymous requests are refused, and a request that carries both a token and a signature is refused with `InvalidRequest`.
+Every request carries one credential: an Origin Cloud access token, or an AWS Signature Version 4 signature. A request that carries both a token and a signature is refused with `InvalidRequest`. A request with no credential at all is anonymous: it's served only to download an object of a bucket whose objects are public, and refused with `AccessDenied` otherwise. See [Make objects public](public-access.md).
 
 ### With an access token
 
@@ -114,7 +114,7 @@ Errors are S3's XML error documents. Every answer carries a request ID in `x-amz
 
 | Code | HTTP status | Cause |
 |---|---|---|
-| `AccessDenied` | 403 | The request carries no credential; the access token expired or isn't Origin Cloud's; its key was deleted; the instance its temporary credentials were issued to stopped or runs as another service account; the presigned URL expired; an `x-amz-*` header isn't signed; your roles don't permit the operation; or the bucket refuses HMAC keys, which the message then says, with where to allow them; or your project's object storage key in the KMS is disabled or scheduled for deletion, which the message names |
+| `AccessDenied` | 403 | The request carries no credential, and isn't a `GetObject` or `HeadObject` of a [public bucket](public-access.md); the access token expired or isn't Origin Cloud's; its key was deleted; the instance its temporary credentials were issued to stopped or runs as another service account; the presigned URL expired; an `x-amz-*` header isn't signed; your roles don't permit the operation; or the bucket refuses HMAC keys, which the message then says, with where to allow them; or your project's object storage key in the KMS is disabled or scheduled for deletion, which the message names |
 | `AllAccessDisabled` | 403 | The bucket, or the bucket you copy from, is blocked after an abuse report; see [Blocked buckets](blocked-buckets.md) |
 | `InvalidAccessKeyId` | 403 | No HMAC key has the access key ID |
 | `InvalidToken` | 400 | The session token can't be read, wasn't issued by Origin Cloud, or isn't the access key ID's |
@@ -123,12 +123,12 @@ Errors are S3's XML error documents. Every answer carries a request ID in `x-amz
 | `RequestTimeTooSkewed` | 403 | Your computer's clock is more than 15 minutes off |
 | `AuthorizationHeaderMalformed` | 400 | The `Authorization` header can't be read, or is signed for another region or service |
 | `AuthorizationQueryParametersError` | 400 | The same for a presigned URL, or its expiry is longer than 7 days |
-| `InvalidRequest` | 400 | The host isn't this region's endpoint or a bucket under it; signature version 2; an access token beside a signature; a copy's source, or a copied part, is larger than 5 GiB; a copy of an object onto itself that changes nothing |
+| `InvalidRequest` | 400 | The host isn't this region's endpoint or a bucket under it; signature version 2; an access token beside a signature; a copy's source, or a copied part, is larger than 5 GiB; a copy of an object onto itself that changes nothing; a `response-*` parameter in a request without a credential |
 | `InvalidArgument` | 400 | A key with a `.` or `..` segment between slashes, such as `a/../b`; a malformed `x-amz-copy-source`, `x-amz-copy-source-range` or `x-amz-metadata-directive`; a copy range beyond the end of the source |
 | `InvalidURI` | 400 | The path or query isn't UTF-8 |
 | `XAmzContentSHA256Mismatch` | 400 | The body isn't the one whose SHA-256 was signed |
 | `IncompleteBody` | 400 | An `aws-chunked` body ended early or has another length than declared |
-| `NoSuchBucket` | 404 | No bucket of that name exists in the region |
+| `NoSuchBucket` | 404 | No bucket of that name exists in the region (a request without a credential gets `AccessDenied` instead) |
 | `NotImplemented` | 501 | An operation, feature or payload form this endpoint doesn't serve |
 | `InternalError` | 500 | A fault of the platform's; retry, and contact support with the request ID if it persists |
 | `ServiceUnavailable` | 503 | The endpoint can't decide on the request right now, or a new bucket's encryption key isn't ready yet; retry |
