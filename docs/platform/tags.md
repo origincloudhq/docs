@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 35
 tags: [tags, networking, compute, storage]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-11
 ---
 
 # Tags
@@ -58,6 +58,18 @@ origin pvs update-volume --volume <volume-id> \
 ```
 
 In the REST APIs, an `Update` method with `updateMask=tags` does the same: the `tags` map in the body replaces all of the resource's tags, so send every tag to keep. To change one tag, read the resource, change the map and send it back.
+
+Someone else can change the same resource's tags between your read and your write, and your write would then replace their change. An instance guards against that with its `etag`. Every read of an instance returns an `etag`, which changes whenever its state, type, tags, service account or shutdown behavior does. Send the `etag` you read in the body of the update, beside the `tags`. If the instance has changed since your read, the update is refused with [`CONFLICT`](reference/errors.md#conflict) and changes nothing. Read the instance again, apply your change to its current tags and send it with the new `etag`. An update without an `etag` applies to whatever the instance holds, as before:
+
+```sh
+curl -sS -X PATCH \
+  "https://compute.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/instances/<instance-id>?updateMask=tags" \
+  -H "$(origin id token --as-header --raw)" \
+  -H "Content-Type: application/json" \
+  -d '{"tags": {"origin:name": "web-1", "team": "web"}, "etag": "<etag-you-read>"}'
+```
+
+Other resources don't have an `etag` yet.
 
 A request with any invalid tag is refused as a whole, and creates or changes nothing.
 
