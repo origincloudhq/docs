@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-13
 ---
 
 # Built-in roles
@@ -14,7 +14,7 @@ last_reviewed: 2026-12-09
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has twenty-nine built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
+Origin Cloud has thirty-two built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
 
 A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own, which you create and change yourself, and bind to members the same way as a built-in role. See [Manage custom roles](custom-roles.md) and [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
@@ -48,6 +48,9 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/objectstorage.admin`](#rolesobjectstorageadmin) | Object Storage Admin | Full control of a project's buckets and their objects |
 | [`roles/objectstorage.viewer`](#rolesobjectstorageviewer) | Object Storage Viewer | Reading a project's buckets and their objects |
 | [`roles/objectstorage.object-user`](#rolesobjectstorageobject-user) | Object Storage Object User | Reading, writing and deleting the objects in a project's buckets, without administering the buckets |
+| [`roles/kubernetes.admin`](#roleskubernetesadmin) | Kubernetes Admin | Full control of a project's Kubernetes clusters |
+| [`roles/kubernetes.developer`](#roleskubernetesdeveloper) | Kubernetes Developer | Reading a project's Kubernetes clusters, to deploy to them |
+| [`roles/kubernetes.viewer`](#roleskubernetesviewer) | Kubernetes Viewer | Reading a project's Kubernetes clusters |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
 | [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to the organization's billing accounts |
@@ -82,6 +85,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `iam.service_account_key` | `get`, `list`, `create`, `delete` |
 | `kms.grant` | `get`, `list`, `create`, `update`, `delete` |
 | `kms.key` | `get`, `list`, `create`, `update`, `delete`, `undelete`, `rotate`, `retire_context`, `encrypt`, `decrypt`, `generate_data_key`, `sign`, `get_public_key` |
+| `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete` |
 | `network.acl` | `get`, `list`, `create`, `update`, `delete` |
 | `network.customer_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `network.resolver_policy` | `get`, `list`, `create`, `update`, `set_default`, `delete`, `attach` |
@@ -135,6 +139,7 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `iam.service_account_key` | `get`, `list` |
 | `kms.grant` | `get`, `list` |
 | `kms.key` | `get`, `list` |
+| `kubernetes.cluster` | `get`, `list` |
 | `network.acl` | `get`, `list` |
 | `network.customer_gateway` | `get`, `list` |
 | `network.resolver_policy` | `get`, `list` |
@@ -433,6 +438,38 @@ For a workload or a person that uses a project's buckets without administering t
 |---|---|
 | `objectstorage.bucket` | `get`, `list` |
 | `objectstorage.object` | `read`, `list`, `create`, `delete` |
+
+## roles/kubernetes.admin
+
+> **Not yet available.** Managed Kubernetes isn't offered yet. The three Kubernetes roles can be assigned, but grant nothing until it is.
+
+Full control of a project's Kubernetes clusters: creates, reads, lists, tags and deletes them. Inside a cluster, its holder will be a cluster administrator.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete` |
+
+## roles/kubernetes.developer
+
+Reads and lists a project's Kubernetes clusters, to deploy to them. A Kubernetes Developer can't create, change or delete a cluster. On the clusters themselves it holds what [`roles/kubernetes.viewer`](#roleskubernetesviewer) holds; the two differ inside a cluster, where a developer will change workloads and a viewer only read them.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `kubernetes.cluster` | `get`, `list` |
+
+## roles/kubernetes.viewer
+
+Reads and lists a project's Kubernetes clusters: their Kubernetes version, state, endpoint and tags. A Kubernetes Viewer can't create, change or delete a cluster. Inside a cluster, its holder will read workloads.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `kubernetes.cluster` | `get`, `list` |
 
 ## roles/billing.administrator
 
