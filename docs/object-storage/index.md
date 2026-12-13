@@ -94,6 +94,7 @@ Your project's first bucket in a region also creates a KMS key in your project, 
 - [Use your login](use-your-login.md): send S3 requests with your Origin Cloud access token, no HMAC key needed.
 - [HMAC key access](hmac-key-access.md): whether a bucket accepts requests signed with an HMAC key.
 - [Make objects public](public-access.md): whether anyone may read a bucket's objects without a credential.
+- [Host a static website](website.md): serve a public bucket as a website on its own host.
 - [Blocked buckets](blocked-buckets.md): what it means when Origin Cloud blocks a bucket reported for abuse.
 - [Delete a bucket](delete-bucket.md): empty a bucket and delete it.
 

@@ -516,6 +516,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `objectstorage.bucket.delete` | Delete buckets | Delete a bucket for good; for 30 days after, only its project can take its name again. |
 | `objectstorage.bucket.set_hmac_key_access` | Switch HMAC keys on buckets | Allow or deny requests signed with an HMAC key, a service account's static S3 secret, on a bucket; new buckets deny them. |
 | `objectstorage.bucket.set_public_access` | Make buckets public | Let anyone read a bucket's objects without a credential, or make it private again; new buckets are private. |
+| `objectstorage.bucket.set_website` | Set bucket websites | Serve a public bucket as a static website on its own host, change its index and error documents, or remove the website. |
 | `objectstorage.bucket.get_versioning` | View bucket versioning | View whether a bucket keeps earlier versions of its objects. |
 | `objectstorage.bucket.set_versioning` | Set bucket versioning | Turn on or suspend keeping earlier versions of a bucket's objects. |
 | `objectstorage.bucket.get_lifecycle` | View bucket lifecycle rules | View a bucket's lifecycle rules: which objects expire, and when. |
