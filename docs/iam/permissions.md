@@ -520,6 +520,18 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `objectstorage.object.create` | Write objects | Upload objects to a bucket, in one request, in parts or as a copy, replacing an object of the same key. |
 | `objectstorage.object.delete` | Delete objects | Delete a bucket's objects, or one of their versions for good, and abort unfinished multipart uploads. |
 
+## Kubernetes (`kubernetes`)
+
+### `kubernetes.cluster`
+
+| Permission | Title | Description |
+|---|---|---|
+| `kubernetes.cluster.get` | View clusters | View a cluster's details: its Kubernetes version, state, endpoint and tags. |
+| `kubernetes.cluster.list` | List clusters | List a project's clusters in a zone. |
+| `kubernetes.cluster.create` | Create clusters | Create clusters in a project, each with a control plane Origin runs. |
+| `kubernetes.cluster.update` | Update clusters | Change a cluster's tags. |
+| `kubernetes.cluster.delete` | Delete clusters | Delete a cluster's control plane and everything stored in it, for good. |
+
 <!-- END permission catalog -->
 
 ## Related
