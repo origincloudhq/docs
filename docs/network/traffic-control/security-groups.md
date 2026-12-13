@@ -6,7 +6,7 @@ page_type: concept
 parent: traffic-control
 nav_order: 10
 tags: [networking, security]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-13
 ---
 
 # Security groups
@@ -115,6 +115,10 @@ A VPC's default security group can't be deleted on its own; it goes with the VPC
 ```sh
 origin network delete-security-group --security-group <security-group-id> --yes
 ```
+
+## Security groups on a network load balancer
+
+A security group can also be associated with a network load balancer of its VPC. There, its ingress rules decide which clients reach the network load balancer's listeners, and its egress rules don't apply. A group can't be deleted while a network load balancer holds it either. See [Restrict which clients reach a network load balancer](../load-balancing/security-groups.md).
 
 ## Related
 

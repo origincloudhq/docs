@@ -7,7 +7,7 @@ page_type: concept
 parent: load-balancing
 nav_order: 10
 tags: [networking, load-balancing, security]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-13
 ---
 
 # How a network load balancer works
@@ -121,6 +121,8 @@ Because the source is the client, a target's security groups and its subnet's ne
 - **Health checks:** need no rule. They come from `169.254.169.254`, the address of the instance metadata service, on the host itself, and security groups and network ACLs don't apply to them. A firewall inside the instance, such as `iptables` or `ufw`, does apply: let `169.254.169.254` reach the health check's port. So a target can pass its health check and still drop the clients its security groups don't admit.
 
 See [Security groups](../traffic-control/security-groups.md) and [Network ACLs](../traffic-control/network-acls.md).
+
+To refuse clients before they reach a target at all, associate security groups with the network load balancer itself: then only the clients their ingress rules admit reach its listeners. That check comes in front of the targets' own security groups, which still have to admit the client. See [Restrict which clients reach a network load balancer](security-groups.md).
 
 ## A target calling its own network load balancer
 

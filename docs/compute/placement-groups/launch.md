@@ -58,11 +58,16 @@ A spread-hosts group holds at most one running instance per host. A zone with th
 
 An instance counts against its host while it is placed there, whatever its state. A stopped instance holds no host, and a terminated one never holds one again.
 
-> **Not yet available:** keeping the group's rule when a stopped instance is started again, or when an instance is moved to another host. Today only a launch is placed by the group, so a restarted or moved instance can land on a host that runs another instance of the group.
+## Stop, start and maintenance
+
+The group's rule holds for the instance's whole life, not only its launch:
+
+- **Start after a stop.** A stopped instance holds no host, so its start places it again, possibly on another host. The zone places it as it placed the launch: on a host that runs no other instance of the group. While it was stopped, other instances of the group may have taken the hosts left, so its start can be refused, as a launch would be.
+- **Maintenance moves.** When Origin Cloud empties a host for maintenance, it stops each instance and starts it on another host, so the instance restarts. An instance of a group moves only to a host that runs no other instance of the group. When there is no such host, it stays where it is rather than share a host with another instance of the group. If another instance of the group takes the last such host while the instance is moving, the instance stays stopped instead; start it again once a host is free.
 
 ## If the launch is refused
 
-- **`INSUFFICIENT_CAPACITY` naming the group**: no host is left that runs no instance of the group and has room for the type. The message reads "no host left that holds no member of placement group …". Terminate an instance of the group, or launch once the zone has more room. See [`INSUFFICIENT_CAPACITY`](../../platform/reference/errors.md#insufficient_capacity).
+- **`INSUFFICIENT_CAPACITY` naming the group**: no host is left that runs no instance of the group and has room for the type. The message reads "no host left that holds no member of placement group …". Terminate an instance of the group, or launch once the zone has more room. A start of a stopped instance of the group is refused the same way, and the instance stays stopped. See [`INSUFFICIENT_CAPACITY`](../../platform/reference/errors.md#insufficient_capacity).
 - **`INSUFFICIENT_CAPACITY` without the group**: no host has room for the type at all, as for any launch. See [Launch an instance](../instances/launch.md#if-the-launch-is-refused).
 - **`BAD_REQUEST` naming `placementGroup`**: the group isn't in the instance's project and zone, or doesn't exist.
 

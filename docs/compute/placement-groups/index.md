@@ -13,9 +13,7 @@ last_reviewed: 2026-12-13
 
 A placement group is a resource in a project and a zone that says how the instances in it are placed relative to each other. Its strategy is the rule. A group spreads instances over the zone's physical hosts, so the failure of one host stops at most one of them.
 
-You name the group when you launch an instance. The zone then places the instance on a host that runs no other instance of the group, or refuses the launch. It never places it beside another instance of the group.
-
-> **Not yet available:** keeping the group's rule when a stopped instance is started again or an instance is moved to another host. Today only a launch is placed by the group.
+You name the group when you launch an instance. The zone then places the instance on a host that runs no other instance of the group, or refuses the launch. It never places it beside another instance of the group. The rule holds when a stopped instance is started again and when Origin Cloud moves an instance off a host for maintenance. See [Stop, start and maintenance](launch.md#stop-start-and-maintenance).
 
 The following diagram shows a spread-hosts group with three instances.
 
