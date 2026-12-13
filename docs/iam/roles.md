@@ -69,10 +69,12 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `admin.spend_limit` | `get`, `update` |
 | `admin.support_case` | `list`, `get`, `create`, `update` |
 | `admin.usage` | `list` |
+| `compute.health_check` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.image` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.instance` | `get`, `list`, `update`, `launch`, `terminate`, `start`, `stop`, `attach`, `detach`, `get_user_data`, `set_user_data` |
 | `compute.key_pair` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.launch_template` | `get`, `list`, `create`, `update`, `delete` |
+| `compute.placement_group` | `get`, `list`, `create`, `update`, `delete` |
 | `dns.hosted_zone` | `get`, `list`, `create`, `update`, `delete`, `verify` |
 | `dns.record_set` | `get`, `list`, `create`, `update`, `delete` |
 | `dns.vpc_attachment` | `get`, `list`, `create`, `delete` |
@@ -124,10 +126,12 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `admin.spend_limit` | `get` |
 | `admin.support_case` | `list`, `get` |
 | `admin.usage` | `list` |
+| `compute.health_check` | `get`, `list` |
 | `compute.image` | `get`, `list` |
 | `compute.instance` | `get`, `list` |
 | `compute.key_pair` | `get`, `list` |
 | `compute.launch_template` | `get`, `list` |
+| `compute.placement_group` | `get`, `list` |
 | `dns.hosted_zone` | `get`, `list` |
 | `dns.record_set` | `get`, `list` |
 | `dns.vpc_attachment` | `get`, `list` |

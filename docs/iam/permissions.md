@@ -205,6 +205,16 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `compute.launch_template.update` | Update launch templates | Add and delete a launch template's versions, and change its tags. |
 | `compute.launch_template.delete` | Delete launch templates | Delete a launch template with all its versions. |
 
+### `compute.placement_group`
+
+| Permission | Title | Description |
+|---|---|---|
+| `compute.placement_group.get` | View placement groups | View a placement group and its strategy. |
+| `compute.placement_group.list` | List placement groups | List a project's placement groups in a zone. |
+| `compute.placement_group.create` | Create placement groups | Create placement groups. |
+| `compute.placement_group.update` | Update placement groups | Change a placement group's tags. |
+| `compute.placement_group.delete` | Delete placement groups | Delete a placement group. |
+
 ## Network (`network`)
 
 ### `network.vpc`
