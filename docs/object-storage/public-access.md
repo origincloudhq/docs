@@ -83,6 +83,8 @@ Anonymous downloads stop within seconds: the S3 endpoint reads the setting for e
 
 A bucket that Origin Cloud [blocked](blocked-buckets.md) can be made `PRIVATE`, but not `PUBLIC_READ`.
 
+A bucket with a [website](website.md) can be made `PRIVATE`: its site stops being served, and the bucket keeps its website settings, so making it `PUBLIC_READ` again serves the site again.
+
 ## Check a bucket's setting
 
 `GetBucket` and `ListBuckets` show each bucket's `publicAccess`; see [Bucket reference](bucket-reference.md).
