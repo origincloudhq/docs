@@ -7,7 +7,7 @@ parent: instances
 nav_order: 60
 tags: [compute, instances, cli, api]
 related: [instances-instance-types, instances-lifecycle, reference-cli]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-13
 ---
 
 # Launch an instance
@@ -156,7 +156,7 @@ One of the interface's security groups must allow inbound TCP port 22 from your 
 
 ## Launch from a recipe with the API
 
-A launch can also take a recipe of the instance: its type, image or image family, key pair, and optionally its login user, boot volume, service account, tags, network interface, [local disks](../instance-storage/local-disks.md) and [user data](user-data.md) for cloud-init. Where the recipe gives the interface as a spec, a subnet and security groups, the launch creates the interface for the instance. You don't create one beforehand.
+A launch can also take a recipe of the instance: its type, image or image family, key pair, and optionally its login user, boot volume, service account, tags, network interface, [local disks](../instance-storage/local-disks.md), [user data](user-data.md) for cloud-init and a [placement group](../placement-groups/launch.md). Where the recipe gives the interface as a spec, a subnet and security groups, the launch creates the interface for the instance. You don't create one beforehand.
 
 Send the recipe as `launchTemplateData` to the `:launch` method of the zone's instances:
 
@@ -203,7 +203,7 @@ To launch from a recipe you keep instead of sending it each time, name a launch 
 
 A refused launch creates nothing and costs nothing.
 
-- **`INSUFFICIENT_CAPACITY`**: no machine has room for this type right now. The message names the type and what was short. Retry later or launch a smaller type. See [`INSUFFICIENT_CAPACITY`](../../platform/reference/errors.md#insufficient_capacity).
+- **`INSUFFICIENT_CAPACITY`**: no machine has room for this type right now. The message names the type and what was short. Retry later or launch a smaller type. See [`INSUFFICIENT_CAPACITY`](../../platform/reference/errors.md#insufficient_capacity). A launch into a placement group is refused this way, naming the group, when every host with room already runs an instance of the group. See [Launch instances into a placement group](../placement-groups/launch.md#if-the-launch-is-refused).
 - **`PRODUCT_UNAVAILABLE`**: the instance type or storage class isn't offered. Pick one whose `available` is `true`. See [`PRODUCT_UNAVAILABLE`](../../platform/reference/errors.md#product_unavailable).
 - **Quota**: the launch would take the organization or project past an instance, vCPU or storage limit. The error names the quota. See [Limits](../../platform/reference/limits.md#compute).
 - **Root disk too small**: the boot volume's `size_gib` is smaller than the image. The error names the smallest size that works.

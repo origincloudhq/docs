@@ -83,9 +83,10 @@ curl -s -X DELETE \
   -H "Authorization: Bearer $(origin id token --raw)"
 ```
 
-The group and its tags are removed.
+The group and its tags are removed. A group with an instance that isn't terminated is refused with `CONFLICT`, naming how many it has, and nothing changes. Terminate its instances first. Instances terminated before the delete keep naming the group.
 
 ## Related
 
 - [Placement groups](index.md)
+- [Launch instances into a placement group](launch.md)
 - [Tags](../../platform/tags.md)
