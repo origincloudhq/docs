@@ -7,7 +7,7 @@ page_type: troubleshooting
 parent: load-balancing
 nav_order: 90
 tags: [networking, load-balancing, troubleshooting]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-13
 ---
 
 # Troubleshoot network load balancers
@@ -41,9 +41,9 @@ last_reviewed: 2026-12-10
 
 **Symptom:** The network load balancer is `ACTIVE`, but connections to its name or address hang.
 
-**Cause:** The targets' security groups or their subnet's network ACL don't admit the clients. Targets see each client's own address, so a rule has to allow the clients' addresses, not the network load balancer's.
+**Cause:** The targets' security groups or their subnet's network ACL don't admit the clients. Targets see each client's own address, so a rule has to allow the clients' addresses, not the network load balancer's. Or the network load balancer has security groups associated, and none of their ingress rules admits the client on the listener's protocol and port.
 
-**Resolution:** Add an ingress rule for the target's port from your clients' addresses, `0.0.0.0/0` for a public service, to a security group the targets' interfaces carry, and check the subnet's network ACL. See [What targets must admit](how-it-works.md#what-targets-must-admit).
+**Resolution:** Add an ingress rule for the target's port from your clients' addresses, `0.0.0.0/0` for a public service, to a security group the targets' interfaces carry, and check the subnet's network ACL. See [What targets must admit](how-it-works.md#what-targets-must-admit). List the network load balancer's security group associations; if it has any, add an ingress rule for the listener's port from the clients' addresses to one of their groups. See [Restrict which clients reach a network load balancer](security-groups.md).
 
 ## A zone is missing from the DNS name
 

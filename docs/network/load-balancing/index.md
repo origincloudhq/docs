@@ -7,7 +7,7 @@ page_type: overview
 parent: home
 nav_order: 33
 tags: [networking, load-balancing, vpc]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-13
 ---
 
 # Network load balancers
@@ -48,11 +48,15 @@ The instances that receive the connections, chosen by their tags, the port they 
 **Client address preserved**  
 Targets see each client's own address, so their security groups have to admit your clients. See [What targets must admit](how-it-works.md#what-targets-must-admit).
 
+**Security groups**  
+Associated with a network load balancer, they decide which clients reach its listeners; without any, every client does. See [Restrict which clients reach a network load balancer](security-groups.md).
+
 ## What you can do
 
 - [Create an internet-facing network load balancer](create-internet-facing.md)
 - [Choose targets by tags](choose-targets.md)
 - [Configure health checks](health-checks.md)
+- [Restrict which clients reach a network load balancer](security-groups.md)
 - [Serve TLS behind a network load balancer](tls.md)
 - [Delete a network load balancer](delete.md)
 

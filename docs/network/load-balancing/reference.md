@@ -7,7 +7,7 @@ page_type: reference
 parent: load-balancing
 nav_order: 80
 tags: [networking, load-balancing, reference, api, quotas]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-13
 ---
 
 # Network load balancer reference
@@ -16,7 +16,7 @@ The REST resources and their fields, and the limits. For how the parts fit toget
 
 ## REST resources
 
-All four resources are regional, at `https://network.origincloudapis.eu`, in the preview API `v1beta1`. For the conventions every collection follows, see [Network reference](../reference/index.md#rest-api).
+All five resources are regional, at `https://network.origincloudapis.eu`, in the preview API `v1beta1`. For the conventions every collection follows, see [Network reference](../reference/index.md#rest-api).
 
 | Resource | Collection |
 |---|---|
@@ -24,8 +24,9 @@ All four resources are regional, at `https://network.origincloudapis.eu`, in the
 | Listener | `/v1beta1/projects/<project-id>/regions/<region>/networkLoadBalancers/<network-load-balancer-id>/listeners` |
 | Target group | `/v1beta1/projects/<project-id>/regions/<region>/targetGroups` |
 | Target | `/v1beta1/projects/<project-id>/regions/<region>/targetGroups/<target-group-id>/targets` |
+| Security group association | `/v1beta1/projects/<project-id>/regions/<region>/networkLoadBalancers/<network-load-balancer-id>/securityGroupAssociations` |
 
-Every create, update and delete returns an operation, which is done once the change is recorded. A network load balancer's permissions are `network.network_load_balancer.*`, which cover its listeners too; a target group's are `network.target_group.*`, which cover its targets. See [IAM permissions](../../iam/permissions.md#networknetwork_load_balancer).
+Every create, update and delete returns an operation, which is done once the change is recorded. A network load balancer's permissions are `network.network_load_balancer.*`, which cover its listeners and security group associations too (`get` to read an association, `update` to create or delete one); a target group's are `network.target_group.*`, which cover its targets. See [IAM permissions](../../iam/permissions.md#networknetwork_load_balancer).
 
 ### Network load balancer fields
 
@@ -82,6 +83,13 @@ Every create, update and delete returns an operation, which is done once the cha
 | `createTime` | Platform | When the instance became a target. |
 
 Targets are read-only, and every one receives traffic on the target group's `port`. They have no `port`, `tags` or `creator` of their own. `GetTarget` and `ListTargets` are the only target methods; they need `network.target_group.get`. There is no create, update or delete: tag an instance to add a target, and remove the tag to remove it.
+
+### Security group association fields
+
+| Field | Type | Description |
+|---|---|---|
+| `name` | string | The association's name; its last segment is the security group's id. |
+| `securityGroup` | string | Required, immutable. The security group's full name; it must be in the network load balancer's VPC. Its ingress rules decide which clients reach the listeners, matched on the client's address and the listener's protocol and port; its egress rules don't apply. See [Restrict which clients reach a network load balancer](security-groups.md). |
 
 ## Limits
 
