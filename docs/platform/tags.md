@@ -18,6 +18,7 @@ These resources take tags:
 - Network: VPCs, subnets, network interfaces, security groups, network ACLs, Floating IPs, Internet Gateways, route tables, NAT gateways and resolver policies. Rules, routes and associations don't.
 - Compute: instances, key pairs, and the images you create in a project. Platform images don't. A key pair's `origin:name` tag is its name; remove it and the key pair shows the name it was imported under.
 - Compute launch templates. A template's own tags are apart from the tags in its recipe, which are the instances'.
+- Compute placement groups. Tags are the only thing about a group you can change.
 - Storage: volumes and snapshots.
 - DNS: hosted zones. Record sets and VPC attachments don't.
 - KMS: keys, through the KMS API's `tags` field. A deleted key keeps its tags, which can't change until it is undeleted.
