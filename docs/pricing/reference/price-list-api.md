@@ -128,6 +128,7 @@ The families appear in the following order. Traffic in `gb` is counted in decima
 | `objectstorage_request_write` | `objectstorage.request_write_<redundancy_class>` | `redundancy_class` | `requests` |
 | `objectstorage_request_read` | `objectstorage.request_read_<redundancy_class>` | `redundancy_class` | `requests` |
 | `objectstorage_egress` | `objectstorage.egress` | – | `gb` |
+| `kubernetes_cluster` | `kubernetes.cluster` | – | `seconds` |
 
 ### compute_instance
 
@@ -238,6 +239,10 @@ Each read request Object Storage answers on a bucket: `GET` and every other requ
 ### objectstorage_egress
 
 The data Object Storage sends from your buckets to clients on the internet, in decimal gigabytes, whatever the bucket's redundancy class. Data sent to your instances through a VPC's gateway endpoint isn't billed. Every gigabyte is billed, from the first: there is no free amount and no volume discount. The list price is 0.05 EUR per GB at this page's last review. See [Object Storage](../../object-storage/index.md#pricing).
+
+### kubernetes_cluster
+
+The time a Kubernetes cluster exists, from its creation until its deletion completes, whatever its state. It pays for the cluster's highly available control plane; its API endpoint's load balancer and public IP and the backups of its control plane are included and never billed separately. The cluster's nodes, volumes and your own load balancers are billed as usual. There is no free quota. The list price is 0.06 EUR per hour at this page's last review; the price list itself is authoritative.
 
 ## Response headers
 
