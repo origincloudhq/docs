@@ -8,7 +8,7 @@ parent: instances
 nav_order: 40
 tags: [compute, instances]
 related: [instances-health-checks, instances-stop-start]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-14
 ---
 
 # When the machine under an instance fails
@@ -58,7 +58,9 @@ Anything only in memory, and anything on a temporary file system. Treat a machin
 
 ## Planned moves
 
-When a machine needs maintenance, the platform can move the instances on it to another machine. Moving an instance means stopping it and starting it again elsewhere. From inside the guest, that looks like a reboot you didn't ask for. In the API, the instance passes through `STOPPING`, `STOPPED` and `PENDING` back to `RUNNING`, with the same volumes, interface and addresses. Its `stateReason` stays empty throughout. If the move is called off part-way, the instance stays `STOPPED`; start it yourself.
+When a machine needs maintenance, the platform can move the instances on it to another machine. Where it can, it moves a running instance while it keeps running (a live migration): its memory is copied to the other machine, and the guest pauses only briefly at the end. Nothing restarts, and in the API the instance stays `RUNNING` throughout, with the same volumes, interface and addresses.
+
+Otherwise, moving an instance means stopping it and starting it again elsewhere. That happens when its boot volume is a local disk, when the machines involved can't take part in a live migration, and when a live migration fails or doesn't finish in time. From inside the guest, that looks like a reboot you didn't ask for. In the API, the instance passes through `STOPPING`, `STOPPED` and `PENDING` back to `RUNNING`, with the same volumes, interface and addresses. Its `stateReason` stays empty throughout. If the move is called off part-way, the instance stays `STOPPED`; start it yourself.
 
 If your workload can't tolerate an unannounced restart, run more than one instance and spread the load across them. A move affects the instances on one machine, so an instance on another machine keeps serving.
 
