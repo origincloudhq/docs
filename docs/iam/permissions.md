@@ -542,6 +542,9 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `kubernetes.cluster.create` | Create clusters | Create clusters in a project, each with a control plane Origin runs. |
 | `kubernetes.cluster.update` | Update clusters | Change a cluster's tags. |
 | `kubernetes.cluster.delete` | Delete clusters | Delete a cluster's control plane and everything stored in it, for good. |
+| `kubernetes.cluster.access_admin` | Administer inside clusters | Sign in to a cluster's Kubernetes API as a cluster administrator, with Kubernetes's cluster-admin role: every object in every namespace, RBAC included. |
+| `kubernetes.cluster.access_edit` | Change workloads inside clusters | Sign in to a cluster's Kubernetes API with Kubernetes's edit role: create, change and delete workloads and most objects in its namespaces, but not roles or role bindings. |
+| `kubernetes.cluster.access_view` | View workloads inside clusters | Sign in to a cluster's Kubernetes API with Kubernetes's view role: read most objects in its namespaces, but not secrets, roles or role bindings. |
 
 ### `kubernetes.node_pool`
 

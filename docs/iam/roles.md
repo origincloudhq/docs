@@ -50,7 +50,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/objectstorage.viewer`](#rolesobjectstorageviewer) | Object Storage Viewer | Reading a project's buckets and their objects |
 | [`roles/objectstorage.object-user`](#rolesobjectstorageobject-user) | Object Storage Object User | Reading, writing and deleting the objects in a project's buckets, without administering the buckets |
 | [`roles/kubernetes.admin`](#roleskubernetesadmin) | Kubernetes Admin | Full control of a project's Kubernetes clusters and their node pools |
-| [`roles/kubernetes.developer`](#roleskubernetesdeveloper) | Kubernetes Developer | Reading a project's Kubernetes clusters and node pools, to deploy to them |
+| [`roles/kubernetes.developer`](#roleskubernetesdeveloper) | Kubernetes Developer | Reading a project's Kubernetes clusters and node pools, and changing workloads in them |
 | [`roles/kubernetes.viewer`](#roleskubernetesviewer) | Kubernetes Viewer | Reading a project's Kubernetes clusters and node pools |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
@@ -88,7 +88,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `iam.service_account_key` | `get`, `list`, `create`, `delete` |
 | `kms.grant` | `get`, `list`, `create`, `update`, `delete` |
 | `kms.key` | `get`, `list`, `create`, `update`, `delete`, `undelete`, `rotate`, `retire_context`, `encrypt`, `decrypt`, `generate_data_key`, `sign`, `get_public_key` |
-| `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete` |
+| `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete`, `access_admin`, `access_edit`, `access_view` |
 | `kubernetes.node_pool` | `get`, `list`, `create`, `update`, `delete` |
 | `network.acl` | `get`, `list`, `create`, `update`, `delete` |
 | `network.customer_gateway` | `get`, `list`, `create`, `update`, `delete` |
@@ -465,35 +465,35 @@ For a workload or a person that uses a project's buckets without administering t
 
 > **Not yet available.** Managed Kubernetes isn't offered yet. The three Kubernetes roles can be assigned, but grant nothing until it is.
 
-Full control of a project's Kubernetes clusters and their node pools: creates, reads, lists, changes and deletes them. Inside a cluster, its holder will be a cluster administrator.
+Full control of a project's Kubernetes clusters and their node pools: creates, reads, lists, changes and deletes them. Inside a cluster, its holder will be a cluster administrator (`access_admin`).
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
-| `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete` |
+| `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete`, `access_admin`, `access_edit`, `access_view` |
 | `kubernetes.node_pool` | `get`, `list`, `create`, `update`, `delete` |
 
 ## roles/kubernetes.developer
 
-Reads and lists a project's Kubernetes clusters and their node pools, to deploy to them. A Kubernetes Developer can't create, change or delete a cluster or a node pool. On the clusters and node pools themselves it holds what [`roles/kubernetes.viewer`](#roleskubernetesviewer) holds; the two differ inside a cluster, where a developer will change workloads and a viewer only read them.
+Reads and lists a project's Kubernetes clusters and their node pools, to deploy to them. A Kubernetes Developer can't create, change or delete a cluster or a node pool. On the clusters and node pools themselves it holds what [`roles/kubernetes.viewer`](#roleskubernetesviewer) holds; the two differ inside a cluster, where a developer will change workloads (`access_edit`) and a viewer only read them (`access_view`).
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
-| `kubernetes.cluster` | `get`, `list` |
+| `kubernetes.cluster` | `get`, `list`, `access_edit`, `access_view` |
 | `kubernetes.node_pool` | `get`, `list` |
 
 ## roles/kubernetes.viewer
 
-Reads and lists a project's Kubernetes clusters and their node pools: a cluster's Kubernetes version, state, endpoint and tags, and a node pool's zone, instance type, node count and state. A Kubernetes Viewer can't create, change or delete a cluster or a node pool. Inside a cluster, its holder will read workloads.
+Reads and lists a project's Kubernetes clusters and their node pools: a cluster's Kubernetes version, state, endpoint and tags, and a node pool's zone, instance type, node count and state. A Kubernetes Viewer can't create, change or delete a cluster or a node pool. Inside a cluster, its holder will read workloads (`access_view`).
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
-| `kubernetes.cluster` | `get`, `list` |
+| `kubernetes.cluster` | `get`, `list`, `access_view` |
 | `kubernetes.node_pool` | `get`, `list` |
 
 ## roles/billing.administrator
