@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 25
 tags: [object-storage, buckets, api]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-14
 availability: preview
 ---
 
@@ -50,21 +50,27 @@ flowchart TD
    aws --profile origin s3 rm s3://<bucket>/<key>
    ```
 
-2. Abort each multipart upload you started and didn't complete, with the upload ID `CreateMultipartUpload` answered:
+2. List the multipart uploads that were started and neither completed nor aborted, and abort each:
 
    ```sh
+   aws --profile origin s3api list-multipart-uploads --bucket <bucket> \
+     --query 'Uploads[].[Key, UploadId]' --output text
    aws --profile origin s3api abort-multipart-upload \
      --bucket <bucket> --key <key> --upload-id <upload-id>
    ```
 
-3. If versioning was ever on, delete each version you know the ID of:
+3. If versioning was ever on, list the object versions and delete markers, and delete each by its version ID:
 
    ```sh
+   aws --profile origin s3api list-object-versions --bucket <bucket> \
+     --query '[Versions, DeleteMarkers][][].[Key, VersionId]' --output text
    aws --profile origin s3api delete-object \
      --bucket <bucket> --key <key> --version-id <version-id>
    ```
 
-The S3 endpoint doesn't list multipart uploads or object versions yet. If you don't know an upload's or a version's ID, set a lifecycle rule that removes them, and wait for it to run. Lifecycle rules run once a day, so this takes up to two days:
+   Deleting a version removes it for good. Deleting a delete marker by its version ID removes the marker. The AWS CLI pages through long listings on its own.
+
+Listing needs `objectstorage.object.list` on the bucket, as listing its objects does. For a bucket with many uploads or versions, a lifecycle rule can remove them instead, without a call per item. Lifecycle rules run once a day, so this takes up to two days:
 
 ```sh
 aws --profile origin s3api put-bucket-lifecycle-configuration --bucket <bucket> \
