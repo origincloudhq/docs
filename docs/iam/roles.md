@@ -465,13 +465,13 @@ For a workload or a person that uses a project's buckets without administering t
 
 > **Not yet available.** Managed Kubernetes isn't offered yet. The three Kubernetes roles can be assigned, but grant nothing until it is.
 
-Full control of a project's Kubernetes clusters and their node pools: creates, reads, lists, changes and deletes them. Inside a cluster, its holder will be a cluster administrator (`access_admin`).
+Full control of a project's Kubernetes clusters and their node pools: creates, reads, lists, changes and deletes them, and gets break-glass credentials for them. Inside a cluster, its holder will be a cluster administrator (`access_admin`).
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
-| `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete`, `access_admin`, `access_edit`, `access_view` |
+| `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete`, `access_admin`, `access_edit`, `access_view`, `get_break_glass_credentials` |
 | `kubernetes.node_pool` | `get`, `list`, `create`, `update`, `delete` |
 
 ## roles/kubernetes.developer

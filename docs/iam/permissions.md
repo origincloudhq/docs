@@ -545,6 +545,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `kubernetes.cluster.access_admin` | Administer inside clusters | Sign in to a cluster's Kubernetes API as a cluster administrator, with Kubernetes's cluster-admin role: every object in every namespace, RBAC included. |
 | `kubernetes.cluster.access_edit` | Change workloads inside clusters | Sign in to a cluster's Kubernetes API with Kubernetes's edit role: create, change and delete workloads and most objects in its namespaces, but not roles or role bindings. |
 | `kubernetes.cluster.access_view` | View workloads inside clusters | Sign in to a cluster's Kubernetes API with Kubernetes's view role: read most objects in its namespaces, but not secrets, roles or role bindings. |
+| `kubernetes.cluster.get_break_glass_credentials` | Get break-glass credentials for clusters | Get a cluster-administrator kubeconfig whose client certificate is valid for at most an hour, for when signing in with Origin IAM fails, each issue recorded in the audit log. |
 
 ### `kubernetes.node_pool`
 
