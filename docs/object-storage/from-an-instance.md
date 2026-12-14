@@ -68,7 +68,7 @@ For the permission each S3 operation needs, see [S3 API reference](s3-api.md#per
    export AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
    ```
 
-   The checksum settings make the CLI send an upload's body plainly, which the endpoint needs today; see [S3 API reference](s3-api.md#signing-requests).
+   The checksum settings make the CLI send an upload's body plainly; see [S3 API reference](s3-api.md#signing-requests).
 
 2. Store and read an object:
 
