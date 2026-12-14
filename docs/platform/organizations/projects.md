@@ -6,7 +6,7 @@ page_type: task
 parent: organizations
 nav_order: 30
 tags: [projects, organizations, cli]
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-14
 ---
 
 # Manage projects
@@ -105,8 +105,9 @@ Deleting a project is refused while it still owns any of these resources. Nothin
 - A bucket. See [Delete a bucket](../../object-storage/delete-bucket.md).
 - A Secret Manager secret that isn't deleted. A deleted secret in its recovery window doesn't block: it's destroyed when the window ends.
 - A KMS key of yours that isn't `DELETED`. A key the platform manages doesn't block: it's deleted with the project.
+- A Kubernetes cluster, until its deletion has finished. A cluster in `DELETING` still blocks.
 
-1. Delete every resource in the project: terminate its instances, delete its images, key pairs, volumes and snapshots, delete its NAT gateways, release its Floating IPs, delete its VPCs, delete its resolver policies except the default one, delete its [hosted zones](../../dns/hosted-zones/delete.md), delete its Secret Manager secrets, and [delete its KMS keys](../../kms/disable-delete.md#delete-a-key).
+1. Delete every resource in the project: terminate its instances, delete its images, key pairs, volumes and snapshots, delete its NAT gateways, release its Floating IPs, delete its VPCs, delete its resolver policies except the default one, delete its [hosted zones](../../dns/hosted-zones/delete.md), delete its Secret Manager secrets, delete its Kubernetes clusters, and [delete its KMS keys](../../kms/disable-delete.md#delete-a-key).
 2. Delete the project. Deleting can't be undone, so the command needs `--yes`:
 
    ```sh
