@@ -110,7 +110,7 @@ A signed request is signed with AWS Signature Version 4, for the service `s3` an
 - **The HMAC key** of an `EXTERNAL` service account ([Manage HMAC keys for S3 clients](../iam/hmac-keys.md)), with an access key ID starting with `OC`. **The bucket must allow HMAC keys:** a bucket whose `hmacKeyAccess` is `DENIED`, as every new bucket is, refuses them. See [Allow or deny HMAC keys on a bucket](hmac-key-access.md).
 - **Signed headers:** the request's time must be within 15 minutes of the endpoint's clock.
 - **Presigned URLs:** valid for at most 7 days.
-- **Payloads:** `UNSIGNED-PAYLOAD`, the payload's SHA-256, or `aws-chunked` with signed chunks (`STREAMING-AWS4-HMAC-SHA256-PAYLOAD`). Checksums in a trailer (`STREAMING-UNSIGNED-PAYLOAD-TRAILER` and its signed form) aren't accepted yet: set your client's request checksum calculation to `when_required`, as [the getting-started tutorial](getting-started.md#step-5-configure-the-aws-cli) shows.
+- **Payloads:** `UNSIGNED-PAYLOAD`, the payload's SHA-256, or `aws-chunked` with signed chunks (`STREAMING-AWS4-HMAC-SHA256-PAYLOAD`). With your client's request checksum calculation set to `when_required`, as [the getting-started tutorial](getting-started.md#step-5-configure-the-aws-cli) shows, the AWS CLI and SDKs send one of these.
 - **Not accepted:** signature version 2 and SigV4a.
 - **A deleted key** stops working within a minute, normally within 30 seconds. A new key works within seconds.
 
@@ -140,5 +140,6 @@ Errors are S3's XML error documents. Every answer carries a request ID in `x-amz
 | `InternalError` | 500 | A fault of the platform's; retry, and contact support with the request ID if it persists |
 | `ServiceUnavailable` | 503 | The endpoint can't decide on the request right now, or a new bucket's encryption key isn't ready yet; retry |
 | `SlowDown` | 503 | The endpoint is busy; retry after a pause |
+
 
 Errors about objects, such as `NoSuchKey`, `NoSuchUpload`, `InvalidRange` and a copy's `PreconditionFailed`, are S3's, with S3's meaning.

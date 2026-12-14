@@ -133,7 +133,7 @@ response_checksum_validation = when_required
 ```
 
 - `region` must be the endpoint's region: a request signed for another region is refused.
-- `request_checksum_calculation = when_required` makes the CLI send an upload's body plainly. By default, recent versions of the AWS CLI and the AWS SDKs stream uploads with the checksum in a trailer (`STREAMING-UNSIGNED-PAYLOAD-TRAILER`), which the endpoint doesn't accept yet and answers with `NotImplemented`.
+- `request_checksum_calculation = when_required` makes the CLI send an upload's body plainly, instead of streaming it with its checksum in a trailer (`STREAMING-UNSIGNED-PAYLOAD-TRAILER`), the default of recent versions of the AWS CLI and the AWS SDKs.
 - The endpoint serves path-style and virtual-hosted requests. A bucket name with a dot is reachable path-style only: for one, add `s3 =` and, on the next line, `  addressing_style = path` to the profile.
 
 ## Step 6: Store, list and read objects
