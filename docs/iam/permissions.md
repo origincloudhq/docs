@@ -538,10 +538,20 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | Permission | Title | Description |
 |---|---|---|
 | `kubernetes.cluster.get` | View clusters | View a cluster's details: its Kubernetes version, state, endpoint and tags. |
-| `kubernetes.cluster.list` | List clusters | List a project's clusters in a zone. |
+| `kubernetes.cluster.list` | List clusters | List a project's clusters in a region. |
 | `kubernetes.cluster.create` | Create clusters | Create clusters in a project, each with a control plane Origin runs. |
 | `kubernetes.cluster.update` | Update clusters | Change a cluster's tags. |
 | `kubernetes.cluster.delete` | Delete clusters | Delete a cluster's control plane and everything stored in it, for good. |
+
+### `kubernetes.node_pool`
+
+| Permission | Title | Description |
+|---|---|---|
+| `kubernetes.node_pool.get` | View node pools | View a node pool's details: its zone, instance type, node count, network, node labels and taints, state and tags. |
+| `kubernetes.node_pool.list` | List node pools | List a cluster's node pools. |
+| `kubernetes.node_pool.create` | Create node pools | Create node pools in a cluster, each launching instances in the cluster's project. |
+| `kubernetes.node_pool.update` | Update node pools | Change a node pool's node count, which launches or deletes its instances, its nodes' labels and its tags. |
+| `kubernetes.node_pool.delete` | Delete node pools | Delete a node pool and its nodes' instances. |
 
 <!-- END permission catalog -->
 
