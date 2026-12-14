@@ -7,7 +7,7 @@ parent: placement-groups
 nav_order: 20
 tags: [compute, placement-groups, instances, api]
 related: [placement-groups, placement-groups-manage, instances-launch]
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-14
 ---
 
 # Launch instances into a placement group
@@ -63,7 +63,7 @@ An instance counts against its host while it is placed there, whatever its state
 The group's rule holds for the instance's whole life, not only its launch:
 
 - **Start after a stop.** A stopped instance holds no host, so its start places it again, possibly on another host. The zone places it as it placed the launch: on a host that runs no other instance of the group. While it was stopped, other instances of the group may have taken the hosts left, so its start can be refused, as a launch would be.
-- **Maintenance moves.** When Origin Cloud empties a host for maintenance, it stops each instance and starts it on another host, so the instance restarts. An instance of a group moves only to a host that runs no other instance of the group. When there is no such host, it stays where it is rather than share a host with another instance of the group. If another instance of the group takes the last such host while the instance is moving, the instance stays stopped instead; start it again once a host is free.
+- **Maintenance moves.** When Origin Cloud empties a host for maintenance, it moves each running instance to another host while it keeps running where it can, and otherwise stops it and starts it there, so the instance restarts. An instance of a group moves only to a host that runs no other instance of the group. When there is no such host, it stays where it is rather than share a host with another instance of the group. If another instance of the group takes the last such host while the instance is moving, the instance stays stopped instead; start it again once a host is free.
 
 ## If the launch is refused
 

@@ -8,7 +8,7 @@ parent: instances
 nav_order: 10
 tags: [compute, instances]
 related: [instances-stop-start, instances-terminate, reference-status-reasons]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-14
 ---
 
 # Instance lifecycle
@@ -70,7 +70,7 @@ These transitions happen without a request from you:
 - **Guest power-off.** When you shut the operating system down from inside the guest (`poweroff`, `shutdown -h`), the instance goes from `RUNNING` straight to `STOPPED`, without `STOPPING`. Its `stateReason` stays empty. Start it again the usual way. An instance whose `shutdownBehavior` is `TERMINATE` is terminated instead: it goes from `RUNNING` to `SHUTTING_DOWN` and on to `TERMINATED`. See [Choose what a guest shutdown does](shutdown-behavior.md).
 - **Guest crash.** When the operating system crashes, such as on a kernel panic, the instance goes from `RUNNING` straight to `STOPPED`, with a `stateReason` saying it crashed. For the text, see [Status reasons](../reference/status-reasons.md#the-operating-system-crashed). Start it again the usual way.
 - **Machine failure.** When the platform can prove the machine under a running instance failed, it records the instance as `STOPPED` with a `stateReason` that says so. For details, see [When the machine under an instance fails](host-failure.md).
-- **Planned move.** When the platform moves an instance off a machine that needs maintenance, it stops the instance and starts it again on another machine. The instance passes through `STOPPING`, `STOPPED` and `PENDING` back to `RUNNING`, and `stateReason` stays empty. If the move is called off part-way, the instance stays `STOPPED`; start it yourself. For details, see [Planned moves](host-failure.md#planned-moves).
+- **Planned move.** When the platform moves an instance off a machine that needs maintenance, it moves it while it runs where it can, and the instance stays `RUNNING`. Otherwise it stops the instance and starts it again on another machine. The instance then passes through `STOPPING`, `STOPPED` and `PENDING` back to `RUNNING`, and `stateReason` stays empty. If the move is called off part-way, the instance stays `STOPPED`; start it yourself. For details, see [Planned moves](host-failure.md#planned-moves).
 - **A `FAILED` instance settles.** `FAILED` doesn't say whether the guest is running. If the platform later learns the answer, the instance moves on: to `RUNNING` when its host confirms the start after all, or to `STOPPED` when its host reports the guest gone or its machine is taken out of service. A machine that restarts leaves a `FAILED` instance `FAILED`; start or terminate it.
 
 ## Polling
