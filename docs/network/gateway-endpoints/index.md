@@ -6,7 +6,7 @@ page_type: overview
 parent: home
 nav_order: 37
 tags: [networking, vpc, security]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-14
 availability: preview
 ---
 
@@ -56,7 +56,7 @@ The route tables of the VPC that the endpoint is attached to. Each one shows a r
 The IPv4 address the service answers on in the region. It is the endpoint's `serviceAddress`, and it is an address of Origin Cloud's own, never one of your VPC's ranges.
 
 **Names**  
-In an attached subnet, the VPC's resolver answers the S3 endpoint's name, and every bucket's name below it, with the service address. See [How names resolve](how-it-works.md#how-names-resolve).
+In an attached subnet, the VPC's resolver answers the S3 endpoint's name, and every bucket's name below it, with the service address. See [How names resolve](how-it-works.md#how-names-resolve). A bucket's [static website](../../object-storage/website.md), `<bucket>.website.<region>.origincloud.zone`, resolves to the same address through the public answer, so its HTTPS requests from an attached subnet go through the endpoint too.
 
 ## What you can do
 

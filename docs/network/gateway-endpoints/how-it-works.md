@@ -7,7 +7,7 @@ page_type: concept
 parent: gateway-endpoints
 nav_order: 10
 tags: [networking, vpc, security]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-14
 availability: preview
 ---
 
@@ -85,7 +85,7 @@ Only a connection that meets all of these goes through:
 - it's IPv4;
 - it's from a subnet in a zone the endpoint's `zones` lists.
 
-Anything else to the service address goes the way it would without the endpoint, which today is nowhere: UDP, another port such as 80, IPv6, a subnet not attached, a VPC without an endpoint, and clients that reach the VPC over a [site-to-site VPN](../site-to-site-vpn/index.md). The endpoint opens no other address: nothing of the platform's own network is reachable through it.
+Anything else to the service address goes the way it would without the endpoint: UDP, another port such as 80, IPv6, a subnet not attached, a VPC without an endpoint, and clients that reach the VPC over a [site-to-site VPN](../site-to-site-vpn/index.md). From a subnet that reaches the internet, through a NAT gateway or a Floating IP, that is the service's public address over the internet: there, port 80 only redirects a bucket's [static website](../../object-storage/website.md) to HTTPS and answers any other name with `404`, and every other port answers nothing. From a subnet without internet access, it is nowhere. The endpoint opens no other address: nothing of the platform's own network is reachable through it.
 
 Detaching a route table or deleting the endpoint also stops the connections already open from the subnets it served, a transfer in progress included.
 

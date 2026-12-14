@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 23
 tags: [object-storage, buckets, security, api]
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-14
 availability: preview
 ---
 
@@ -18,7 +18,7 @@ A bucket can serve its objects as a static website, on a host of its own:
 https://<bucket>.website.<region>.origincloud.zone/
 ```
 
-The bucket shows this URL as `websiteUri` once it has a website. A website has two settings:
+In `eu-central1`, a bucket named `my-site` is served at `https://my-site.website.eu-central1.origincloud.zone/`. The bucket shows this URL as `websiteUri` once it has a website. The host is the region's: it serves the same site whichever zone answers. A website has two settings:
 
 | Setting | What it does |
 |---|---|
@@ -26,8 +26,6 @@ The bucket shows this URL as `websiteUri` once it has a website. A website has t
 | `errorDocument` | Optional. The object served, with status `404`, for a path whose object doesn't exist, such as `404.html`. Without it, a missing object is a plain `404`. |
 
 The site is served only while the bucket's [`publicAccess`](public-access.md) is `PUBLIC_READ`: every object in the bucket is public then, whether a page links to it or not. The site never lists the bucket's keys.
-
-> **Not yet served:** You can set and read a bucket's website today, but the website host doesn't serve sites yet. Serving comes in a later release of the preview; until then, the URL doesn't answer.
 
 > **Warning:** Until Origin Cloud's website domain is on the [Public Suffix List](https://publicsuffix.org/), a browser treats every site under `origincloud.zone`, yours and every other customer's, as one site. Don't rely on cookies, `localStorage` or other same-site isolation on a bucket website: another site under `origincloud.zone` may read or set them. A site that needs cookies, logins or same-site isolation should be served from a domain of its own. Custom domains for bucket websites aren't supported yet.
 
@@ -95,7 +93,47 @@ The response above is shortened. `requestId` is optional: a repeat with the same
 
 ## Step 4: Open the site
 
-Open the bucket's `websiteUri` in a browser, `https://<bucket>.website.eu-central1.origincloud.zone/`. It shows `index.html`; a path that doesn't exist shows `404.html` with status `404`.
+Open the bucket's `websiteUri` in a browser, `https://<bucket>.website.eu-central1.origincloud.zone/`. It shows `index.html`. A new site can take up to a minute after step 3 to answer.
+
+Or check it with `curl`, with no credentials:
+
+```sh
+SITE=https://<bucket>.website.eu-central1.origincloud.zone
+curl -sS "$SITE/"                                        # your index.html
+curl -sS -o /dev/null -w '%{http_code}\n' "$SITE/nope"   # 404, with 404.html as the body
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' \
+  "http://<bucket>.website.eu-central1.origincloud.zone/" # 301 to https://
+```
+
+The first prints the page you uploaded in step 1. The second prints `404`, and without `-o /dev/null` it prints your `404.html`. The third shows that plain HTTP is redirected to HTTPS.
+
+## How the site answers
+
+The path of the request picks the object:
+
+| Request | Served |
+|---|---|
+| `/` | The index document, `index.html` |
+| A path ending in `/`, such as `/docs/` | That folder's index document, `docs/index.html` |
+| Any other path, such as `/about.html` | The object with that key, `about.html` |
+| `/docs` (no slash) when `docs` doesn't exist but `docs/index.html` does | A `301` redirect to `/docs/` |
+| A key that doesn't exist | `404`, with the error document's body, or a plain page without one |
+
+Each object is served with the `Content-Type`, `Cache-Control` and `Content-Encoding` it was stored with, and with its `ETag` and `Last-Modified`, so a browser's cache and `Range` requests work. Query strings are ignored, and the site never lists the bucket's keys.
+
+Only `GET` and `HEAD` are served; any other method is answered `405`. Plain `http://` is answered with a `301` redirect to the same URL over `https://`.
+
+A bucket that is private, has no website or doesn't exist answers the same plain `404`, so nobody can tell which bucket names exist. A [blocked](blocked-buckets.md) bucket answers `403` with a page saying the site has been disabled.
+
+The website host serves sites only. To upload, list or manage objects, use the region's S3 endpoint, as in [Get started with Object Storage](getting-started.md); the website host doesn't answer the S3 API, and the S3 endpoint doesn't render pages.
+
+## From a VPC
+
+An instance in a VPC opens the site by the same URL. In a subnet whose route table is attached to a [gateway endpoint](../network/gateway-endpoints/index.md) for Object Storage, the request travels through the endpoint, as S3 requests do, and its traffic out of Object Storage isn't billed as egress. Plain `http://` isn't carried by the endpoint: from a VPC with a way to the internet, it gets the same redirect to `https://`.
+
+## What it costs
+
+Every request a site serves is billed to the bucket's project as a read request, and the bytes it sends to the internet as egress, as for any [public download](public-access.md); see [Pricing](index.md#pricing). Requests through a VPC gateway endpoint send no billable egress. A name that serves no site bills nothing. Your project's spend limit bounds what a busy site can cost.
 
 ## Stop serving the site
 
