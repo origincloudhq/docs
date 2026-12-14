@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, object-storage, buckets]
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-14
 availability: preview
 ---
 
@@ -27,10 +27,11 @@ A bucket of another organization answers S3's `AccessDenied`, the same answer as
 
 ## Endpoints
 
-Object Storage has two endpoints:
+Object Storage has three endpoints:
 
 - **The bucket API**, `https://objectstorage.origincloudapis.eu` (regional name `https://objectstorage.eu-central1.origincloudapis.eu`), creates, lists and deletes buckets and switches a bucket's HMAC key access and public access. It's an Origin Cloud REST API like every other, reachable from the internet and authenticated with your Origin Cloud token.
 - **The S3 endpoint**, `objectstorage.<region>.origincloud.zone`, serves the objects in the buckets to S3-compatible tools.
+- **The website host**, `<bucket>.website.<region>.origincloud.zone`, serves a public bucket as a static website to browsers. See [Host a static website](website.md).
 
 ## Reaching the S3 endpoint
 

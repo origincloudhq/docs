@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 90
 tags: [reference, object-storage, api, errors]
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-14
 availability: preview
 ---
 
@@ -23,7 +23,7 @@ Each region has one S3 endpoint. It speaks the Amazon S3 REST API for the operat
 
 - **Path-style** requests name the bucket in the path: `https://objectstorage.eu-central1.origincloud.zone/<bucket>/<key>`.
 - **Virtual-hosted** requests name it in the host: `https://<bucket>.objectstorage.eu-central1.origincloud.zone/<key>`. A bucket name with a dot is reachable path-style only.
-- The endpoint is reachable from the internet over IPv4, on HTTPS (TCP port 443) only: it has no IPv6 address, and it doesn't answer plain HTTP on port 80. The endpoint's name and every bucket's name below it resolve to one address.
+- The endpoint is reachable from the internet over IPv4, on HTTPS (TCP port 443) only: it has no IPv6 address, and it never serves S3 over plain HTTP. A request to port 80 gets `404` and is never redirected. Use `https://` endpoint URLs. The endpoint's name and every bucket's name below it resolve to one address.
 - From a VPC, the subnets whose route tables are attached to a gateway endpoint for Object Storage reach the same address inside the region, without internet access. Any other subnet reaches it the way it reaches the internet, through a NAT gateway or an instance's Floating IP, and that traffic is billed as VPC egress and ingress. See [Gateway endpoints](../network/gateway-endpoints/index.md).
 - Each client address may hold up to 256 connections open to the endpoint at once and open up to 50 new ones a second, with short bursts of up to 200. A connection beyond that isn't accepted, and the client retries it. Many clients behind one address, such as a NAT gateway or a CI provider, share these limits.
 - Every bucket host shares one site, in a browser's sense, with every other name under `origincloud.zone`, other customers' buckets and load balancers included. Don't rely on cookies or the browser's same-site rules to keep a bucket's content apart from them; to serve content to browsers under a site of its own, put it behind a domain of yours.
