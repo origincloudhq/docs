@@ -47,7 +47,7 @@ flowchart LR
 
 ## Step 1: Upload your pages
 
-Upload the index document, and any other pages, with the content type a browser should see. The site serves each object with the `Content-Type` it was stored with:
+Upload the index document and any other pages. Set the content type a browser should see when you can; a page uploaded without one is still shown, because the site serves it with the type its extension implies (see [Content types](#content-types)):
 
 ```sh
 echo '<!doctype html><title>Hello</title><h1>Hello, origin</h1>' > index.html
@@ -119,7 +119,32 @@ The path of the request picks the object:
 | `/docs` (no slash) when `docs` doesn't exist but `docs/index.html` does | A `301` redirect to `/docs/` |
 | A key that doesn't exist | `404`, with the error document's body, or a plain page without one |
 
-Each object is served with the `Content-Type`, `Cache-Control` and `Content-Encoding` it was stored with, and with its `ETag` and `Last-Modified`, so a browser's cache and `Range` requests work. Query strings are ignored, and the site never lists the bucket's keys.
+Each object is served with the `Content-Type` ([below](#content-types)), `Cache-Control`, `Content-Encoding` and `Content-Disposition` it was stored with, and with its `ETag` and `Last-Modified`, so a browser's cache and `Range` requests work. Every answer carries `X-Content-Type-Options: nosniff`: a browser uses the type the site sends and never guesses one. Query strings are ignored, and the site never lists the bucket's keys.
+
+To have a browser download an object instead of showing it, store it with `Content-Disposition: attachment`, for example `aws --profile origin s3 cp report.html s3://<bucket>/report.html --content-disposition attachment`. The error document is always shown: its `Content-Disposition` isn't served.
+
+### Content types
+
+Many upload tools, such as `aws s3api put-object`, `curl` and most SDKs, send no content type, and the object is then stored as `binary/octet-stream`. When an object's stored type is missing, `binary/octet-stream` or `application/octet-stream`, the site serves it with the type of its key's extension, ignoring case. The key is the one actually served: `/` and `/docs/` get the index document's type, and a missing page gets the error document's.
+
+| Extension | Served as |
+|---|---|
+| `html`, `htm` | `text/html; charset=utf-8` |
+| `css` | `text/css; charset=utf-8` |
+| `js`, `mjs` | `text/javascript; charset=utf-8` |
+| `json` | `application/json` |
+| `txt` | `text/plain; charset=utf-8` |
+| `xml` | `application/xml` |
+| `svg` | `image/svg+xml` |
+| `png`, `jpg`, `jpeg`, `gif`, `webp`, `avif` | `image/png`, `image/jpeg`, `image/gif`, `image/webp`, `image/avif` |
+| `ico` | `image/x-icon` |
+| `woff`, `woff2` | `font/woff`, `font/woff2` |
+| `pdf` | `application/pdf` |
+| `wasm` | `application/wasm` |
+| `webmanifest` | `application/manifest+json` |
+| `mp4` | `video/mp4` |
+
+Any other extension keeps the stored type. Any other stored type is served as it is: an `.html` object stored as `text/plain` is shown as text. Only the website does this; the S3 endpoint always answers with the stored type. Unlike AWS S3 website hosting, which serves the stored type as it is, a page here is shown even when its upload set no type; a site that relied on a typeless `.html` being downloaded should store it with `Content-Disposition: attachment` instead.
 
 Only `GET` and `HEAD` are served; any other method is answered `405`. Plain `http://` is answered with a `301` redirect to the same URL over `https://`.
 
