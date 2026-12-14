@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 15
 tags: [iam, roles, security]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-14
 ---
 
 # Service agents
@@ -22,6 +22,7 @@ A service agent is the identity one of the platform's own services acts as in yo
 | `//iam.origincloudapis.eu/serviceAgents/secretmanager` | [Secret Manager](../secret-manager/index.md). It creates a key the platform manages in each project and region where you store secrets, the [default Secret Manager key](../secret-manager/encryption.md#the-default-secret-manager-key), encrypts each secret version's data key with it, and decrypts that data key when a secret is read, on the keys the platform manages only. | [`roles/kms.secret-keys-agent`](roles.md#roleskmssecret-keys-agent), org-wide |
 | `//iam.origincloudapis.eu/serviceAgents/network` | Network, for site-to-site VPN, which isn't available yet. Once it is, it creates a key the platform manages in each project where you have VPN connections, encrypts each connection's preshared key and private key under a data key generated with it, decrypts that data key only to hand the keys, encrypted again, to the host that runs the connection's tunnel, and retires the encryption context of a deleted connection's key material, or of the key material a rotation replaced, on the keys the platform manages only. | [`roles/kms.vpn-keys-agent`](roles.md#roleskmsvpn-keys-agent), org-wide |
 | `//iam.origincloudapis.eu/serviceAgents/objectstorage` | [Object storage](../object-storage/index.md), for encrypting objects. It creates a key the platform manages in each project and region where you have buckets, generates a data key for each bucket with it, and retires a deleted bucket's encryption context once the bucket's name is released. Once object encryption is available, it decrypts a bucket's data key to encrypt and decrypt the bucket's objects. On the keys the platform manages only. | [`roles/kms.objectstorage-keys-agent`](roles.md#roleskmsobjectstorage-keys-agent), org-wide |
+| `//iam.origincloudapis.eu/serviceAgents/kubernetes` | Managed Kubernetes. It makes each cluster's API endpoint (a network load balancer, its floating IP, security group and target group) in the platform's own project, never in yours. | None. The platform binds [`roles/network.cluster-endpoints-agent`](roles.md#rolesnetworkcluster-endpoints-agent) on its own project only |
 
 A service agent's full name is `//iam.origincloudapis.eu/serviceAgents/<name>`, such as `//iam.origincloudapis.eu/serviceAgents/compute`. The REST API and the `origin iam` commands take and show a service agent by its full name only. A name the platform has no service agent for is refused with `BAD_REQUEST`.
 
@@ -50,7 +51,7 @@ Object storage's binding of `roles/kms.objectstorage-keys-agent` works the same 
 
 Whatever roles a service agent holds, the KMS lets it read, use and change only the keys the platform manages for your projects, and make, renew or delete grants only on those keys too (compute's agent excepted for grants, which it makes on the keys of the volumes you attach). On a key of your own, its request is refused with `FORBIDDEN`, and a use, change or grant is recorded in the audit log with reason `not_platform_managed`.
 
-A service agent can hold only the roles its service needs: compute only `roles/kms.grant-delegate`, storage only `roles/kms.grant-issuer` and `roles/kms.volume-keys-agent`, Secret Manager only `roles/kms.secret-keys-agent`, network only `roles/kms.vpn-keys-agent`, object storage only `roles/kms.objectstorage-keys-agent`. A binding of any other role to a service agent is refused with `BAD_REQUEST`, so a service agent never becomes a way to do what your own bindings don't allow.
+A service agent can hold only the roles its service needs: compute only `roles/kms.grant-delegate`, storage only `roles/kms.grant-issuer` and `roles/kms.volume-keys-agent`, Secret Manager only `roles/kms.secret-keys-agent`, network only `roles/kms.vpn-keys-agent`, object storage only `roles/kms.objectstorage-keys-agent`, and the Kubernetes service only `roles/network.cluster-endpoints-agent`. A binding of any other role to a service agent is refused with `BAD_REQUEST`, so a service agent never becomes a way to do what your own bindings don't allow.
 
 ## In the audit log
 

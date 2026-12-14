@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-14
 ---
 
 # Built-in roles
@@ -30,6 +30,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/dns.editor`](#rolesdnseditor) | DNS Editor | A program that keeps DNS records in step, such as external-dns: a project's record sets; no zones created or deleted |
 | [`roles/pvs.csi-driver`](#rolespvscsi-driver) | PVS CSI Driver | A Kubernetes cluster's CSI driver: a project's volumes and snapshots, and attaching volumes to its instances |
 | [`roles/compute.cloud-controller`](#rolescomputecloud-controller) | Compute Cloud Controller | A Kubernetes cluster's cloud controller manager: a project's network load balancers and floating IPs, and tagging its instances |
+| [`roles/network.cluster-endpoints-agent`](#rolesnetworkcluster-endpoints-agent) | Network Cluster Endpoints Agent | The platform's Kubernetes service: the network load balancers, floating IPs, security groups and target groups of its clusters' endpoints; nothing listed |
 | [`roles/pvs.image-importer`](#rolespvsimage-importer) | PVS Image Importer | A program that turns a disk image into a protected snapshot; nothing in compute |
 | [`roles/kms.admin`](#roleskmsadmin) | KMS Admin | Managing a project's KMS keys, without using them or making grants |
 | [`roles/kms.viewer`](#roleskmsviewer) | KMS Viewer | Reading a project's KMS keys, public keys and grants |
@@ -253,6 +254,21 @@ It can't launch, start, stop or terminate an instance. Because `compute.instance
 | `network.network_load_balancer` | `get`, `list`, `create`, `update`, `delete` |
 | `network.subnet` | `get`, `list` |
 | `network.target_group` | `get`, `list`, `create`, `update`, `delete` |
+
+## roles/network.cluster-endpoints-agent
+
+For the platform's Kubernetes service, which makes each managed cluster's API endpoint in the platform's own project. The platform binds it to the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, on that project only; see [Service agents](service-agents.md). It is the only role that agent can hold.
+
+It creates, reads, changes and deletes network load balancers (a listener and a security group association are changed with their load balancer's `update`) and security groups (a rule is changed with its group's `update`), and creates, reads and deletes target groups and floating IPs. An operation is read with its resource's `get`. It can't list anything, nor read or change a VPC, subnet, network interface or instance.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `network.floating_ip` | `get`, `create`, `delete` |
+| `network.network_load_balancer` | `get`, `create`, `update`, `delete` |
+| `network.security_group` | `get`, `create`, `update`, `delete` |
+| `network.target_group` | `get`, `create`, `delete` |
 
 ## roles/pvs.image-importer
 
