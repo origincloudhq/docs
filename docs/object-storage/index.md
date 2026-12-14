@@ -78,7 +78,7 @@ Stored data is billed by the hour: once an hour, Origin Cloud reads how many byt
 Requests and egress are billed per bucket, per hour:
 
 - A request is billed once Object Storage accepted it and the bucket answered it, including an answer such as `NoSuchKey` or a failed precondition. A request refused for its credential or its permissions, to a bucket that doesn't exist or is blocked, or that failed with a server error (`5xx`) isn't billed.
-- Listing your buckets (`ListBuckets`) isn't billed.
+- Listing your buckets (`ListBuckets`) and asking a bucket's region (`GetBucketLocation`) aren't billed.
 - A copy is billed once, on the bucket it copies to.
 - Egress is the data in the answers sent to clients on the internet. Downloads by your instances through a VPC's [gateway endpoint](../network/gateway-endpoints/index.md) aren't billed as egress, though their requests are billed as any other. Data you upload isn't billed as egress.
 

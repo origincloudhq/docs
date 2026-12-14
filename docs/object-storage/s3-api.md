@@ -34,7 +34,8 @@ Each region has one S3 endpoint. It speaks the Amazon S3 REST API for the operat
 | Operation | Notes |
 |---|---|
 | `ListBuckets` | The buckets in the region of the projects where you may list buckets: a service account's own organization's; with your own login's token, every organization's |
-| `ListObjectsV2` | `ListObjects` (version 1) isn't served |
+| `ListObjectsV2`, `ListObjects` | `ListObjects` is version 1 of the listing, which older SDKs and tools send by default |
+| `GetBucketLocation` | Answers the bucket's region, `eu-central1`. Clients such as minio-go ask it before their first request on a bucket when no region is configured |
 | `GetObject` | Ranged reads included |
 | `HeadObject` | |
 | `PutObject` | |
@@ -72,7 +73,8 @@ Access is decided by Origin Cloud IAM roles alone; there are no bucket policies 
 | `PutObject`, `CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload`, `PutObjectTagging`, `DeleteObjectTagging` | `objectstorage.object.create` |
 | `CopyObject`, `UploadPartCopy` | `objectstorage.object.create` on the target bucket and `objectstorage.object.read` on the source bucket |
 | `DeleteObject`, `AbortMultipartUpload` | `objectstorage.object.delete` |
-| `ListObjectsV2`, `ListParts` | `objectstorage.object.list` |
+| `ListObjectsV2`, `ListObjects`, `ListParts` | `objectstorage.object.list` |
+| `GetBucketLocation` | `objectstorage.object.list`: whoever may list a bucket's objects may learn its region |
 | `GetBucketVersioning` | `objectstorage.bucket.get_versioning` |
 | `PutBucketVersioning` | `objectstorage.bucket.set_versioning` |
 | `GetBucketLifecycleConfiguration` | `objectstorage.bucket.get_lifecycle` |
