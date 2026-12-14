@@ -83,6 +83,7 @@ The security token service answers at `https://sts.origincloudapis.eu`. It's a p
 
 The same exchange is an OAuth 2.0 token exchange request (RFC 8693) at `POST /v1/token`, for OAuth clients: the form fields `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`, `subject_token` and `subject_token_type=urn:ietf:params:oauth:token-type:jwt`, optionally `requested_token_lifetime` in seconds and `audience`, as above; an audience it issues no token for is answered `invalid_target`. [Authenticate from GitHub Actions](../github-actions.md#exchange-the-token-yourself) shows it with curl.
 
+
 ### Service account keys
 
 An `EXTERNAL` service account exchanges an assertion signed with one of its [keys](#rest-api) for its access token with an OAuth 2.0 JWT bearer grant (RFC 7523) at `POST /v1/token`: the form fields `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer` and `assertion`, optionally `requested_token_lifetime` in seconds and `audience`, as for `AssumeServiceAccount`.
