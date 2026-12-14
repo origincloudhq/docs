@@ -8,7 +8,7 @@ parent: access
 nav_order: 30
 tags: [cli, getting-started]
 related: [access-cli, access-api]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-14
 ---
 
 # Use Origin Cloud from an AI agent
@@ -45,6 +45,7 @@ For Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and Claude Desktop, `
    |---|---|
    | `--read-only` | Serves only the tools that change nothing: reads, and waiting for operations. |
    | `--toolsets pvs,location` | Serves only the named services' tools. The toolsets are `billing`, `compute`, `dns`, `iam`, `kms`, `location`, `network`, `observability`, `pvs`, `resourcemanager`, `secretmanager` and `support`, named like the CLI's command groups. |
+
 
 3. Verify the connection: ask the agent which zones Origin Cloud has. It answers by calling the `location_list_zones` tool.
 

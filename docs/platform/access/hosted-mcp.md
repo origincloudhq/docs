@@ -8,7 +8,7 @@ parent: access
 nav_order: 32
 tags: [getting-started]
 related: [access-mcp, access-coding-agents]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-14
 ---
 
 # Connect an MCP client to Origin Cloud
@@ -124,7 +124,7 @@ Options are query parameters of the URL, since many clients take nothing but a U
 
 | Parameter | Effect | Default |
 |---|---|---|
-| `toolsets=pvs,compute` | Serves only the named services' tools, comma-separated. The toolsets are those of [`origin mcp serve`](mcp.md#connect-the-agent). | Every toolset |
+| `toolsets=pvs,compute` | Serves only the named services' tools, comma-separated. The toolsets are those of [`origin mcp serve`](mcp.md#connect-the-agent), and `kubernetes`, Managed Kubernetes's clusters and node pools. | Every toolset |
 | `read_only=true` | Serves only the tools that change nothing: reads, and waiting for operations. | `false` |
 
 For example, an agent that only looks at volumes and instances:
