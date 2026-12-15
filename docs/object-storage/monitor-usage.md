@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 28
 tags: [object-storage, buckets, observability, metrics, api]
-last_reviewed: 2026-12-10
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Monitor a bucket's usage
@@ -210,7 +209,7 @@ Billing and the metric count the stored bytes in different ways:
 
 While the bucket's size doesn't change during the hour, the two agree. When it changes, they differ by at most the change in GiB within that hour: the most minus the fewest GiB the bucket held, including at the hour's end. For example, 100 GiB uploaded at 12:58 is billed as 100 GiB-hours for 12:00 to 13:00, but adds only about 0 GiB to that hour's average. The next hour bills and averages it the same, so a size that stays put for an hour or more after a change agrees again. Over a month, the bill and the metric differ by at most the sum of those hourly changes, and usually much less.
 
-During the preview, requests and egress aren't billed yet: only stored data is.
+Stored data, requests and egress are all billed. For the prices, see [Pricing](index.md#pricing).
 
 ## Costs
 

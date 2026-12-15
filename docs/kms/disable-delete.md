@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 70
 tags: [kms, api]
-last_reviewed: 2026-11-25
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Disable, delete and restore a key

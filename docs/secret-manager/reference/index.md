@@ -7,8 +7,7 @@ page_type: reference
 parent: home
 nav_order: 100
 tags: [secret-manager, reference, api]
-last_reviewed: 2026-11-30
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Secret Manager reference

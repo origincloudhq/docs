@@ -6,8 +6,7 @@ page_type: concept
 parent: home
 nav_order: 10
 tags: [kms, encryption]
-last_reviewed: 2026-12-09
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Keys and versions

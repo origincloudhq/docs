@@ -6,8 +6,7 @@ page_type: overview
 parent: home
 nav_order: 37
 tags: [networking, vpc, security]
-last_reviewed: 2026-12-14
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Gateway endpoints

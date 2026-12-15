@@ -7,8 +7,7 @@ page_type: tutorial
 parent: home
 nav_order: 10
 tags: [getting-started, object-storage, buckets, service-accounts, api]
-last_reviewed: 2026-12-09
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Get started with Object Storage

@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 90
 tags: [secret-manager, secrets, api]
-last_reviewed: 2026-11-27
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Delete and restore a secret

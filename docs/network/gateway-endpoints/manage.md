@@ -7,8 +7,7 @@ page_type: task
 parent: gateway-endpoints
 nav_order: 20
 tags: [networking, vpc, api]
-last_reviewed: 2026-12-08
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Create and manage a gateway endpoint

@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 70
 tags: [secret-manager, instances, service-accounts, api]
-last_reviewed: 2026-11-30
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Read a secret from an instance

@@ -7,15 +7,12 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, kms, encryption]
-last_reviewed: 2026-12-09
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # What is Origin Cloud KMS?
 
 The Key Management Service (KMS) keeps keys for you and uses them on your behalf. You create a key, then ask the KMS to encrypt, decrypt or sign with it. The key's material never leaves the platform: you never see it, store it or rotate it by hand, and every use of it is recorded in your organization's audit log.
-
-> **Note:** The KMS is a preview (`v1beta1`): names and fields may still change.
 
 The following diagram shows how the parts relate.
 

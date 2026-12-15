@@ -7,15 +7,12 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, object-storage, buckets]
-last_reviewed: 2026-12-14
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # What is Origin Cloud Object Storage?
 
 Object Storage keeps files, such as backups, exports and logs, as objects in buckets. A bucket belongs to a project and a region, and S3-compatible tools address it by its name alone, so a bucket's name is unique among all buckets of its region.
-
-> **Note:** Object Storage is a preview (`v1beta1`): names and fields may still change.
 
 Who may do what with a bucket is decided by Origin Cloud IAM, with the same roles and role bindings as every other resource. See [Roles](../iam/roles.md#rolesobjectstorageadmin).
 

@@ -7,8 +7,7 @@ page_type: concept
 parent: gateway-endpoints
 nav_order: 10
 tags: [networking, vpc, security]
-last_reviewed: 2026-12-14
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # How gateway endpoints work

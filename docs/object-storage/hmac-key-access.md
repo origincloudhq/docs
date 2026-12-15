@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 20
 tags: [object-storage, buckets, security, api]
-last_reviewed: 2026-12-10
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Allow or deny HMAC keys on a bucket

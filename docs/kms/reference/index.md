@@ -7,8 +7,7 @@ page_type: reference
 parent: home
 nav_order: 80
 tags: [kms, reference, api]
-last_reviewed: 2026-12-09
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # KMS reference

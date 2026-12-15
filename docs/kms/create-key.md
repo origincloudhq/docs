@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 20
 tags: [kms, api]
-last_reviewed: 2026-11-15
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Create a key

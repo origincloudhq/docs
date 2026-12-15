@@ -6,8 +6,7 @@ page_type: concept
 parent: home
 nav_order: 30
 tags: [object-storage, buckets, security]
-last_reviewed: 2026-12-10
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Blocked buckets

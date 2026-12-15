@@ -6,8 +6,7 @@ page_type: concept
 parent: home
 nav_order: 30
 tags: [secret-manager, iam, roles]
-last_reviewed: 2026-11-27
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Access to secrets
