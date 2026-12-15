@@ -37,7 +37,7 @@ Each region has one S3 endpoint. It speaks the Amazon S3 REST API for the operat
 | `GetBucketLocation` | Answers the bucket's region, `eu-central1`. Clients such as minio-go ask it before their first request on a bucket when no region is configured |
 | `GetObject` | Ranged reads included |
 | `HeadObject` | |
-| `PutObject` | |
+| `PutObject` | `If-None-Match: *` refuses to overwrite an existing object, with `412 PreconditionFailed`, only on a bucket without versioning. On a bucket with versioning on, the request overwrites the object. A tool that uses the header as a lock, such as Terraform's S3 backend with `use_lockfile`, needs a bucket without versioning |
 | `CopyObject` | Within the region, between buckets you may read from and write to. The source is at most 5 GiB: copy a larger object as a multipart upload of `UploadPartCopy` parts, as the AWS CLI's `aws s3 cp` does on its own |
 | `DeleteObject` | `DeleteObjects` (a batch) isn't served |
 | `CreateMultipartUpload`, `UploadPart`, `UploadPartCopy`, `CompleteMultipartUpload`, `AbortMultipartUpload`, `ListParts` | A part copied with `UploadPartCopy` is at most 5 GiB |
@@ -141,4 +141,4 @@ Errors are S3's XML error documents. Every answer carries a request ID in `x-amz
 | `SlowDown` | 503 | The endpoint is busy; retry after a pause |
 
 
-Errors about objects, such as `NoSuchKey`, `NoSuchUpload`, `InvalidRange` and a copy's `PreconditionFailed`, are S3's, with S3's meaning.
+Errors about objects, such as `NoSuchKey`, `NoSuchUpload`, `InvalidRange` and a copy's or a conditional upload's `PreconditionFailed`, are S3's, with S3's meaning.
