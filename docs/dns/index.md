@@ -7,15 +7,12 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, dns, networking]
-last_reviewed: 2026-11-25
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # What is Origin Cloud DNS?
 
 DNS answers the names of your own domains. You create a hosted zone for a domain, such as `example.com`, and fill it with record sets: the addresses, mail exchangers, text and other records its names answer with. A public zone is answered on the internet by Origin Cloud's name servers. A private zone is answered only inside the VPCs you attach it to.
-
-> **Note:** DNS is a preview (`v1beta1`): names and fields may still change.
 
 The following diagram shows how the parts relate.
 
