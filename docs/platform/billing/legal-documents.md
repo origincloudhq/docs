@@ -7,15 +7,12 @@ page_type: concept
 parent: billing
 nav_order: 25
 tags: [billing, legal]
-availability: preview
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-15
 ---
 
 # Legal documents and acceptance
 
-> **Preview.** The documents are still being published. Until the first version of a document is published, nothing needs accepting and sign-up asks for no acceptance. Field and method names may change while the billing API is `v1beta1`.
-
-Origin Cloud's contract with your organization is made of four documents your billing account accepts: the **Terms of Service** (`terms`), the **Data Processing Agreement** (`dpa`), the **Service Level Agreement** (`sla`) and the **Acceptable Use Policy** (`aup`). Five more are published beside them and are never accepted: the sub-processor list (`subprocessors`), the technical and organisational measures (`toms`), the privacy policy (`privacy`), the switching and export information (`switching`) and the shared responsibility model (`shared-responsibility`).
+Origin Cloud's contract with your organization is made of four documents your billing account accepts: the **Terms of Service** (`terms`), the **Data Processing Agreement** (`dpa`), the **Service Level Agreement** (`sla`) and the **Acceptable Use Policy** (`aup`). Five more are never accepted: the sub-processor list (`subprocessors`), the technical and organisational measures (`toms`), the privacy policy (`privacy`), the switching and export information (`switching`) and the shared responsibility model (`shared-responsibility`).
 
 The billing account is the legal entity that accepts. Each billing account accepts for itself, so an organization with several billing accounts accepts once per account.
 
@@ -30,7 +27,7 @@ Every published version of a document keeps a fixed name, such as `legalDocument
   - `NOTICE` is announced and never accepted, such as a new sub-processor, at least 30 days ahead.
   - `EDITORIAL` corrects wording and asks nothing of you.
 
-Read the documents without an access token with `ListLegalDocuments` and `GetLegalDocumentVersion`, and download a version as a PDF with `DownloadLegalDocumentVersion`. See the [billing REST API](rest-api.md).
+Read the documents without an access token with `ListLegalDocuments` and `GetLegalDocumentVersion`, and download a version as a PDF with `DownloadLegalDocumentVersion`. See the [billing REST API](rest-api.md). The billing API is a preview (`v1beta1`): names and fields may still change.
 
 ## When you accept
 
@@ -45,7 +42,7 @@ flowchart LR
   blocking -->|accepted| accepted
 ```
 
-**At sign-up.** Once a version is in force, creating a billing account must accept every version in force of the four documents, and confirm that you act as a business. `CreateBillingAccount` takes this as `acceptedLegalDocuments`, the versions with their `sha256`, plus `actsAsBusiness: true`. A request that leaves out a version in force, or names one with the wrong `sha256`, fails naming the field and creates nothing. An organization created with the resource manager's `CreateOrganization` accepts nothing; its billing account then has the versions in force as requirements.
+**At sign-up.** Creating a billing account must accept the version in force of each document you accept, and confirm that you act as a business. A document with no published version yet needs no acceptance and is left out of `ListLegalDocuments`, which lists the published documents with their `currentVersion` and `acceptanceRequired`: read it to see which versions to accept. `CreateBillingAccount` takes this as `acceptedLegalDocuments`, the versions with their `sha256`, plus `actsAsBusiness: true`. A request that leaves out a version in force, or names one with the wrong `sha256`, fails naming the field and creates nothing. An organization created with the resource manager's `CreateOrganization` accepts nothing; its billing account then has the versions in force as requirements.
 
 **When a document changes.** `QueryLegalRequirements` lists the versions a billing account has yet to accept: the version in force, if it isn't accepted, and every material version announced after it. Accept them with `AcceptLegalDocuments`, naming each version with the `sha256` of the text you showed. Accepting a newer version also covers the ones before it. An editorial version is never required.
 
