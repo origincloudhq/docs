@@ -72,7 +72,7 @@ Reading a billing account's requirements and acceptances needs `admin.billing_ac
 
 - the version and its `sha256`;
 - who accepted, and when;
-- how the acceptance came about: `SIGNUP`, `CHANGE`, or `MIGRATION` for an account that existed before the document was published;
+- how the acceptance came about: `CHANGE` when the account had accepted another version of the document before; otherwise `SIGNUP` for an account created on or after the day the document's first version took effect, or `MIGRATION` for one created before it;
 - the legal entity as it was then: the organization's name, the billing address and the VAT identification number.
 
 An acceptance never changes. It is kept after the billing account and the organization are deleted.
