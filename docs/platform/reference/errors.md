@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [errors, reference, api]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 ---
 
 # Error codes
@@ -159,7 +159,7 @@ The codes below are ordered the same way: refusals first, then faults.
 
 ## LEGAL_ACCEPTANCE_REQUIRED
 
-**Meaning:** The request would create or grow something that costs money, and the project's billing account hasn't accepted a version of Origin Cloud's legal documents that is in force. Nothing about the request is wrong, and resources that already run are not affected. The message is `this project's billing account has not accepted the current version of Origin Cloud's legal documents - accept them to create billable resources; running resources are not affected`.
+**Meaning:** The request would create or grow something that costs money, and the project's billing account hasn't accepted a version of Origin Cloud's legal documents that is in force. Nothing about the request is wrong, and resources that already run are not affected. [Legal documents and acceptance](../billing/legal-documents.md#while-a-requirement-blocks) lists every request that is refused this way. The message is `this project's billing account has not accepted the current version of Origin Cloud's legal documents - accept them to create billable resources; running resources are not affected`.
 
 **Common causes:**
 

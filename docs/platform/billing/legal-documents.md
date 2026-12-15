@@ -58,7 +58,16 @@ The email goes to the billing account's invoice address and to the verified emai
 
 ## While a requirement blocks
 
-While a billing account has a blocking requirement, its projects can't create or grow anything billable: launching an instance, creating, importing or growing a volume, creating a snapshot, allocating a Floating IP, creating a NAT gateway or a hosted zone. Each is refused with [`LEGAL_ACCEPTANCE_REQUIRED`](../reference/errors.md#legal_acceptance_required) and creates nothing. Resources that already run keep running, and you can still change, stop and delete them.
+While a billing account has a blocking requirement, its projects can't create or grow anything billable. These requests are refused with [`LEGAL_ACCEPTANCE_REQUIRED`](../reference/errors.md#legal_acceptance_required) and create nothing:
+
+- **Compute:** launching an instance; creating a health check, or changing one's `interval` from `30s` to `10s`.
+- **Persistent volumes:** creating, importing or growing a volume; creating a snapshot.
+- **Network:** allocating a Floating IP, including the public address an instance gets on a subnet that assigns one; creating a NAT gateway, a network load balancer, a target group, a VPN gateway or a VPN connection.
+- **DNS:** creating a hosted zone.
+- **Object storage:** creating a bucket.
+- **Kubernetes:** creating a cluster or a node pool, or raising a node pool's node count.
+
+Everything else goes on as before. Resources that already run keep running, and you can still change, stop and delete them.
 
 The refusal starts within minutes of midnight at the start of the day the version takes effect, in Germany's time zone. It ends as soon as `AcceptLegalDocuments` records the acceptance.
 
