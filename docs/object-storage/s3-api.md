@@ -7,8 +7,7 @@ page_type: reference
 parent: home
 nav_order: 90
 tags: [reference, object-storage, api, errors]
-last_reviewed: 2026-12-14
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # S3 API reference

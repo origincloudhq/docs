@@ -7,8 +7,7 @@ page_type: task
 parent: home
 nav_order: 51
 tags: [iam, service-accounts, security, api]
-last_reviewed: 2026-12-10
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Manage HMAC keys for S3 clients

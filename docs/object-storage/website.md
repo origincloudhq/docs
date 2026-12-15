@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 23
 tags: [object-storage, buckets, security, api]
-last_reviewed: 2026-12-14
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Host a static website

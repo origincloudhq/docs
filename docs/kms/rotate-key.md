@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 60
 tags: [kms, api]
-last_reviewed: 2026-11-13
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Rotate a key

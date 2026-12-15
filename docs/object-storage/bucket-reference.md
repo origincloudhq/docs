@@ -6,8 +6,7 @@ page_type: reference
 parent: home
 nav_order: 80
 tags: [object-storage, buckets, reference]
-last_reviewed: 2026-12-12
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Bucket resource reference

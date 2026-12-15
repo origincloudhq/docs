@@ -7,8 +7,7 @@ page_type: task
 parent: home
 nav_order: 16
 tags: [object-storage, api, security, cli]
-last_reviewed: 2026-12-10
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Use the S3 endpoint with your Origin Cloud login

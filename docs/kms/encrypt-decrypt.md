@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 30
 tags: [kms, encryption, api]
-last_reviewed: 2026-11-15
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Encrypt and decrypt data

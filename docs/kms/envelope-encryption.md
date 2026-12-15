@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 40
 tags: [kms, encryption, api]
-last_reviewed: 2026-11-13
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Encrypt large data with a data key

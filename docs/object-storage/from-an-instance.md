@@ -8,8 +8,7 @@ parent: home
 nav_order: 15
 tags: [object-storage, compute, instances, iam, service-accounts]
 related: [getting-started, s3-api]
-last_reviewed: 2026-12-10
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Use Object Storage from an instance without keys

@@ -6,8 +6,7 @@ page_type: task
 parent: home
 nav_order: 25
 tags: [object-storage, buckets, api]
-last_reviewed: 2026-12-14
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Delete a bucket

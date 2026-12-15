@@ -7,8 +7,7 @@ page_type: troubleshooting
 parent: home
 nav_order: 110
 tags: [secret-manager, troubleshooting]
-last_reviewed: 2026-11-27
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Troubleshoot Secret Manager

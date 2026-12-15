@@ -6,8 +6,7 @@ page_type: concept
 parent: home
 nav_order: 10
 tags: [secret-manager, secrets]
-last_reviewed: 2026-11-27
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # Secrets and versions
