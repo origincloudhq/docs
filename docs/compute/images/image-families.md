@@ -7,7 +7,7 @@ parent: images
 nav_order: 10
 tags: [compute, images]
 related: [images, instances-launch]
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-15
 ---
 
 # Image families
@@ -56,24 +56,29 @@ An obsolete image only stops new launches. Instances already launched from it ke
 
 ## Family metadata
 
-Read the families with the `imageFamilies` query or with the CLI:
+Read the families with the API's `ListImageFamilies` (`GET /v1beta1/imageFamilies`) or with the CLI:
 
 ```sh
 origin compute list-image-families
 ```
 
-The table names the fields as the `imageFamilies` query returns them. `list-image-families` prints the family's id as the last segment of its `name`, such as `imageFamilies/ubuntu-22-04-minimal`, `supportEndsAt` as `supportEndTime`, and also `available`, whether you can launch from the family right now.
+The list comes in the order the platform offers the families, which isn't alphabetical. Each family carries:
 
 | Field | Meaning |
 |---|---|
-| `slug` | The name to pass as `imageFamily`, for example `ubuntu-22-04-minimal`. |
+| `name` | The family's name, `imageFamilies/<family-id>`, for example `imageFamilies/ubuntu-22-04-minimal`. Launch with its full name, as above. |
+| `displayName` | A short name to show for the family, for example `ubuntu 22.04`. |
+| `description` | A human-readable description. |
 | `vendor` | Who publishes the upstream release, for example `Canonical`. |
 | `os` | The operating system the family tracks, for example `ubuntu`. |
 | `osVersion` | The release, for example `22.04`. |
-| `description` | A human-readable description. |
-| `supportEndsAt` | When the upstream vendor stops supporting this release, if a date is known. |
+| `supportEndTime` | When the upstream vendor stops supporting this release, if a date is known. |
+| `available` | Whether you can launch from the family right now. |
+| `listed` | Whether the family is offered for picking, as the console's launch picker does. |
 
-`supportEndsAt` is advisory. No launch is refused on it, and running instances aren't affected. Treat it as notice to move to a newer family.
+`supportEndTime` is advisory. No launch is refused on it, and running instances aren't affected. Treat it as notice to move to a newer family.
+
+A family that isn't `listed` is made for one purpose, such as the nodes of a Kubernetes cluster. The console doesn't offer it, but it launches by name like any other family, through the API, the CLI or Terraform. Whether a launch from it works is `available`, not `listed`.
 
 ## Stable names and withdrawn families
 
@@ -81,7 +86,7 @@ A family is never renamed, and a name is never reused for a different line. A na
 
 A family can be withdrawn when a newer line supersedes it. A withdrawn family:
 
-- Drops out of `imageFamilies`. `list-image-families` still lists it, with `available: false`.
+- Stays in `list-image-families`, with `available: false`.
 - Refuses launches by its name.
 - Doesn't affect anything you're already running. The images published under it stay listed and can still be launched with `--image`.
 
