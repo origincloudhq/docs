@@ -7,7 +7,7 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [reference, observability, metrics, api, errors]
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-15
 ---
 
 # Metrics reference
@@ -200,6 +200,149 @@ The average write operations per second (write IOPS) during the period. Divide t
 **INCREASE**  
 The write operations completed during the period.
 
+## Network load balancer metrics
+
+A network load balancer's metrics are counted per target and listener, every 30 seconds. A network load balancer, a listener or a target group is answered with the sum of its targets' counts, and a target with the sum over the listeners that forward to it, so the parts add up to the whole. A connection is counted once, on the target that receives it. A refused connection has no target: it counts for its listener and the network load balancer only. These metrics are included in the network load balancer's hourly price. For what each tells you and how to combine them, see [Monitor a network load balancer](../../network/load-balancing/monitor.md).
+
+## network.origincloudapis.eu/network_load_balancer/new_connections
+
+**Resource type**  
+Network load balancer, listener, target group, target
+
+**Unit**  
+`connections`
+
+**Unit under RATE**  
+`connections/s`
+
+**Counts**  
+The total new connections the network load balancer placed on targets.
+
+**RATE**  
+New connections per second during the period.
+
+**INCREASE**  
+The new connections during the period.
+
+## network.origincloudapis.eu/network_load_balancer/connection_seconds
+
+**Resource type**  
+Network load balancer, listener, target group, target
+
+**Unit**  
+`seconds`
+
+**Unit under RATE**  
+`connections`
+
+**Counts**  
+The time connections were open to targets, summed over the connections: two connections open for 10 seconds add 20.
+
+**RATE**  
+The average number of connections open at once during the period.
+
+**INCREASE**  
+The connection-seconds during the period.
+
+## network.origincloudapis.eu/network_load_balancer/received_bytes
+
+**Resource type**  
+Network load balancer, listener, target group, target
+
+**Unit**  
+`bytes`
+
+**Unit under RATE**  
+`bytes/s`
+
+**Counts**  
+The total bytes clients sent to targets through the network load balancer.
+
+**RATE**  
+The average throughput from clients to targets during the period, in bytes per second.
+
+**INCREASE**  
+The bytes clients sent during the period.
+
+## network.origincloudapis.eu/network_load_balancer/transmitted_bytes
+
+**Resource type**  
+Network load balancer, listener, target group, target
+
+**Unit**  
+`bytes`
+
+**Unit under RATE**  
+`bytes/s`
+
+**Counts**  
+The total bytes targets sent to clients through the network load balancer.
+
+**RATE**  
+The average throughput from targets to clients during the period, in bytes per second.
+
+**INCREASE**  
+The bytes targets sent during the period.
+
+## network.origincloudapis.eu/network_load_balancer/refused_connections
+
+**Resource type**  
+Network load balancer, listener
+
+**Unit**  
+`connections`
+
+**Unit under RATE**  
+`connections/s`
+
+**Counts**  
+The total new connections to a listener that no healthy target could take. A connection is counted once, however often its client retries it: a TCP client's retransmitted SYNs, or the further datagrams of a UDP client from the same address and port, within three minutes.
+
+**RATE**  
+Refused connections per second during the period.
+
+**INCREASE**  
+The refused connections during the period.
+
+## network.origincloudapis.eu/target/healthy_seconds
+
+**Resource type**  
+Target group, target
+
+**Unit**  
+`seconds`
+
+**Unit under RATE**  
+`targets`
+
+**Counts**  
+The total time a target was healthy. Time counts only while the target has a current health result and isn't draining: time without one counts for neither this metric nor `network.origincloudapis.eu/target/unhealthy_seconds`.
+
+**RATE**  
+The average number of healthy targets during the period. On a target group, how many of its targets were healthy on average. On a single target, a number from `0` to `1`: the share of the period it was healthy.
+
+**INCREASE**  
+The healthy target-seconds during the period.
+
+## network.origincloudapis.eu/target/unhealthy_seconds
+
+**Resource type**  
+Target group, target
+
+**Unit**  
+`seconds`
+
+**Unit under RATE**  
+`targets`
+
+**Counts**  
+The total time a target was unhealthy, counted the same way as `network.origincloudapis.eu/target/healthy_seconds`.
+
+**RATE**  
+The average number of unhealthy targets during the period. On a target group, how many of its targets were unhealthy on average. On a single target, a number from `0` to `1`: the share of the period it was unhealthy.
+
+**INCREASE**  
+The unhealthy target-seconds during the period.
 
 ## Object Storage bucket metrics
 
@@ -323,6 +466,14 @@ The byte-seconds stored during the period. Divide by 2^30 and by the period's le
 | `statistic` | `RATE` or `INCREASE` | yes | `RATE` (average per-second increase over the period) or `INCREASE` (total increase over the period). |
 | `labelFilters` | string, repeated | no | Label values to select, each `<label>=<value>`, such as `network=internet`. Only the series carrying every one of them are read; each series returned is still the sum over the labels not selected. The label must be one that every metric in `metrics` has, as listed under its **Labels** on this page, given once, with one of the values listed there. Only bucket metrics have labels: `operation_class` and `status_class` on `objectstorage.origincloudapis.eu/bucket/requests`, `network` on `objectstorage.origincloudapis.eu/bucket/received_bytes` and `objectstorage.origincloudapis.eu/bucket/sent_bytes`. Anything else is refused with `INVALID_ARGUMENT` on `labelFilters`, naming the label and the metric. Repeat the parameter for several labels. |
 
+A resource in `resources` can also be a network load balancer's resource, each in a region:
+
+| Resource type | Full name |
+|---|---|
+| Network load balancer | `//network.origincloudapis.eu/projects/<project-id>/regions/<region>/networkLoadBalancers/<network-load-balancer-id>` |
+| Listener | `//network.origincloudapis.eu/projects/<project-id>/regions/<region>/networkLoadBalancers/<network-load-balancer-id>/listeners/<listener-id>` |
+| Target group | `//network.origincloudapis.eu/projects/<project-id>/regions/<region>/targetGroups/<target-group-id>` |
+| Target | `//network.origincloudapis.eu/projects/<project-id>/regions/<region>/targetGroups/<target-group-id>/targets/<target-id>` |
 
 A resource in `resources` can also be a bucket, in a region: `//objectstorage.origincloudapis.eu/projects/<project-id>/regions/<region>/buckets/<bucket-name>`.
 
@@ -425,6 +576,7 @@ A top query counts against the [Limits](#limits) as one query. Its data points a
 
 `resourceType` takes `compute.origincloudapis.eu/Instance`, `compute.origincloudapis.eu/HealthCheck`, `pvs.origincloudapis.eu/Volume`, `network.origincloudapis.eu/NetworkInterface` or `objectstorage.origincloudapis.eu/Bucket`.
 
+It also takes the network load balancer's resource types: `network.origincloudapis.eu/NetworkLoadBalancer`, `network.origincloudapis.eu/Listener`, `network.origincloudapis.eu/TargetGroup` and `network.origincloudapis.eu/Target`. A target lists the network load balancer's traffic metrics as well as its own health.
 
 ### Response fields
 

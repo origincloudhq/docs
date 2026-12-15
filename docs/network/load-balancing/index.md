@@ -7,7 +7,7 @@ page_type: overview
 parent: home
 nav_order: 33
 tags: [networking, load-balancing, vpc]
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-15
 ---
 
 # Network load balancers
@@ -58,6 +58,7 @@ Associated with a network load balancer, they decide which clients reach its lis
 - [Configure health checks](health-checks.md)
 - [Restrict which clients reach a network load balancer](security-groups.md)
 - [Serve TLS behind a network load balancer](tls.md)
+- [Monitor a network load balancer](monitor.md)
 - [Delete a network load balancer](delete.md)
 
 For a Kubernetes cluster on your instances, the [Origin cloud controller manager](../kubernetes/index.md) creates a network load balancer for each `Service` of type `LoadBalancer`.

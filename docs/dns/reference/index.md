@@ -7,8 +7,7 @@ page_type: reference
 parent: home
 nav_order: 50
 tags: [dns, reference, cli, api]
-last_reviewed: 2026-12-02
-availability: preview
+last_reviewed: 2026-12-15
 ---
 
 # DNS reference
