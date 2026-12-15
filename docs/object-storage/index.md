@@ -100,3 +100,4 @@ Your project's first bucket in a region also creates a KMS key in your project, 
 
 - [Bucket resource reference](bucket-reference.md): a bucket's fields, including how much it stores and how many objects it holds.
 - [S3 API reference](s3-api.md): the endpoint, the operations it serves, the permission each needs, and its errors.
+

@@ -29,7 +29,9 @@ The bucket API (`https://objectstorage.origincloudapis.eu`, `v1beta1`) returns a
 | `objectCount` | int64, as a string | The objects the bucket holds, as of `usageUpdateTime`. |
 | `usageUpdateTime` | timestamp | When `storedBytes` and `objectCount` were last sampled. |
 
+
 Timestamps are RFC 3339 strings in UTC, such as `2026-12-10T12:05:00Z`. As in every Origin Cloud REST API, 64-bit integers are JSON strings, such as `"5368709120"`.
+
 
 ## Stored bytes and object count
 
