@@ -104,3 +104,7 @@ curl -sS -X DELETE \
 | `PERMISSION_DENIED` | You don't hold `objectstorage.bucket.delete` on the bucket. |
 
 Deleting your organization deletes its buckets whatever they hold.
+
+## Audit
+
+Every delete is recorded in your organization's audit log as `objectstorage.buckets.delete`, with the bucket, who deleted it, and until when its name is held for your project (`name_held_until`). Creating a bucket is recorded as `objectstorage.buckets.create`. A refused delete records nothing, and neither does the end of a name's hold. See [Audit log](../iam/audit-log.md).

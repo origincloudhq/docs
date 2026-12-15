@@ -65,7 +65,7 @@ curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application
   -d '{}'
 ```
 
-The answer is the bucket, with `"hmacKeyAccess": "DENIED"`: every new bucket refuses HMAC keys. A name another bucket of the region has is refused with `CONFLICT`, and a name that breaks a naming rule with `BAD_REQUEST` naming the rule. A project whose billing account has no verified payment method is refused with [`PAYMENT_METHOD_REQUIRED`](../platform/reference/errors.md#payment_method_required). A create past your organization's bucket quota, 100 buckets in a region unless support has raised it, is refused with `BAD_REQUEST` on the field `quota`; see [Limits](../platform/reference/limits.md#object-storage).
+The answer is the bucket, with `"hmacKeyAccess": "DENIED"`: every new bucket refuses HMAC keys. A name another bucket of the region has is refused with `CONFLICT`, and a name that breaks a naming rule with `BAD_REQUEST` naming the rule. A project whose billing account has no verified payment method is refused with [`PAYMENT_METHOD_REQUIRED`](../platform/reference/errors.md#payment_method_required). A create past your organization's bucket quota, 100 buckets in a region unless support has raised it, is refused with `BAD_REQUEST` on the field `quota`; see [Limits](../platform/reference/limits.md#object-storage). The create is recorded in your organization's [audit log](../iam/audit-log.md) as `objectstorage.buckets.create`.
 
 ## Step 2: Allow HMAC keys on the bucket
 
