@@ -15,7 +15,7 @@ Assign a role to give a user or service account access, and revoke it to take th
 
 ## Before you begin
 
-- An org-wide `roles/owner` or `roles/iam.editor` assignment, and every permission of the role you assign or revoke at the scope of the binding. For example, an Owner needs `roles/billing.administrator` as well to assign a billing role. See [Who can assign a role](access-model.md#who-can-assign-a-role).
+- A `roles/owner` or `roles/iam.editor` assignment where the binding goes: org-wide for any binding, or on the project for a binding in that project. You also need every permission of the role you assign or revoke at the scope of the binding. For example, an Owner needs `roles/billing.administrator` as well to assign a billing role. See [Who can assign a role](access-model.md#who-can-assign-a-role).
 - Your organization ID (`<org-id>`) and, for a project-scoped binding, the project ID (`<project-id>`).
 - The member, one of:
   - A user by email address, `user:<email>`, such as `user:jane@example.com`. If one enabled account has verified the address, the binding is made to that account. If none has, the binding is pending until someone signs up with the address; see [Pending role bindings](#pending-role-bindings).
@@ -43,9 +43,9 @@ Assign a role to give a user or service account access, and revoke it to take th
 
    To name a user by email address, pass `--member user:jane@example.com`. The answer's `member` is the user's full name when the address has an account, and `user:jane@example.com` with `state` `PENDING` when it has none.
 
-   To limit the binding to one project, add `--project //resourcemanager.origincloudapis.eu/projects/<project-id>`. A project-scoped binding applies only to resources in that project; it never allows IAM operations. See [Role assignments and scopes](access-model.md#role-assignments-and-scopes). To let someone impersonate one service account alone, bind `roles/iam.service-account-token-creator` limited to that account; see [Grant impersonation of one service account](service-accounts.md#grant-impersonation-of-one-service-account). To limit the binding to some resources of its organization or project, add `--resource` with each one's full name; see [Limit a binding to a list of resources](#limit-a-binding-to-a-list-of-resources).
+   To grant the role in one project only, create the binding under the project instead of the organization; see [Grant access in a project](#grant-access-in-a-project). See [Role assignments and scopes](access-model.md#role-assignments-and-scopes). To let someone impersonate one service account alone, bind `roles/iam.service-account-token-creator` limited to that account; see [Grant impersonation of one service account](service-accounts.md#grant-impersonation-of-one-service-account). To limit the binding to some resources of its organization or project, add `--resource` with each one's full name; see [Limit a binding to a list of resources](#limit-a-binding-to-a-list-of-resources).
 
-3. Verify the binding. The output lists the member's bindings, each with its role and project.
+3. Verify the binding. The output lists the member's bindings in the organization and its projects, each with its role.
 
    ```sh
    origin iam list-role-bindings --organization <org-id> --member //iam.origincloudapis.eu/users/<user-id>
@@ -54,7 +54,7 @@ Assign a role to give a user or service account access, and revoke it to take th
 The platform refuses the binding, and changes nothing, in these cases:
 
 - The user has no enabled account, or the service account is another organization's: [`NOT_FOUND`](../platform/reference/errors.md#not_found).
-- The member, role or project isn't a full name or, for the member, `user:<email>`, such as `roles/viewer` or a bare `jane@example.com`: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request).
+- The member or role isn't a full name or, for the member, `user:<email>`, such as `roles/viewer` or a bare `jane@example.com`: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request).
 - More than one account has verified the address: [`CONFLICT`](../platform/reference/errors.md#conflict). Bind the user by their full name instead.
 - The member already holds the role at that scope, with or without a list of resources: [`CONFLICT`](../platform/reference/errors.md#conflict), naming the binding they hold. A retry of the command with the same `--request-id` within a day returns the binding the first one created instead.
 - The role has permissions you don't hold yourself at that scope: [`FORBIDDEN`](../platform/reference/errors.md#forbidden).
@@ -78,7 +78,7 @@ The platform refuses the binding, and changes nothing, in these cases:
 
 3. Optionally, run `list-role-bindings` again to check that the binding is gone.
 
-Deleting a pending binding withdraws the invitation; see [Pending role bindings](#pending-role-bindings). Deleting a binding removes that one binding only, whoever created it: another binding of the same role at another scope stays. Deleting a binding needs `iam.role.revoke` on the organization and every permission of its role at its scope, so a binding of a role with permissions you don't hold yourself is refused with [`FORBIDDEN`](../platform/reference/errors.md#forbidden).
+Deleting a pending binding withdraws the invitation; see [Pending role bindings](#pending-role-bindings). Deleting a binding removes that one binding only, whoever created it: another binding of the same role at another scope stays. Deleting a binding needs `iam.role.revoke` on its organization or project and every permission of its role at its scope, so a binding of a role with permissions you don't hold yourself is refused with [`FORBIDDEN`](../platform/reference/errors.md#forbidden).
 
 If the binding is the organization's last org-wide `roles/owner` binding, the platform refuses with [`CONFLICT`](../platform/reference/errors.md#conflict) and removes nothing. Bind `roles/owner` org-wide to someone else first. See [The last owner is protected](access-model.md#the-last-owner-is-protected).
 
@@ -110,7 +110,7 @@ stateDiagram-v2
 
 Creating a pending binding needs, besides what any binding needs, `iam.member.create` on the organization, which `roles/owner` has and `roles/iam.editor` doesn't. So an IAM Editor can bind people who already have an account by their address, but can't make the platform email an address that has none. The platform also refuses a pending binding, and changes nothing, in these cases:
 
-- `--project` or a list of resources is set: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request). Bind the role org-wide, or ask the person to sign up first.
+- The binding is under a project, or a list of resources is set: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request). Bind the role org-wide, or ask the person to sign up first.
 - The address already holds a pending binding of the role in the organization, in any spelling: [`CONFLICT`](../platform/reference/errors.md#conflict).
 
 A retry with the same `--request-id` within a day returns the binding the first request created, pending or since activated.
@@ -126,7 +126,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 ## Using the API
 
-In the REST API, these are `CreateRoleBinding` and `DeleteRoleBinding`, and `UpdateRoleBinding` changes a binding's list of resources; see the [IAM reference](reference/index.md#rest-api). A grant takes the `member`, the `role` and, for a grant on one project, the `project`, as full names. Omit `project` for an org-wide grant.
+In the REST API, these are `CreateRoleBinding` and `DeleteRoleBinding`, and `UpdateRoleBinding` changes a binding's list of resources; see the [IAM reference](reference/index.md#rest-api). A grant takes the `member` and the `role` as full names. Its parent says where it grants: `organizations/<org-id>` org-wide, `projects/<project-id>` in one project.
 
 ```sh
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
@@ -144,17 +144,17 @@ Only the kinds of resource a service offers per-resource access for can be liste
 origin iam create-role-binding --organization <org-id> \
   --member //iam.origincloudapis.eu/users/<user-id> \
   --role //iam.origincloudapis.eu/roles/<role> \
-  --project //resourcemanager.origincloudapis.eu/projects/<project-id> \
-  --resource <full name of a resource in the project> \
-  --resource <full name of another resource in the project>
+  --resource <full name of a resource in the organization> \
+  --resource <full name of another resource in the organization>
 ```
+
+A binding in a project lists resources of that project, under the project's parent:
 
 ```sh
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  https://iam.origincloudapis.eu/v1beta1/organizations/<org-id>/roleBindings \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
   -d '{"member": "//iam.origincloudapis.eu/users/<user-id>",
        "role": "//iam.origincloudapis.eu/roles/<role>",
-       "project": "//resourcemanager.origincloudapis.eu/projects/<project-id>",
        "resources": ["<full name of a resource in the project>"]}'
 ```
 
@@ -201,9 +201,43 @@ The new list is checked as on create, and refused with [`BAD_REQUEST`](../platfo
 - an `updateMask` that is missing or names anything but `resources`, `*` included, on the field `updateMask`;
 - a [pending role binding](#pending-role-bindings), on the field `roleBinding.name`: it covers the whole organization until its address signs up.
 
-An unknown binding is [`NOT_FOUND`](../platform/reference/errors.md#not_found). A list another binding of the same role to the same member at the same scope already has is refused with [`CONFLICT`](../platform/reference/errors.md#conflict) naming that binding, and so is an empty list beside a binding on the whole scope: two bindings of a role at one scope can't have the same list. Changing a list needs `iam.role.assign` on the organization, and every permission of the role on each resource of both the new and the old list, as creating the new binding and deleting the old one would; see [Who can assign a role](access-model.md#who-can-assign-a-role). A retry with the same `requestId` within a day answers with the binding as it is then, and changes nothing.
+An unknown binding is [`NOT_FOUND`](../platform/reference/errors.md#not_found). For a binding in a project, use its name, `projects/<project-id>/roleBindings/<binding-id>`. A list another binding of the same role to the same member at the same scope already has is refused with [`CONFLICT`](../platform/reference/errors.md#conflict) naming that binding, and so is an empty list beside a binding on the whole scope: two bindings of a role at one scope can't have the same list. Changing a list needs `iam.role.assign` on the binding's organization or project, and every permission of the role on each resource of both the new and the old list, as creating the new binding and deleting the old one would; see [Who can assign a role](access-model.md#who-can-assign-a-role). A retry with the same `requestId` within a day answers with the binding as it is then, and changes nothing.
 
 Each change is recorded in the [audit log](audit-log.md) as `iam.role_binding.update`, naming the resources added and removed. Sending the list the binding already has changes nothing and records nothing.
+
+## Grant access in a project
+
+A binding in a project belongs to the project: it is created under it and named `projects/<project-id>/roleBindings/<binding-id>`. It applies only to the project and the resources in it, never to the organization or another project. Every call on it is checked on the project, so an owner of the project can grant, change, read and revoke access there without any role on the organization, and can't touch the organization's bindings or another project's.
+
+The `origin iam` commands above name the organization. To manage a project's bindings, use the REST API with `projects/<project-id>` as the parent:
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
+  -d '{"member": "//iam.origincloudapis.eu/users/<user-id>", "role": "//iam.origincloudapis.eu/roles/viewer"}'
+```
+
+List the project's bindings, and delete one by its name:
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings
+
+curl -X DELETE -H "Authorization: Bearer $TOKEN" \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings/<binding-id>
+```
+
+| Call | Needs, on the project or the organization |
+|---|---|
+| Create, change a binding's list | `iam.role.assign`, and every permission of the role there |
+| Delete | `iam.role.revoke`, and every permission of the role there |
+| Get, list | `iam.member.list` |
+
+The project's list holds the project's bindings alone. The organization's bindings apply in the project too, but are listed only in the organization's list, `organizations/<org-id>/roleBindings`, which holds every binding of the organization and its projects; its `project` filter narrows it to one project's. A binding is found only under the parent its name gives: a project's binding named under the organization, or the organization's named under a project, is [`NOT_FOUND`](../platform/reference/errors.md#not_found).
+
+A project you can't see is answered as one that doesn't exist, `NOT_FOUND`. A pending binding for an email address without an account is always org-wide, so a binding for one under a project is refused with [`BAD_REQUEST`](../platform/reference/errors.md#bad_request) on the field `parent`.
+
+> **Changed:** a binding in a project used to be made under the organization, with its project in a field, `project`, and the CLI's `--project`; every call on it needed a role on the organization. That field is gone: a request that sends it is refused with `BAD_REQUEST`, so it never grants org-wide instead. Create the binding under `projects/<project-id>`. A binding made before is named by its project now.
 
 ## Related
 

@@ -7,7 +7,7 @@ page_type: tutorial
 parent: home
 nav_order: 10
 tags: [getting-started, object-storage, buckets, service-accounts, api]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 ---
 
 # Get started with Object Storage
@@ -91,10 +91,10 @@ The answer is the bucket, now `"hmacKeyAccess": "ALLOWED"`. For what the setting
 2. Grant it `roles/objectstorage.object-user` on the project. The role reads, writes, lists and deletes objects, and can't change or delete buckets:
 
    ```sh
-   origin iam create-role-binding --organization <org-id> \
-     --member //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id> \
-     --role //iam.origincloudapis.eu/roles/objectstorage.object-user \
-     --project //resourcemanager.origincloudapis.eu/projects/<project-id>
+   curl -X POST -H "Authorization: Bearer $(origin id token)" -H "Content-Type: application/json" \
+     https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
+     -d '{"member": "//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>",
+          "role": "//iam.origincloudapis.eu/roles/objectstorage.object-user"}'
    ```
 
    The binding takes effect at the S3 endpoint within seconds. For the permission each S3 operation needs, see [S3 API reference](s3-api.md#permissions).

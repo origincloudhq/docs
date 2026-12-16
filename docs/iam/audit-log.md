@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 70
 tags: [iam, audit, api]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 ---
 
 # Audit log
@@ -28,7 +28,7 @@ The audit log records these thirty-one actions. Each one is recorded when the ch
 | `iam.hmac_key.delete` | An HMAC key is deleted with `DeleteHmacKey`; not recorded for a key deleted already | The key's full name; `details` names its `service_account` and `access_key_id` |
 | `iam.org_invite.create` | A pending role binding was created. Appears in older logs only; a pending binding is now recorded as `iam.role_binding.create` | The email address |
 | `iam.org_invite.revoke` | A pending role binding is deleted with its organization; in older logs, also when one was withdrawn | Its internal ID, which is not the binding's ID |
-| `iam.role_binding.activate` | A pending role binding becomes active when its address's verified account signs in with a client that activates pending bindings, such as the console, or calls `ActivatePendingRoleBindings`. The actor is whoever created the binding | The new user; `details` holds the `role` and the `binding`'s full name, `//iam.origincloudapis.eu/organizations/…/roleBindings/…`, which is the same as before it activated. An older entry may have outcome `FAILED`: that activation granted nothing, because the account already held the role org-wide in a binding limited to a list of resources, which `details` names as `held_in` |
+| `iam.role_binding.activate` | A pending role binding becomes active when its address's verified account signs in with a client that activates pending bindings, such as the console, or calls `ActivatePendingRoleBindings`. The actor is whoever created the binding | The new user; `details` holds the `role` and the `binding`'s full name, `//iam.origincloudapis.eu/organizations/…/roleBindings/…`, which is the same as before it activated. An `iam.role_binding.update` entry names its binding the same way, `//iam.origincloudapis.eu/projects/…/roleBindings/…` for a binding in a project. An older entry may have outcome `FAILED`: that activation granted nothing, because the account already held the role org-wide in a binding limited to a list of resources, which `details` names as `held_in` |
 | `iam.role_binding.update` | A role binding's list of resources is changed with `UpdateRoleBinding` in the REST API; not recorded when the new list is the old one | The binding's member; `details` holds the `role`, the `binding`'s full name, its new list as `resources` (empty for its whole scope), and the entries added and removed as `resources_added` and `resources_removed` |
 | `iam.role_binding.withdraw` | A pending role binding is deleted with `DeleteRoleBinding` in the REST API, or with its [custom role](custom-roles.md#delete-and-restore-a-custom-role) when the role is purged (the platform is the actor, and `details` holds the `reason` `role purged`) | The email address; `details` holds the `role` and the `binding`'s full name |
 | `iam.role.create` | A [custom role](custom-roles.md) is created | The role's full name, `//iam.origincloudapis.eu/organizations/…/roles/…` or `//iam.origincloudapis.eu/projects/…/roles/…`; `details` holds its `display_name`, `description` and `permissions` |

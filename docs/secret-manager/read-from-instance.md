@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 70
 tags: [secret-manager, instances, service-accounts, api]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 ---
 
 # Read a secret from an instance
@@ -38,14 +38,14 @@ sequenceDiagram
 Bind `roles/secretmanager.secretAccessor` to the service account on the secret's project, limited to the secret:
 
 ```sh
-origin iam create-role-binding --organization <org-id> \
-  --member //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id> \
-  --role //iam.origincloudapis.eu/roles/secretmanager.secretAccessor \
-  --project //resourcemanager.origincloudapis.eu/projects/<project-id> \
-  --resource //secretmanager.origincloudapis.eu/projects/<project-id>/regions/eu-central1/secrets/billing-db-password
+curl -X POST -H "Authorization: Bearer $(origin id token)" -H "Content-Type: application/json" \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
+  -d '{"member": "//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>",
+       "role": "//iam.origincloudapis.eu/roles/secretmanager.secretAccessor",
+       "resources": ["//secretmanager.origincloudapis.eu/projects/<project-id>/regions/eu-central1/secrets/billing-db-password"]}'
 ```
 
-Give `--resource` once for each secret the software reads, up to 100. To give it one more secret later, replace the binding's list with `origin iam update-role-binding`; see [Add or remove a resource from a binding](../iam/assign-roles.md#add-or-remove-a-resource-from-a-binding).
+List each secret the software reads in `resources`, up to 100. To give it one more secret later, replace the binding's list with `UpdateRoleBinding`; see [Add or remove a resource from a binding](../iam/assign-roles.md#add-or-remove-a-resource-from-a-binding).
 
 Check the binding before you rely on it: list the bindings that apply to the secret.
 
