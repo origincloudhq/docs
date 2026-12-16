@@ -33,7 +33,7 @@ stateDiagram-v2
 You work with a Floating IP through these commands:
 
 - `create-floating-ip` allocates an address from the zone's public addresses for your project. It requires a payment method; without one, it's refused with [`PAYMENT_METHOD_REQUIRED`](../../platform/reference/errors.md#payment_method_required).
-- `create-floating-ip-association` points it at a network interface. A Floating IP serves one interface at a time; associating one that's already associated, or that backs a NAT gateway, is refused with `FAILED_PRECONDITION`.
+- `create-floating-ip-association` points it at a network interface. A Floating IP serves one interface at a time; associating one that's already associated, or that backs a NAT gateway, is refused with `FAILED_PRECONDITION`. A network interface has one public IPv4 address, too: associating a second Floating IP with an interface that already has one you allocated is refused with `FAILED_PRECONDITION`, naming the one it has. An address the platform assigned to the interface at launch is replaced instead; see [When an address is released](#when-an-address-is-released).
 - `delete-floating-ip-association` removes the association. The address stays allocated.
 - `delete-floating-ip` releases the address. It's refused while the address is associated or a NAT gateway uses it.
 
@@ -61,6 +61,8 @@ origin network delete-floating-ip-association --floating-ip <floating-ip-id> \
 An address you allocated is never released for you. Terminating an instance releases the network interface you launched it with, which keeps its Floating IP association, so the address reaches the next instance you launch with that interface. An interface that a launch created for the instance is deleted with it, and an address you allocated and associated with it stays allocated, unassociated. Deleting a subnet is refused while an address you allocated is still associated with one of its interfaces; remove the association first.
 
 An address the platform assigned at launch, because the subnet has auto-assign public IP turned on, is different: its `autoAssigned` is `true`, and it's part of the network interface the launch created. Disassociating or releasing it is refused with [`CONFLICT`](../../platform/reference/errors.md#conflict), naming the interface; the platform releases it with the interface when you terminate the instance. To keep an address across instances, allocate one yourself. See [Default VPC](../vpcs/default-vpc.md#auto-assigned-public-ips).
+
+Associating a Floating IP you allocated with that interface replaces the address assigned at launch: the assigned address is released in the same change, and your address is the interface's only public address from then on, for traffic in both directions. If you remove your address's association later, the interface has no public address; the assigned one doesn't come back.
 
 A released Floating IP no longer exists in your project. `get-floating-ip` on it fails with [`NOT_FOUND`](../../platform/reference/errors.md#not_found) and exits with `1`.
 

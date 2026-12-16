@@ -44,6 +44,8 @@ An instance launched with `origin compute create-instance` uses an existing inte
 
 When the setting applies, the public address is part of the network interface the launch creates: the interface is created with a Floating IP already associated, and the address is released when the interface is deleted with the instance. An auto-assigned Floating IP has `autoAssigned` set to `true`, and you can't disassociate or release it yourself. To keep a public address across instances, allocate a Floating IP yourself instead; the platform never releases an address you allocated.
 
+An interface has one public IPv4 address. Associating a Floating IP you allocated with an interface that has an auto-assigned one replaces it: the auto-assigned address is released in the same change, and yours is the interface's address from then on. Removing your address's association later leaves the interface with no public address; the auto-assigned one doesn't come back. See [Floating IPs](../internet-access/floating-ips.md#when-an-address-is-released).
+
 An instance never runs without the address its subnet promises. If no public address can be assigned, because none is free in the zone or the public IP quota is used up, the launch fails: the instance turns `FAILED` with a status reason that says which, and it gets no network interface and no address. Terminate the instance, then launch again later, release a Floating IP you no longer need, or launch into a subnet with the setting off. See [Status reasons](../../compute/reference/status-reasons.md#the-network-interface-could-not-be-created).
 
 Changing the setting affects only instances launched afterwards. Turning it on doesn't give a Floating IP to running instances, and turning it off doesn't take one away.
