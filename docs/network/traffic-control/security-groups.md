@@ -51,7 +51,7 @@ The default security group has:
 
 So an instance launched with the default group answers ping and accepts SSH and web traffic from the internet as soon as it has a public address, and instances that share the group can reach each other on any port. Every other port is closed to anything outside the group until you add a rule.
 
-SSH is open to everyone because instances accept only key-based logins: every launch takes a key pair, and password logins are refused. To allow SSH from one address range only, replace the two SSH rules as shown below.
+SSH is open to everyone because instances accept only key-based logins: an instance launched with a key pair accepts only its key, one launched without has no SSH login at all, and password logins are refused. To allow SSH from one address range only, replace the two SSH rules as shown below.
 
 ## Change a security group's rules
 

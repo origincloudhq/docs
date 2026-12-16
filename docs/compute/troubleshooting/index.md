@@ -101,7 +101,7 @@ See [Guest environment](../instances/guest-environment.md#time-synchronization).
 **Resolution:**
 
 1. Check the user name. Use the instance's `loginUser` from `origin compute get-instance`, not `root`.
-2. Check the key. Use the private key of the key pair the instance was launched with.
+2. Check the key. Use the private key of the key pair the instance was launched with. An instance whose `keyPair` is empty was launched without one and has no SSH key: nobody can log in to it over SSH.
 3. Check that a security group on the instance's network interface allows inbound TCP port 22 from your address. The default VPC's default group does, unless its rules were changed. A network interface with no security group admits nothing; list its groups with `origin network list-security-group-associations --network-interface <network-interface-id>`. See [Security groups](../../network/traffic-control/security-groups.md).
 4. Check that the instance has a public address: a floating IP associated with its network interface, or one the platform assigned at launch. `origin network list-floating-ips` shows each floating IP's `address` and `networkInterface`. See [Floating IPs](../../network/internet-access/floating-ips.md).
 5. In a VPC you created, check that the VPC has an Internet Gateway and the instance's subnet has a route table with a default route to it. See [Route tables](../../network/internet-access/route-tables.md).

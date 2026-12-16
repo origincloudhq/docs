@@ -11,7 +11,9 @@ last_reviewed: 2026-11-03
 
 # Key pairs
 
-A key pair is an SSH key registered in a project. Every launch names one, and the platform installs its public half for the instance's login user. You log in with the matching private key. There is no password login and no shared fallback key: a launch without a key pair is refused.
+A key pair is an SSH key registered in a project. A launch that names one has the platform install its public half for the instance's login user. You log in with the matching private key. There is no password login and no shared fallback key.
+
+A launch can leave the key pair out. The instance still gets its login user, but with no SSH key installed, so nobody can log in to it over SSH. That suits an instance nobody logs in to, such as one configured entirely by [user data](../instances/user-data.md). An instance launched without a key pair can't get one later: its `keyPair` stays empty.
 
 The following diagram shows how a key pair gets into an instance.
 

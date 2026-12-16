@@ -18,7 +18,7 @@ Launch an instance to get a running Linux machine you can log in to over SSH. Yo
 
 - An organization that is approved and has a valid payment method, and a project to launch into. See [Organizations](../../platform/organizations/index.md) and [Add a payment method](../../platform/billing/payment-method.md).
 - The `origin` CLI, logged in, with a default project and zone. See [Use the CLI](../../platform/access/cli.md#set-a-default-project-zone-and-region).
-- A key pair in the project. See [Create a key pair](../key-pairs/create.md).
+- A key pair in the project, to log in over SSH. See [Create a key pair](../key-pairs/create.md). A launch without one is taken, but the instance has no SSH key installed and nobody can log in to it; see [Key pairs](../key-pairs/index.md).
 - A subnet in your default zone to launch into, and a security group in its VPC that admits the traffic you need, such as SSH. Your project's [default VPC](../../network/vpcs/default-vpc.md) has both once the platform has created it. Otherwise, build a VPC first; see [Create a VPC and subnets](../../network/vpcs/create.md).
 - Free quota for one more instance and its vCPUs, and for its root disk. See [Limits](../../platform/reference/limits.md#compute).
 
@@ -156,7 +156,7 @@ One of the interface's security groups must allow inbound TCP port 22 from your 
 
 ## Launch from a recipe with the API
 
-A launch can also take a recipe of the instance: its type, image or image family, key pair, and optionally its login user, boot volume, service account, tags, network interface, [local disks](../instance-storage/local-disks.md), [user data](user-data.md) for cloud-init and a [placement group](../placement-groups/launch.md). Where the recipe gives the interface as a spec, a subnet and security groups, the launch creates the interface for the instance. You don't create one beforehand.
+A launch can also take a recipe of the instance: its type, image or image family, and optionally its key pair, login user, boot volume, service account, tags, network interface, [local disks](../instance-storage/local-disks.md), [user data](user-data.md) for cloud-init and a [placement group](../placement-groups/launch.md). Where the recipe gives the interface as a spec, a subnet and security groups, the launch creates the interface for the instance. You don't create one beforehand.
 
 Send the recipe as `launchTemplateData` to the `:launch` method of the zone's instances:
 
