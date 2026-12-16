@@ -201,7 +201,7 @@ The new list is checked as on create, and refused with [`BAD_REQUEST`](../platfo
 - an `updateMask` that is missing or names anything but `resources`, `*` included, on the field `updateMask`;
 - a [pending role binding](#pending-role-bindings), on the field `roleBinding.name`: it covers the whole organization until its address signs up.
 
-An unknown binding is [`NOT_FOUND`](../platform/reference/errors.md#not_found). Changing a list needs `iam.role.assign` on the organization, and every permission of the role on each resource of both the new and the old list, as creating the new binding and deleting the old one would; see [Who can assign a role](access-model.md#who-can-assign-a-role). A retry with the same `requestId` within a day answers with the binding as it is then, and changes nothing.
+An unknown binding is [`NOT_FOUND`](../platform/reference/errors.md#not_found). A list another binding of the same role to the same member at the same scope already has is refused with [`CONFLICT`](../platform/reference/errors.md#conflict) naming that binding, and so is an empty list beside a binding on the whole scope: two bindings of a role at one scope can't have the same list. Changing a list needs `iam.role.assign` on the organization, and every permission of the role on each resource of both the new and the old list, as creating the new binding and deleting the old one would; see [Who can assign a role](access-model.md#who-can-assign-a-role). A retry with the same `requestId` within a day answers with the binding as it is then, and changes nothing.
 
 Each change is recorded in the [audit log](audit-log.md) as `iam.role_binding.update`, naming the resources added and removed. Sending the list the binding already has changes nothing and records nothing.
 
