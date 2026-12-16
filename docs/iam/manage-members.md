@@ -79,7 +79,7 @@ GET /v1beta1/users:lookup?member=//iam.origincloudapis.eu/users/<user-id>&organi
 
 The answer carries the user's `email` and whether they verified it, `email_verified`. Anyone who may list the organization's members (`iam.member.list`, part of `roles/owner`, `roles/viewer` and `roles/iam.editor`) can look up the users who hold a role binding in it, at any scope. Other members see each other's email address this way, and nothing more: given and family names stay private to the user.
 
-A user who holds no active binding in the organization, such as a former member named in an old audit entry, is `NOT_FOUND`, as is an id no account has. There is no listing of an organization's users: look up each member you show. A service account's display name is read with `GetServiceAccount`, and a service agent's id, such as `compute`, is its name.
+A user who holds no active binding in the organization, such as a former member named in an old audit entry, is `NOT_FOUND`, as is an id no account has. There is no listing of an organization's users: look up each member you show. Each lookup is recorded in the organization's [audit log](audit-log.md) as `iam.users.lookup`, with the address it answered. A service account's display name is read with `GetServiceAccount`, and a service agent's id, such as `compute`, is its name.
 
 ## Remove a member
 
