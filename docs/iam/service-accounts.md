@@ -55,6 +55,8 @@ Creating and listing service accounts are checked on the parent you name. A list
 
 A project's service account can be bound to roles in any project of its organization, or on the organization, like the organization's own; never in another organization.
 
+Deleting the project revokes its service accounts with it, as [Revoke a service account](#revoke-a-service-account) describes. See [Delete a project](../platform/organizations/projects.md#delete-a-project).
+
 The `origin iam` commands below name the organization. To create or list a project's service accounts, use the REST API, with `projects/<project-id>` as the parent:
 
 ```sh

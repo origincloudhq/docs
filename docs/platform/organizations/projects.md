@@ -122,6 +122,8 @@ Over the REST API and the SDKs, `DeleteProject` and `DeleteOrganization` take an
 
 Deleting a project also removes its default resolver policy, the quota budgets you set on it, and every role assignment scoped to it, for every member and service account. Org-wide role assignments are unaffected. See [Role assignments and scopes](../../iam/access-model.md#role-assignments-and-scopes).
 
+Deleting a project also deletes each of its own [service accounts](../../iam/service-accounts.md#service-accounts-in-a-project), as deleting one yourself does: its keys, HMAC keys and federated credentials are deleted, and every role binding it holds, in any project or on the organization, is removed. No token can be issued for it afterwards, and a token issued before is refused on its next request. Each is recorded in the organization's [audit log](../../iam/audit-log.md) as `iam.service_account.revoke`, by whoever deleted the project, with the reason `project deleted`. The organization's service accounts and other projects' are unaffected.
+
 The project's deletion also deletes each KMS key the platform manages in it, such as the volumes key and the default Secret Manager key: the key becomes `DELETED`, with a `purgeTime` 30 days later, when its material is destroyed. See [Keys the platform manages](../../kms/keys.md#keys-the-platform-manages).
 
 ## Delete an organization
@@ -137,6 +139,8 @@ An organization can be deleted only when it has no projects and no active servic
    ```
 
 While a project or an active service account remains, the request fails with [`CONFLICT`](../reference/errors.md#conflict) and deletes nothing. For service accounts, the message names each one by its display name and ID.
+
+A project's service account is revoked when its project is deleted. If one is still active when the organization is deleted, because it was created while its project was being deleted, deleting the organization revokes it instead of refusing, recorded with the reason `project deleted`.
 
 Its quotas, its pending role bindings and every role assignment in it are deleted with it, so no pending binding in it can activate afterwards. Deleted service accounts stay readable, with the state `DELETED`. Its billing accounts stay, with their spend limits, so the last period can still be invoiced; they don't block the deletion.
 
