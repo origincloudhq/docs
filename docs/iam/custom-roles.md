@@ -21,7 +21,7 @@ The built-in roles stay `roles/<role>`; see [Built-in roles](roles.md). A custom
 
 You can bind a custom role to a member as you bind a built-in one; see [Bind a custom role](#bind-a-custom-role). A binding grants the role's permissions as they are now; see [What a bound custom role grants](#what-a-bound-custom-role-grants).
 
-Custom roles are managed through the REST API at `https://iam.origincloudapis.eu`; see the [IAM reference](reference/index.md#rest-api). The examples use `$TOKEN` for an access token, as in [Use the REST APIs](../platform/access/api.md).
+Custom roles are managed through the REST API at `https://iam.origincloudapis.eu`; see the [IAM reference](reference/index.md#rest-api). The examples use `$TOKEN` for an access token, as in [Use the REST APIs](../platform/access/api.md). The `origin` CLI can't create or list custom roles yet. In Terraform, see [Manage custom roles with Terraform](#manage-custom-roles-with-terraform).
 
 ## Before you begin
 
@@ -191,6 +191,26 @@ A binding of a custom role grants the role's permissions as they are when each r
 A change to a role reaches the other availability zones within a few seconds. A request there that needs a role the zone hasn't received yet, for example right after you create and bind it, is refused with [`SERVICE_UNAVAILABLE`](../platform/reference/errors.md#service_unavailable), which you can retry. It is never refused as `FORBIDDEN` for that reason.
 
 > **Not yet available:** a custom role doesn't let anyone impersonate a service account, even one that includes `iam.service_account.get_access_token`. Permission checks and `TestIamPermissions` don't count that permission for a custom role. To let someone impersonate an account, bind [`roles/iam.service-account-token-creator`](roles.md#rolesiamservice-account-token-creator).
+
+## Manage custom roles with Terraform
+
+The Terraform provider `origincloud` manages an organization's custom roles from v0.48.0, with the resource `origincloud_iam_role`. It takes the organization in `organization` and the role's id in `role_id`, and sets `display_name`, `description` and `included_permissions`, the permissions by their full names. Changing `organization` or `role_id` replaces the role:
+
+```hcl
+resource "origincloud_iam_role" "deployer" {
+  organization = "<org-id>"
+  role_id      = "deployer"
+  display_name = "Deployer"
+  included_permissions = [
+    "//iam.origincloudapis.eu/permissions/pvs.volume.create",
+    "//iam.origincloudapis.eu/permissions/pvs.volume.list",
+  ]
+}
+```
+
+Bind it with `origincloud_iam_role_binding`, giving the role's full name, `//iam.origincloudapis.eu/organizations/<org-id>/roles/deployer`, in `role`.
+
+> **Not yet available:** the provider can't manage a project's custom roles. Create them with the REST API.
 
 ## When the project or organization is deleted
 
