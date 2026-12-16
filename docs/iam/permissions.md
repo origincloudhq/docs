@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 25
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-16
 ---
 
 # Permissions
@@ -109,7 +109,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | Permission | Title | Description |
 |---|---|---|
 | `iam.member.list` | List members | List an organization's role bindings, active and pending, which shows who has access to what, and look up the email address of a user bound in it. |
-| `iam.member.create` | Invite members | Grant a role by email address to someone without an account, which emails them an invitation. |
+| `iam.member.create` | Invite members | Grant a role by email address as an invitation, which emails the address: org-wide to someone without an account, or into a project to anyone. |
 | `iam.member.revoke` | Remove members | Reserved for removing members; no operation checks it today, as removing a member revokes their roles. |
 
 ### `iam.service_account`

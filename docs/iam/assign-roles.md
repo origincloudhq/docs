@@ -11,14 +11,14 @@ last_reviewed: 2026-12-16
 
 # Assign and revoke roles
 
-Assign a role to give a user or service account access, and revoke it to take that access away. In the `origin iam` commands and the REST API, each assignment is a role binding: one role for one member, org-wide or in one project. A change takes effect within seconds. You can name a user by their email address: if they have no Origin Cloud account yet, the binding waits for them as a [pending role binding](#pending-role-bindings) and the platform emails them an invitation.
+Assign a role to give a user or service account access, and revoke it to take that access away. In the `origin iam` commands and the REST API, each assignment is a role binding: one role for one member, org-wide or in one project. A change takes effect within seconds. You can name a user by their email address: if they have no Origin Cloud account yet, the binding waits for them as a [pending role binding](#pending-role-bindings) and the platform emails them an invitation. In a project, a binding to an email address is always such an invitation; see [Invite people into a project](#invite-people-into-a-project).
 
 ## Before you begin
 
 - A `roles/owner` or `roles/iam.editor` assignment where the binding goes: org-wide for any binding, or on the project for a binding in that project. You also need every permission of the role you assign or revoke at the scope of the binding. For example, an Owner needs `roles/billing.administrator` as well to assign a billing role. See [Who can assign a role](access-model.md#who-can-assign-a-role).
 - Your organization ID (`<org-id>`) and, for a project-scoped binding, the project ID (`<project-id>`).
 - The member, one of:
-  - A user by email address, `user:<email>`, such as `user:jane@example.com`. If one enabled account has verified the address, the binding is made to that account. If none has, the binding is pending until someone signs up with the address; see [Pending role bindings](#pending-role-bindings).
+  - A user by email address, `user:<email>`, such as `user:jane@example.com`. Org-wide, if one enabled account has verified the address, the binding is made to that account. If none has, the binding is pending until someone signs up with the address; see [Pending role bindings](#pending-role-bindings). In a project, the binding is always pending until the address's account accepts it; see [Invite people into a project](#invite-people-into-a-project).
   - A member by its full name: a user, `//iam.origincloudapis.eu/users/<user-id>`, one of the organization's service accounts, `//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>`, or of its projects', `//iam.origincloudapis.eu/projects/<project-id>/serviceAccounts/<service-account-id>`, or a platform service agent such as `//iam.origincloudapis.eu/serviceAgents/compute`, which can hold only the roles its service needs.
 
   To find a user's full name by their verified address without granting anything, run `origin iam lookup-user --email jane@example.com --organization //resourcemanager.origincloudapis.eu/organizations/<org-id>`. See [Principals](access-model.md#principals) and [Service agents](service-agents.md).
@@ -86,7 +86,7 @@ To take away every role a member holds in the organization, delete each of their
 
 ## Pending role bindings
 
-A role granted to an email address that has no account yet is a pending role binding. You create one with `create-role-binding --member user:<email>` when no enabled account has verified the address. The platform then emails the address an invitation to sign up. Delivery is best effort: a bounced or delayed email doesn't affect the binding.
+A role granted to an email address that hasn't accepted it yet is a pending role binding. Org-wide, you create one with `create-role-binding --member user:<email>` when no enabled account has verified the address. In a project, every binding to an email address is created pending; see [Invite people into a project](#invite-people-into-a-project). The platform then emails the address an invitation. Delivery is best effort: a bounced or delayed email doesn't affect the binding.
 
 ```sh
 origin iam create-role-binding --organization <org-id> \
@@ -96,26 +96,26 @@ origin iam create-role-binding --organization <org-id> \
 
 `list-role-bindings` and the REST API show a pending binding with `state` `PENDING` and the address as its member, `user:<email>`, as you typed it. An active binding has `state` `ACTIVE`.
 
-A pending binding grants nothing and counts toward no permission check. It is always org-wide. When someone signs up with its address and verifies it, and then signs in with a client that calls `ActivatePendingRoleBindings`, such as the console, it becomes active: its member becomes the new user's full name, and its name stays the same. A person can also call [`ActivatePendingRoleBindings`](reference/index.md#rest-api) themselves with `POST /v1beta1/users/me:activatePendingRoleBindings`; an address their account hasn't verified activates nothing. It activates only while whoever created it can still assign the role; otherwise it's dropped.
+A pending binding grants nothing and counts toward no permission check. It covers the whole organization or the whole project it is under, never a list of resources. When an account that verified its address signs in with a client that calls `ActivatePendingRoleBindings`, such as the console, it becomes active at the same scope: its member becomes that user's full name, and its name stays the same. A person can also call [`ActivatePendingRoleBindings`](reference/index.md#rest-api) themselves with `POST /v1beta1/users/me:activatePendingRoleBindings`; an address their account hasn't verified activates nothing. It activates only while whoever created it can still assign the role where it is; otherwise it's dropped. Deleting a project removes the pending bindings under it.
 
 ```mermaid
 stateDiagram-v2
     accTitle: Lifecycle of a role binding
     accDescr: A pending binding becomes active when the person verifies its address and signs in, or ends when withdrawn or dropped; an active binding ends when deleted.
-    [*] --> PENDING: create-role-binding user:<email>, no account has the address
-    PENDING --> ACTIVE: the person verifies the address and signs in with a client that activates it
-    PENDING --> [*]: deleted (withdrawn), or creator can no longer assign the role
+    [*] --> PENDING: user:email in a project, or org-wide with no account for the address
+    PENDING --> ACTIVE: the address's verified account signs in with a client that activates it
+    PENDING --> [*]: deleted (withdrawn), its project deleted, or creator can no longer assign the role
     ACTIVE --> [*]: deleted (revoked)
 ```
 
-Creating a pending binding needs, besides what any binding needs, `iam.member.create` on the organization, which `roles/owner` has and `roles/iam.editor` doesn't. So an IAM Editor can bind people who already have an account by their address, but can't make the platform email an address that has none. The platform also refuses a pending binding, and changes nothing, in these cases:
+Creating a pending binding needs, besides what any binding needs, `iam.member.create` where it goes, on the organization or the project, which `roles/owner` has and `roles/iam.editor` doesn't. So an IAM Editor can bind people who already have an account by their address org-wide, but can't make the platform email an address. The platform also refuses a pending binding, and changes nothing, in these cases:
 
-- The binding is under a project, or a list of resources is set: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request). Bind the role org-wide, or ask the person to sign up first.
-- The address already holds a pending binding of the role in the organization, in any spelling: [`CONFLICT`](../platform/reference/errors.md#conflict).
+- A list of resources is set: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request) on `roleBinding.resources`.
+- The address already holds a pending binding of the role under the same organization or project, in any spelling: [`CONFLICT`](../platform/reference/errors.md#conflict).
 
 A retry with the same `--request-id` within a day returns the binding the first request created, pending or since activated.
 
-To withdraw a pending binding, delete it as in [Revoke a role](#revoke-a-role). A sign-in with its address afterwards grants nothing. Withdrawing needs the same permissions as deleting an active binding: `iam.role.revoke` and every permission of its role on the organization.
+To withdraw a pending binding, delete it as in [Revoke a role](#revoke-a-role). A sign-in with its address afterwards grants nothing. Withdrawing needs the same permissions as deleting an active binding: `iam.role.revoke` and every permission of its role on its organization or project.
 
 In the REST API, `ListRoleBindings` lists the pending bindings for one address when its `member` filter is `user:<email>`, matched without regard to case:
 
@@ -199,7 +199,7 @@ The answer is the binding with its new list. The new list replaces the old one a
 The new list is checked as on create, and refused with [`BAD_REQUEST`](../platform/reference/errors.md#bad_request) on `roleBinding.resources` for the same entries. The platform also refuses with `BAD_REQUEST`:
 
 - an `updateMask` that is missing or names anything but `resources`, `*` included, on the field `updateMask`;
-- a [pending role binding](#pending-role-bindings), on the field `roleBinding.name`: it covers the whole organization until its address signs up.
+- a [pending role binding](#pending-role-bindings), on the field `roleBinding.name`: it covers its whole organization or project until its address accepts it.
 
 An unknown binding is [`NOT_FOUND`](../platform/reference/errors.md#not_found). For a binding in a project, use its name, `projects/<project-id>/roleBindings/<binding-id>`. A list another binding of the same role to the same member at the same scope already has is refused with [`CONFLICT`](../platform/reference/errors.md#conflict) naming that binding, and so is an empty list beside a binding on the whole scope: two bindings of a role at one scope can't have the same list. Changing a list needs `iam.role.assign` on the binding's organization or project, and every permission of the role on each resource of both the new and the old list, as creating the new binding and deleting the old one would; see [Who can assign a role](access-model.md#who-can-assign-a-role). A retry with the same `requestId` within a day answers with the binding as it is then, and changes nothing.
 
@@ -235,7 +235,35 @@ curl -X DELETE -H "Authorization: Bearer $TOKEN" \
 
 The project's list holds the project's bindings alone. The organization's bindings apply in the project too, but are listed only in the organization's list, `organizations/<org-id>/roleBindings`, which holds every binding of the organization and its projects; its `project` filter narrows it to one project's. A binding is found only under the parent its name gives: a project's binding named under the organization, or the organization's named under a project, is [`NOT_FOUND`](../platform/reference/errors.md#not_found).
 
-A project you can't see is answered as one that doesn't exist, `NOT_FOUND`. A pending binding for an email address without an account is always org-wide, so a binding for one under a project is refused with [`BAD_REQUEST`](../platform/reference/errors.md#bad_request) on the field `parent`.
+A project you can't see is answered as one that doesn't exist, `NOT_FOUND`.
+
+### Invite people into a project
+
+An owner of a project can invite people into it by email address, with access to that project alone. Create a binding under the project with `member` set to `user:<email>`:
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
+  -d '{"member": "user:jane@example.com", "role": "//iam.origincloudapis.eu/roles/viewer"}'
+```
+
+The binding is always created `PENDING`, under the project, and the platform emails the address an invitation, whether or not the address already has an account. The answer is the same either way, so it doesn't tell you whether the person has an account. The person accepts by signing in with an account that verified the address, or signing up with it first; the binding then becomes active on the project under the same name. They hold only what the project's bindings grant them, and are a member of the organization because they hold a binding in it.
+
+```mermaid
+sequenceDiagram
+    accTitle: Inviting a person into a project
+    accDescr: A project owner creates a binding to an email address under the project; it is pending and an invitation is emailed; when the address's account signs in, the binding becomes active on the project.
+    participant Owner as Project owner
+    participant IAM
+    participant Person
+    Owner->>IAM: CreateRoleBinding under the project, member user:email
+    IAM-->>Owner: binding, state PENDING
+    IAM->>Person: invitation email
+    Person->>IAM: signs in (or signs up) with the address
+    IAM->>IAM: binding becomes ACTIVE on the project
+```
+
+Inviting needs `iam.role.assign` and `iam.member.create` on the project, which `roles/owner` there has, and every permission of the role on the project. Without `iam.member.create`, the invitation is refused with [`FORBIDDEN`](../platform/reference/errors.md#forbidden) before the address is looked up, the same for any address. An owner of a project can't invite under the organization or another project. To bind someone in the project at once, name them by their full name, `//iam.origincloudapis.eu/users/<user-id>`, which needs `iam.role.assign` only.
 
 > **Changed:** a binding in a project used to be made under the organization, with its project in a field, `project`, and the CLI's `--project`; every call on it needed a role on the organization. That field is gone: a request that sends it is refused with `BAD_REQUEST`, so it never grants org-wide instead. Create the binding under `projects/<project-id>`. A binding made before is named by its project now.
 
