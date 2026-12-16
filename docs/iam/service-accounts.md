@@ -65,6 +65,27 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 
 The answer's `name` is `projects/<project-id>/serviceAccounts/<service-account-id>`. Every other method takes that name, or a child of it, as it takes an organization's account's.
 
+### Access to one service account
+
+A binding on a project reaches every service account of the project, and one on the organization every account of the organization. To let a member act as, impersonate or revoke only some accounts, limit the binding to a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming them:
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://iam.origincloudapis.eu/v1beta1/organizations/<org-id>/roleBindings \
+  -d '{
+    "member": "//iam.origincloudapis.eu/users/<user-id>",
+    "role": "//iam.origincloudapis.eu/roles/iam.service-account-user",
+    "project": "//resourcemanager.origincloudapis.eu/projects/<project-id>",
+    "resources": ["//iam.origincloudapis.eu/projects/<project-id>/serviceAccounts/<service-account-id>"]
+  }'
+```
+
+The binding grants the role's permissions that act on one account, on the listed accounts only: reading the account, revoking it, acting as it, getting its token, and everything on its keys and HMAC keys. It grants nothing on the project's other accounts, and doesn't let its holder create or list accounts. A project's binding lists only that project's accounts; an org-wide binding lists any account of the organization. Each account is named exactly as its `name` is written, with the `//iam.origincloudapis.eu/` prefix.
+
+A role that carries `iam.service_account.create` and `iam.service_account.act_as`, such as `roles/owner`, also lets the binding's holder [trust a CI provider's tokens](#trust-a-ci-providers-tokens) for a listed account: creating a federated credential needs both on the account. It gives nothing beyond what acting as the account already does.
+
+The platform's own [service agents](service-agents.md) get acting as an account, its token, revoking it, and creating, rotating or deleting its keys and HMAC keys this way only, never on a whole project or organization.
+
 ## Create a service account
 
 1. Create the service account with a display name that tells you what uses it, and the type its credential needs.
@@ -252,6 +273,7 @@ sequenceDiagram
 Impersonating needs `iam.service_account.get_access_token`, which [`roles/iam.service-account-token-creator`](roles.md#rolesiamservice-account-token-creator) grants, and `roles/owner` holds. Grant it on the one service account the person should impersonate, on a project, or org-wide. A project's grant lets its holder impersonate the project's own service accounts and no other.
 
 - **On one service account**: its holder impersonates that account and no other. Prefer this one: it is how you hand a tool, such as an AI agent, one account's narrow roles without letting it reach every other account. See [Grant impersonation of one service account](#grant-impersonation-of-one-service-account).
+- **On a list of service accounts**: a project's or an org-wide binding [limited to the accounts it names](#access-to-one-service-account); its holder impersonates the active accounts listed and no other.
 - **On a project**: its holder impersonates every active service account of the project, including ones created later, and none of another project's or the organization's.
 - **Org-wide**: its holder impersonates every active service account of the organization and of its projects, `EXTERNAL` and `WORKLOAD` alike, including ones created later. Grant it only to people you would trust with each of them.
 

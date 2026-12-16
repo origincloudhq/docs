@@ -138,7 +138,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 
 `CreateRoleBinding` takes `resources`, the full names of the resources inside the binding's organization or project the role applies to; see [Bindings limited to a list of resources](access-model.md#bindings-limited-to-a-list-of-resources). In the `origin iam` commands, `create-role-binding` takes it as `--resource`, once for each resource.
 
-Only the kinds of resource a service offers per-resource access for can be listed. The one kind so far is a Secret Manager secret, `//secretmanager.origincloudapis.eu/projects/<project-id>/regions/<region>/secrets/<secret-id>`; a list naming anything else is refused with `BAD_REQUEST`. To let a workload read only its own secrets, see [Access to secrets](../secret-manager/access.md) and [Read a secret from an instance](../secret-manager/read-from-instance.md).
+Only the kinds of resource a service offers per-resource access for can be listed: a Secret Manager secret, `//secretmanager.origincloudapis.eu/projects/<project-id>/regions/<region>/secrets/<secret-id>`, and a service account, `//iam.origincloudapis.eu/projects/<project-id>/serviceAccounts/<service-account-id>` or `//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>`; a list naming anything else is refused with `BAD_REQUEST`. To let a workload read only its own secrets, see [Access to secrets](../secret-manager/access.md) and [Read a secret from an instance](../secret-manager/read-from-instance.md). To let someone act as or impersonate only some of a project's service accounts, see [Access to one service account](service-accounts.md#access-to-one-service-account).
 
 ```sh
 origin iam create-role-binding --organization <org-id> \

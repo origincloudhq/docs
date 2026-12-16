@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 15
 tags: [iam, roles, security]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-16
 ---
 
 # Service agents
@@ -52,6 +52,8 @@ Object storage's binding of `roles/kms.objectstorage-keys-agent` works the same 
 Whatever roles a service agent holds, the KMS lets it read, use and change only the keys the platform manages for your projects, and make, renew or delete grants only on those keys too (compute's agent excepted for grants, which it makes on the keys of the volumes you attach). On a key of your own, its request is refused with `FORBIDDEN`, and a use, change or grant is recorded in the audit log with reason `not_platform_managed`.
 
 A service agent can hold only the roles its service needs: compute only `roles/kms.grant-delegate`, storage only `roles/kms.grant-issuer` and `roles/kms.volume-keys-agent`, Secret Manager only `roles/kms.secret-keys-agent`, network only `roles/kms.vpn-keys-agent`, object storage only `roles/kms.objectstorage-keys-agent`, and the Kubernetes service only `roles/network.cluster-endpoints-agent`. A binding of any other role to a service agent is refused with `BAD_REQUEST`, so a service agent never becomes a way to do what your own bindings don't allow.
+
+A service agent never holds the permissions that take over or harm a service account on a whole project or organization, where they would reach every service account there, yours included: acting as it, getting its token or revoking it (`iam.service_account.act_as`, `iam.service_account.get_access_token`, `iam.service_account.revoke`), creating or deleting its keys (`iam.service_account_key.create`, `iam.service_account_key.delete`), and creating, rotating or deleting its HMAC keys (`iam.hmac_key.create`, `iam.hmac_key.rotate`, `iam.hmac_key.delete`). A role carrying one of them is bound to a service agent only with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the service accounts the agent may use; without the list, the binding is refused with `BAD_REQUEST` on the binding's `resources`. Such a binding is visible and removable like any other.
 
 ## In the audit log
 
