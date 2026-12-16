@@ -55,6 +55,7 @@ The platform refuses the binding, and changes nothing, in these cases:
 
 - The user has no enabled account, or the service account is another organization's: [`NOT_FOUND`](../platform/reference/errors.md#not_found).
 - The member or role isn't a full name or, for the member, `user:<email>`, such as `roles/viewer` or a bare `jane@example.com`: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request).
+- The address in `user:<email>` isn't one plain address, `local@domain`: one with a display name, such as `user:Jane <jane@example.com>`, a list of addresses, quotes, spaces or any of `< > , ; : " \ ( ) [ ]`: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request), naming `roleBinding.member`.
 - More than one account has verified the address: [`CONFLICT`](../platform/reference/errors.md#conflict). Bind the user by their full name instead.
 - The member already holds the role at that scope, with or without a list of resources: [`CONFLICT`](../platform/reference/errors.md#conflict), naming the binding they hold. A retry of the command with the same `--request-id` within a day returns the binding the first one created instead.
 - The role has permissions you don't hold yourself at that scope: [`FORBIDDEN`](../platform/reference/errors.md#forbidden).
@@ -248,6 +249,8 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 ```
 
 The binding is always created `PENDING`, under the project, and the platform emails the address an invitation, whether or not the address already has an account. The answer is the same either way, so it doesn't tell you whether the person has an account. The person accepts by signing in with an account that verified the address, or signing up with it first; the binding then becomes active on the project under the same name. They hold only what the project's bindings grant them, and are a member of the organization because they hold a binding in it.
+
+An invitation activates only into a project that still exists in the organization. If the project is deleted before the person accepts, the invitation is removed and grants nothing, neither on the project nor membership of the organization.
 
 ```mermaid
 sequenceDiagram
