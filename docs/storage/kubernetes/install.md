@@ -8,7 +8,7 @@ parent: kubernetes
 nav_order: 20
 tags: [storage, kubernetes, service-accounts, iam]
 related: [kubernetes-storage-classes, kubernetes-troubleshooting]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-16
 ---
 
 # Install the Origin CSI driver
@@ -38,10 +38,10 @@ The controller plugin authenticates as the service account of the instance it ru
 2. Bind the built-in role `roles/pvs.csi-driver` to it on the cluster's project.
 
    ```sh
-   origin iam create-role-binding --organization <org-id> \
-     --member //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id> \
-     --role //iam.origincloudapis.eu/roles/pvs.csi-driver \
-     --project //resourcemanager.origincloudapis.eu/projects/<project-id>
+   curl -X POST -H "Authorization: Bearer $(origin id token)" -H "Content-Type: application/json" \
+     https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
+     -d '{"member": "//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>",
+          "role": "//iam.origincloudapis.eu/roles/pvs.csi-driver"}'
    ```
 
    The role allows exactly what the driver does: managing the project's volumes and snapshots, and attaching them to and detaching them from its instances. It can't launch, change or terminate an instance. See [`roles/pvs.csi-driver`](../../iam/roles.md#rolespvscsi-driver).

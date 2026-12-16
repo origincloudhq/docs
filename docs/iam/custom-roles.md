@@ -161,10 +161,9 @@ A role binding takes a custom role's full name in `role`, such as `//iam.originc
 
 ```sh
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  https://iam.origincloudapis.eu/v1beta1/organizations/<org-id>/roleBindings \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
   -d '{"member": "//iam.origincloudapis.eu/users/<user-id>",
-       "role": "//iam.origincloudapis.eu/projects/<project-id>/roles/deployer",
-       "project": "//resourcemanager.origincloudapis.eu/projects/<project-id>"}'
+       "role": "//iam.origincloudapis.eu/projects/<project-id>/roles/deployer"}'
 ```
 
 You can also bind an organization's role to an email address that has no account yet, as a [pending role binding](assign-roles.md#pending-role-bindings). A project's role can't be, as a pending binding is org-wide.

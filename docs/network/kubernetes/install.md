@@ -8,7 +8,7 @@ parent: kubernetes
 nav_order: 10
 tags: [networking, kubernetes, service-accounts, iam]
 related: [kubernetes-expose-service, kubernetes-troubleshooting]
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-16
 ---
 
 # Install the Origin cloud controller manager
@@ -48,10 +48,10 @@ The cloud controller manager authenticates as the service account of the instanc
 2. Bind the built-in role `roles/compute.cloud-controller` to it on the cluster's project.
 
    ```sh
-   origin iam create-role-binding --organization <org-id> \
-     --member //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id> \
-     --role //iam.origincloudapis.eu/roles/compute.cloud-controller \
-     --project //resourcemanager.origincloudapis.eu/projects/<project-id>
+   curl -X POST -H "Authorization: Bearer $(origin id token)" -H "Content-Type: application/json" \
+     https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
+     -d '{"member": "//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>",
+          "role": "//iam.origincloudapis.eu/roles/compute.cloud-controller"}'
    ```
 
    The role reads the project's instances and changes their tags, and manages network load balancers, listeners, target groups and Floating IPs. It can't launch, start, stop or terminate an instance. See [`roles/compute.cloud-controller`](../../iam/roles.md#rolescomputecloud-controller).

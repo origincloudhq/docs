@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 60
 tags: [iam, roles, cli, api]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-16
 ---
 
 # Check access
@@ -49,7 +49,7 @@ origin iam list-role-bindings --organization -
 
 ## List another member's role bindings
 
-List every role a member holds in the organization, each binding with its project:
+List every role a member holds in the organization and its projects, each binding named by where it grants, `organizations/<org-id>/…` or `projects/<project-id>/…`:
 
 ```sh
 origin iam list-role-bindings --organization <org-id> --member //iam.origincloudapis.eu/users/<user-id>

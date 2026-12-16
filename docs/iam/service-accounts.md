@@ -73,11 +73,10 @@ A binding on a project reaches every service account of the project, and one on 
 
 ```sh
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  https://iam.origincloudapis.eu/v1beta1/organizations/<org-id>/roleBindings \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
   -d '{
     "member": "//iam.origincloudapis.eu/users/<user-id>",
     "role": "//iam.origincloudapis.eu/roles/iam.service-account-user",
-    "project": "//resourcemanager.origincloudapis.eu/projects/<project-id>",
     "resources": ["//iam.origincloudapis.eu/projects/<project-id>/serviceAccounts/<service-account-id>"]
   }'
 ```
@@ -103,11 +102,10 @@ The platform's own [service agents](service-agents.md) get acting as an account,
    ```sh
    origin iam create-role-binding --organization <org-id> \
      --member //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id> \
-     --role //iam.origincloudapis.eu/roles/viewer \
-     --project //resourcemanager.origincloudapis.eu/projects/<project-id>
+     --role //iam.origincloudapis.eu/roles/viewer
    ```
 
-   Grant the smallest role and scope that does the job. See [Assign and revoke roles](assign-roles.md).
+   Grant the smallest role and scope that does the job: to grant it in one project only, create the binding under `projects/<project-id>`; see [Grant access in a project](assign-roles.md#grant-access-in-a-project). See [Assign and revoke roles](assign-roles.md).
 
 3. Verify that the service account is listed with the state `ACTIVE`.
 

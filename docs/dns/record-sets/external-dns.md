@@ -7,7 +7,7 @@ page_type: task
 parent: record-sets
 nav_order: 40
 tags: [dns, service-accounts]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-16
 ---
 
 # Use external-dns with Origin Cloud DNS
@@ -50,10 +50,10 @@ flowchart LR
 2. Grant it [`roles/dns.editor`](../../iam/roles.md#rolesdnseditor) on the project that holds the zone. It manages record sets and reads zones, but can't create or delete a zone. The `origin iam` commands write the role as `roles/dns.editor`.
 
    ```sh
-   origin iam create-role-binding --organization <org-id> \
-     --member //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id> \
-     --role //iam.origincloudapis.eu/roles/dns.editor \
-     --project //resourcemanager.origincloudapis.eu/projects/<project-id>
+   curl -X POST -H "Authorization: Bearer $(origin id token)" -H "Content-Type: application/json" \
+     https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
+     -d '{"member": "//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>",
+          "role": "//iam.origincloudapis.eu/roles/dns.editor"}'
    ```
 
 3. Trust the cluster's token for external-dns's Kubernetes service account. Its `sub` is `system:serviceaccount:<namespace>:<name>`: the chart names it after the release, `external-dns`, in the namespace you install it in.

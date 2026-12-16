@@ -8,7 +8,7 @@ parent: home
 nav_order: 15
 tags: [object-storage, compute, instances, iam, service-accounts]
 related: [getting-started, s3-api]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 ---
 
 # Use Object Storage from an instance without keys
@@ -48,10 +48,10 @@ The bucket's [HMAC key access](hmac-key-access.md) doesn't matter: temporary cre
 Grant the instance's service account a role that holds the permissions your software needs. `roles/objectstorage.object-user` on the project reads, writes, lists and deletes objects in the project's buckets:
 
 ```sh
-origin iam create-role-binding --organization <org-id> \
-  --member //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id> \
-  --role //iam.origincloudapis.eu/roles/objectstorage.object-user \
-  --project //resourcemanager.origincloudapis.eu/projects/<project-id>
+curl -X POST -H "Authorization: Bearer $(origin id token)" -H "Content-Type: application/json" \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
+  -d '{"member": "//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>",
+       "role": "//iam.origincloudapis.eu/roles/objectstorage.object-user"}'
 ```
 
 For the permission each S3 operation needs, see [S3 API reference](s3-api.md#permissions).
