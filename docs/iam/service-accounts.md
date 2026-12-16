@@ -51,7 +51,7 @@ Access to a service account is checked on the account itself, and a role binding
 | On the organization | Every service account of the organization, and of each of its projects |
 | On a project | The project's own service accounts; never another project's, nor the organization's |
 
-Creating and listing service accounts are checked on the parent you name. A list holds the parent's own service accounts: the organization's list doesn't include its projects' accounts. Keys, HMAC keys and federated credentials are checked on their service account, so a project's binding reaches those of the project's accounts too.
+Creating and listing service accounts are checked on the parent you name. A list holds the parent's own service accounts: the organization's list doesn't include its projects' accounts. Keys, HMAC keys and federated credentials are checked on their service account, so a project's binding reaches those of the project's accounts too. A refused call under a project of your own organization is [`FORBIDDEN`](../platform/reference/errors.md#forbidden). A project of an organization you hold no role in is [`NOT_FOUND`](../platform/reference/errors.md#not_found), with the same message as a project that doesn't exist.
 
 A project's service account can be bound to roles in any project of its organization, or on the organization, like the organization's own; never in another organization.
 
