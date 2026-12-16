@@ -58,7 +58,7 @@ sequenceDiagram
 | `zone` | The zone the instance runs in. |
 | `hostname` | The instance's hostname, from its first network interface's private IPv4 address. |
 | `loginUser` | The login user the platform created. See [Guest environment](../instances/guest-environment.md#login-user). |
-| `publicKeys` | The public key of the instance's key pair. |
+| `publicKeys` | The public key of the instance's key pair. Empty for an instance launched without one. |
 | `networkInterfaces` | Each network interface: its full `name`, its `privateIpv4` and `ipv6` addresses, and `publicIpv4`, the floating IP associated with it. `publicIpv4` is left out for an interface without one. |
 
 For example, with Python, which the platform's Debian images include:
@@ -81,7 +81,7 @@ Tools written for EC2's metadata service can read the same facts under `/latest/
 | `/latest/meta-data/ipv6` | The first network interface's IPv6 address. |
 | `/latest/meta-data/public-ipv4` | The floating IP associated with the first network interface. `404` without one. |
 | `/latest/meta-data/placement/availability-zone` | The zone, such as `eu-central1-az1`. |
-| `/latest/meta-data/public-keys/0/openssh-key` | The public key of the instance's key pair. |
+| `/latest/meta-data/public-keys/0/openssh-key` | The public key of the instance's key pair. `404` for an instance launched without one, whose `/latest/meta-data/` listing has no `public-keys/`. |
 
 Paths EC2 has and this list doesn't answer `404`.
 

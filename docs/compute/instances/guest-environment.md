@@ -20,7 +20,7 @@ An instance started before the platform served its configuration this way still 
 
 ## Login user
 
-Every instance has a login user: a non-root account with passwordless `sudo` and no password of its own. The public key of the instance's key pair is its only credential, so the login is `ssh <login-user>@<address>`.
+Every instance has a login user: a non-root account with passwordless `sudo` and no password of its own. The public key of the instance's key pair is its only credential, so the login is `ssh <login-user>@<address>`. An instance launched without a key pair still has its login user, with no credential at all: nobody can log in to it over SSH.
 
 The name comes from one of two places:
 
