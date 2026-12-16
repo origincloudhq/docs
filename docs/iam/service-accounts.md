@@ -272,10 +272,9 @@ sequenceDiagram
 
 ### Who may impersonate
 
-Impersonating needs `iam.service_account.get_access_token`, which [`roles/iam.service-account-token-creator`](roles.md#rolesiamservice-account-token-creator) grants, and `roles/owner` holds. Grant it on the one service account the person should impersonate, on a project, or org-wide. A project's grant lets its holder impersonate the project's own service accounts and no other.
+Impersonating needs `iam.service_account.get_access_token`, which [`roles/iam.service-account-token-creator`](roles.md#rolesiamservice-account-token-creator) grants, and `roles/owner` holds. Grant it limited to the service accounts the person should impersonate, on a project, or org-wide. A project's grant lets its holder impersonate the project's own service accounts and no other.
 
-- **On one service account**: its holder impersonates that account and no other. Prefer this one: it is how you hand a tool, such as an AI agent, one account's narrow roles without letting it reach every other account. See [Grant impersonation of one service account](#grant-impersonation-of-one-service-account).
-- **On a list of service accounts**: a project's or an org-wide binding [limited to the accounts it names](#access-to-one-service-account); its holder impersonates the active accounts listed and no other.
+- **On one service account, or a list of them**: a project's or an org-wide binding [limited to the accounts it names](#access-to-one-service-account); its holder impersonates the active accounts listed and no other. Prefer this one: it is how you hand a tool, such as an AI agent, one account's narrow roles without letting it reach every other account. See [Grant impersonation of one service account](#grant-impersonation-of-one-service-account).
 - **On a project**: its holder impersonates every active service account of the project, including ones created later, and none of another project's or the organization's.
 - **Org-wide**: its holder impersonates every active service account of the organization and of its projects, `EXTERNAL` and `WORKLOAD` alike, including ones created later. Grant it only to people you would trust with each of them.
 
@@ -287,16 +286,16 @@ origin iam create-role-binding --organization <org-id> \
 
 #### Grant impersonation of one service account
 
-Name the account with `--service-account`, its full name, from CLI version 3.1.0:
+Bind the role on the organization, or on the account's project, [limited to the account](#access-to-one-service-account) with `--resource` and its full name:
 
 ```sh
 origin iam create-role-binding --organization <org-id> \
   --member //iam.origincloudapis.eu/users/<user-id> \
   --role //iam.origincloudapis.eu/roles/iam.service-account-token-creator \
-  --service-account //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>
+  --resource //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>
 ```
 
-In the REST API, the binding names the account in `serviceAccount`:
+In the REST API, the binding lists the account in `resources`:
 
 ```sh
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
@@ -304,34 +303,22 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
   -d '{
     "member": "//iam.origincloudapis.eu/users/<user-id>",
     "role": "//iam.origincloudapis.eu/roles/iam.service-account-token-creator",
-    "serviceAccount": "//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>"
+    "resources": ["//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>"]
   }'
 ```
 
-It needs `iam.role.assign` on the organization, and you must hold the role's permission yourself, as for any binding; see [Who can assign a role](access-model.md#who-can-assign-a-role). The binding grants nothing on the organization or its projects: its holder can't list, change or launch with the account, only get its token.
+It needs `iam.role.assign` on the organization, and you must hold the role's permission on the account yourself, as for any binding; see [Who can assign a role](access-model.md#who-can-assign-a-role). The binding grants nothing on the organization or its projects: its holder can't list, change or launch with the account, only get its token. List up to 100 accounts in one binding to let its holder impersonate each of them. It is refused, and nothing is bound, as any binding limited to a list of resources is; see [Limit a binding to a list of resources](assign-roles.md#limit-a-binding-to-a-list-of-resources).
 
-It is refused, and nothing is bound, when:
-
-- the account isn't one of the organization's, or doesn't exist: [`NOT_FOUND`](../platform/reference/errors.md#not_found);
-- the account is revoked: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request) on `roleBinding.serviceAccount`;
-- the role has a permission that doesn't act on one service account, such as `roles/viewer`: `BAD_REQUEST` on `roleBinding.role`. Only `roles/iam.service-account-token-creator` can be bound on one account;
-- `project` is set too, or the member is a `user:<email>` address without an account: `BAD_REQUEST` on `roleBinding.serviceAccount`. The CLI refuses `--project` with `--service-account` itself, before sending anything.
-
-To list the bindings on one account, filter by it. The table's `SERVICE ACCOUNT` column shows the account a binding is limited to:
+To list the bindings that let someone impersonate one account, filter by it as a resource. The list holds the bindings that name the account and those that cover it whole, such as an org-wide one:
 
 ```sh
 origin iam list-role-bindings --organization <org-id> \
-  --service-account //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>
+  --resource //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>
 ```
 
-In the REST API, that is the `serviceAccount` query parameter of `ListRoleBindings`:
+Delete the binding by its name, as any other: [Revoke a role](assign-roles.md#revoke-a-role). Revoking the service account ends the impersonation, but leaves the binding listing it, as a binding listing any deleted resource stays.
 
-```sh
-curl -H "Authorization: Bearer $TOKEN" \
-  "https://iam.origincloudapis.eu/v1beta1/organizations/<org-id>/roleBindings?serviceAccount=//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>"
-```
-
-Delete the binding by its name, as any other: [Revoke a role](assign-roles.md#revoke-a-role). Revoking the service account deletes the bindings on it.
+> **Changed:** a role binding used to name one service account in its own field, `serviceAccount`, with the CLI's `--service-account`. That field and the `serviceAccount` filter of `ListRoleBindings` are gone: a request that sends either is refused with [`BAD_REQUEST`](../platform/reference/errors.md#bad_request). Every binding of `roles/iam.service-account-token-creator` made that way was turned into a binding on the organization limited to its account, under the same name, granting the same. Where the same member already held that role on the organization in a binding listing the account, the old binding was removed instead; where the member held it in a binding with room for the account, that binding now lists it too, and the old binding was removed. A binding of a custom role made that way granted nothing, as a custom role doesn't let anyone impersonate, so it was removed.
 
 To restrict an AI agent or another tool this way, give it a service account with only the roles it needs, bind the token creator on that account alone to the person who runs the tool, and have the tool [impersonate the account](#with-the-cli) with that person's login.
 
