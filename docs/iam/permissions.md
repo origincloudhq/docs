@@ -41,7 +41,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `admin.project.list` | List projects | List the projects of an organization. |
 | `admin.project.update` | Update projects | Change a project's settings, such as its display name. |
 | `admin.project.create` | Create projects | Create projects in an organization. |
-| `admin.project.delete` | Delete projects | Delete a project that has no resources left, with its default resolver policy, quota and role grants. |
+| `admin.project.delete` | Delete projects | Delete a project that has no resources left, with its default resolver policy, quota, role grants and custom roles; its service accounts are revoked. |
 | `admin.project.attach` | Change a project's billing account | Link a project to another billing account of its organization, which then pays for the project. |
 
 ### `admin.usage`
