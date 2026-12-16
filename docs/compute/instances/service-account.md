@@ -8,7 +8,7 @@ parent: instances
 nav_order: 85
 tags: [compute, instances, iam, service-accounts, api]
 related: [instances-launch]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-16
 ---
 
 # Run an instance as a service account
@@ -32,9 +32,9 @@ sequenceDiagram
 
 ## Before you begin
 
-- A `WORKLOAD` service account of the instance's organization. Create one with `type` set to `WORKLOAD`; see [Use service accounts](../../iam/service-accounts.md).
+- A `WORKLOAD` service account of the instance's organization, or of the instance's own project. A service account of another project is refused, with `BAD_REQUEST` on `serviceAccount`, even in the same organization. Create one with `type` set to `WORKLOAD`; see [Use service accounts](../../iam/service-accounts.md).
 - The roles the software needs, bound to that service account. It can do what its role bindings allow, and nothing else.
-- `iam.service_account.act_as` on the organization, which [`roles/iam.service-account-user`](../../iam/roles.md#rolesiamservice-account-user) grants, besides the permission to launch or update the instance. You can only hand an instance an identity you could use yourself.
+- `iam.service_account.act_as` on the service account, through an assignment on its project or the organization, which [`roles/iam.service-account-user`](../../iam/roles.md#rolesiamservice-account-user) grants, besides the permission to launch or update the instance. You can only hand an instance an identity you could use yourself.
 
 ## Launch the instance with the service account
 

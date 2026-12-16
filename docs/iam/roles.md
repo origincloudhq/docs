@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-16
 ---
 
 # Built-in roles
@@ -25,8 +25,8 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/owner`](#rolesowner) | Owner | Full control of the organization's projects, resources and access, except billing accounts |
 | [`roles/viewer`](#rolesviewer) | Viewer | Read-only access to everything Owner can change; never a secret's value, an instance's user data, an object's contents or a billing account |
 | [`roles/iam.editor`](#rolesiameditor) | IAM Editor | Assigning and revoking roles, limited to roles whose permissions the holder already has; never Owner |
-| [`roles/iam.service-account-user`](#rolesiamservice-account-user) | Service Account User | Launching instances that run as the organization's service accounts; no tokens |
-| [`roles/iam.service-account-token-creator`](#rolesiamservice-account-token-creator) | Service Account Token Creator | Getting short-lived tokens of the organization's service accounts, by impersonating them |
+| [`roles/iam.service-account-user`](#rolesiamservice-account-user) | Service Account User | Launching instances that run as service accounts; no tokens |
+| [`roles/iam.service-account-token-creator`](#rolesiamservice-account-token-creator) | Service Account Token Creator | Getting short-lived tokens of service accounts, by impersonating them |
 | [`roles/dns.editor`](#rolesdnseditor) | DNS Editor | A program that keeps DNS records in step, such as external-dns: a project's record sets; no zones created or deleted |
 | [`roles/pvs.csi-driver`](#rolespvscsi-driver) | PVS CSI Driver | A Kubernetes cluster's CSI driver: a project's volumes and snapshots, and attaching volumes to its instances |
 | [`roles/compute.cloud-controller`](#rolescomputecloud-controller) | Compute Cloud Controller | A Kubernetes cluster's cloud controller manager: a project's network load balancers and floating IPs, and tagging its instances |
@@ -60,7 +60,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 
 Full control of the organization's projects, resources and access. Owner doesn't include any billing account permission: an Owner can switch which billing account a project is charged to (`admin.project.attach`) and manage spend limits, but can't view, create, change or delete a billing account. For that, assign a billing role; see [Billing access](../platform/billing/billing-access.md).
 
-**Scope:** org-wide or one project. Only an org-wide Owner can manage members and service accounts. Because Owner holds no billing permission, an Owner can't assign or revoke the billing roles unless it also holds `roles/billing.administrator`.
+**Scope:** org-wide or one project. Only an org-wide Owner can manage members and the organization's service accounts; an Owner on a project manages the project's own service accounts. Because Owner holds no billing permission, an Owner can't assign or revoke the billing roles unless it also holds `roles/billing.administrator`.
 
 | Resource | Actions |
 |---|---|
@@ -84,7 +84,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `iam.member` | `list`, `create`, `revoke` |
 | `iam.permission` | `query` |
 | `iam.role` | `get`, `list`, `update`, `create`, `delete`, `assign`, `revoke` |
-| `iam.service_account` | `list`, `create`, `revoke`, `act_as`, `get_access_token` |
+| `iam.service_account` | `list`, `get`, `create`, `revoke`, `act_as`, `get_access_token` |
 | `iam.service_account_key` | `get`, `list`, `create`, `delete` |
 | `kms.grant` | `get`, `list`, `create`, `update`, `delete` |
 | `kms.key` | `get`, `list`, `create`, `update`, `delete`, `undelete`, `rotate`, `retire_context`, `encrypt`, `decrypt`, `generate_data_key`, `sign`, `get_public_key` |
@@ -186,9 +186,9 @@ An IAM Editor can only hand out what it already has. Like every principal, it ca
 
 ## roles/iam.service-account-user
 
-Lets a principal act as the organization's service accounts, and nothing else: launching an instance that runs as a `WORKLOAD` service account needs it beside `compute.instance.launch`, and creating a service account's key or creating or rotating its HMAC key needs it beside `iam.service_account_key.create`, `iam.hmac_key.create` or `iam.hmac_key.rotate`. Assign it together with a role that can launch instances, such as Owner on a project.
+Lets a principal act as service accounts, and nothing else: launching an instance that runs as a `WORKLOAD` service account needs it beside `compute.instance.launch`, and creating a service account's key or creating or rotating its HMAC key needs it beside `iam.service_account_key.create`, `iam.hmac_key.create` or `iam.hmac_key.rotate`. Assign it together with a role that can launch instances, such as Owner on a project.
 
-**Scope:** org-wide. Service accounts belong to the organization, so a project-scoped Service Account User can't act as any.
+**Scope:** org-wide or one project. Org-wide, it acts as every service account of the organization and of its projects; on a project, as the project's own service accounts only. See [Service accounts in a project](service-accounts.md#service-accounts-in-a-project).
 
 | Resource | Actions |
 |---|---|
@@ -198,9 +198,9 @@ It doesn't let the principal get a service account's token; that is [`roles/iam.
 
 ## roles/iam.service-account-token-creator
 
-Lets a principal get short-lived tokens of the organization's service accounts by impersonating them through the STS, and nothing else. A token it gets acts with the service account's roles, not the principal's, and names the principal as the one acting, so you can hand a tool such as an AI agent a service account with narrow roles instead of your own access. It doesn't let the principal launch an instance as a service account; that is [`roles/iam.service-account-user`](#rolesiamservice-account-user). Owner includes this permission.
+Lets a principal get short-lived tokens of service accounts by impersonating them through the STS, and nothing else. A token it gets acts with the service account's roles, not the principal's, and names the principal as the one acting, so you can hand a tool such as an AI agent a service account with narrow roles instead of your own access. It doesn't let the principal launch an instance as a service account; that is [`roles/iam.service-account-user`](#rolesiamservice-account-user). Owner includes this permission.
 
-**Scope:** one service account, or org-wide. Bound on one service account, its holder may impersonate that account and no other, and holds nothing on the organization or its projects; see [Grant impersonation of one service account](service-accounts.md#grant-impersonation-of-one-service-account). It is the only role that can be bound on one account. An org-wide one may impersonate every active service account of the organization, so assign it org-wide only to principals you would trust with each of them. Service accounts belong to the organization, so a project-scoped Service Account Token Creator can't impersonate any.
+**Scope:** one service account, one project, or org-wide. Bound on one service account, its holder may impersonate that account and no other, and holds nothing on the organization or its projects; see [Grant impersonation of one service account](service-accounts.md#grant-impersonation-of-one-service-account). It is the only role that can be bound on one account. On a project, it may impersonate the project's own active service accounts and no other. An org-wide one may impersonate every active service account of the organization and of its projects, so assign it org-wide only to principals you would trust with each of them.
 
 Tools that impersonate with this role: the CLI's [`--impersonate-service-account`](../platform/access/cli.md#act-as-a-service-account-with-your-login) (from version 2.1.0), the impersonation option of the Rust, Go and TypeScript SDKs, the Terraform provider's `impersonate_service_account` (from version 0.26.0), and the [hosted MCP server](../platform/access/hosted-mcp.md) with `?service_account=`.
 

@@ -7,12 +7,12 @@ page_type: task
 parent: home
 nav_order: 50
 tags: [iam, service-accounts, cli, api]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-16
 ---
 
 # Use service accounts
 
-A service account is a non-interactive identity for automation such as CI pipelines, scripts and infrastructure-as-code tools. It belongs to one organization and acts as its own principal: the member `//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>` in the `origin iam` commands and the REST API. Its access is checked exactly like a user's: it can do what its role bindings allow, and nothing else.
+A service account is a non-interactive identity for automation such as CI pipelines, scripts and infrastructure-as-code tools. It belongs to an organization, or to one of the organization's projects, and acts as its own principal: the member `//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>`, or `//iam.origincloudapis.eu/projects/<project-id>/serviceAccounts/<service-account-id>` for a project's, in the `origin iam` commands and the REST API. Its access is checked exactly like a user's: it can do what its role bindings allow, and nothing else. See [Service accounts in a project](#service-accounts-in-a-project) for where to create one.
 
 A service account never holds a password or a client secret. Software acts as it with an access token from the security token service, `https://sts.origincloudapis.eu`, which exchanges a proof for it: a CI job's own OIDC token, an instance's credential, or an assertion signed with one of the account's keys.
 
@@ -32,13 +32,38 @@ Every service account has a type, set when it's created. It never changes.
 | Type | Credential |
 | --- | --- |
 | `EXTERNAL` | A key, for software outside Origin Cloud that has no identity of its own to federate. The type a create uses when none is given. |
-| `WORKLOAD` | No key, ever, so no copied credential authenticates as it. A CI job acts as it through a [federated credential](#trust-a-ci-providers-tokens), an instance through the instance's credential. Launching an instance as one needs `iam.service_account.act_as` on the organization, which [`roles/iam.service-account-user`](roles.md#rolesiamservice-account-user) grants. |
+| `WORKLOAD` | No key, ever, so no copied credential authenticates as it. A CI job acts as it through a [federated credential](#trust-a-ci-providers-tokens), an instance through the instance's credential. Launching an instance as one needs `iam.service_account.act_as` on the service account, which [`roles/iam.service-account-user`](roles.md#rolesiamservice-account-user) grants. |
 
 ## Before you begin
 
-- To create or delete a service account, its federated credentials or its keys: an org-wide `roles/owner` assignment.
-- To list service accounts: an org-wide `roles/owner` or `roles/viewer` assignment.
-- Your organization ID (`<org-id>`).
+- To create or delete a service account, its federated credentials or its keys: `roles/owner` on the organization, or on the project for a project's service account.
+- To list or view service accounts: `roles/owner` or `roles/viewer` there.
+- Your organization ID (`<org-id>`), or the project ID (`<project-id>`) for a project's service account.
+
+## Service accounts in a project
+
+A service account's parent is its organization or one of its projects. It is set when the account is created and never changes. Pick the project when the account serves that project alone, such as a CI pipeline that deploys to it: whoever administers the project then manages the account without any role on the organization. Pick the organization for automation that works across projects, such as a tool that creates them.
+
+Access to a service account is checked on the account itself, and a role binding reaches it as it reaches any resource of its parent:
+
+| Role binding | Reaches |
+| --- | --- |
+| On the organization | Every service account of the organization, and of each of its projects |
+| On a project | The project's own service accounts; never another project's, nor the organization's |
+
+Creating and listing service accounts are checked on the parent you name. A list holds the parent's own service accounts: the organization's list doesn't include its projects' accounts. Keys, HMAC keys and federated credentials are checked on their service account, so a project's binding reaches those of the project's accounts too.
+
+A project's service account can be bound to roles in any project of its organization, or on the organization, like the organization's own; never in another organization.
+
+The `origin iam` commands below name the organization. To create or list a project's service accounts, use the REST API, with `projects/<project-id>` as the parent:
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/serviceAccounts \
+  -d '{"displayName": "ci-deploy", "type": "WORKLOAD"}'
+```
+
+The answer's `name` is `projects/<project-id>/serviceAccounts/<service-account-id>`. Every other method takes that name, or a child of it, as it takes an organization's account's.
 
 ## Create a service account
 
@@ -73,7 +98,7 @@ Every service account has a type, set when it's created. It never changes.
 
 A key is the credential of an `EXTERNAL` service account. The platform generates its key pair, an `ES256` (ECDSA P-256) key, returns the private key once, in a credentials file, and keeps only the public key. An account has at most 10 keys that aren't deleted. A `WORKLOAD` account never has one.
 
-Whoever holds the credentials file acts as the service account. So creating a key needs `iam.service_account_key.create` and `iam.service_account.act_as` on the organization, which `roles/owner` holds.
+Whoever holds the credentials file acts as the service account. So creating a key needs `iam.service_account_key.create` and `iam.service_account.act_as` on the service account, which `roles/owner` on its project or its organization holds.
 
 1. Create the key, and name the file its credentials file is written to.
 
@@ -224,10 +249,11 @@ sequenceDiagram
 
 ### Who may impersonate
 
-Impersonating needs `iam.service_account.get_access_token`, which [`roles/iam.service-account-token-creator`](roles.md#rolesiamservice-account-token-creator) grants, and `roles/owner` holds. Grant it on the one service account the person should impersonate, or org-wide. A project-scoped grant lets its holder impersonate no account.
+Impersonating needs `iam.service_account.get_access_token`, which [`roles/iam.service-account-token-creator`](roles.md#rolesiamservice-account-token-creator) grants, and `roles/owner` holds. Grant it on the one service account the person should impersonate, on a project, or org-wide. A project's grant lets its holder impersonate the project's own service accounts and no other.
 
 - **On one service account**: its holder impersonates that account and no other. Prefer this one: it is how you hand a tool, such as an AI agent, one account's narrow roles without letting it reach every other account. See [Grant impersonation of one service account](#grant-impersonation-of-one-service-account).
-- **Org-wide**: its holder impersonates every active service account of the organization, `EXTERNAL` and `WORKLOAD` alike, including ones created later. Grant it only to people you would trust with each of them.
+- **On a project**: its holder impersonates every active service account of the project, including ones created later, and none of another project's or the organization's.
+- **Org-wide**: its holder impersonates every active service account of the organization and of its projects, `EXTERNAL` and `WORKLOAD` alike, including ones created later. Grant it only to people you would trust with each of them.
 
 ```sh
 origin iam create-role-binding --organization <org-id> \
@@ -417,7 +443,7 @@ A federated credential is refused unless:
 - **No value contains `*`.** Values are matched exactly, never as patterns.
 - **The service account is an active `WORKLOAD` one.** An `EXTERNAL` account authenticates with a key.
 
-Whoever matches a federated credential acts as the service account. So creating one needs `iam.service_account.create` and `iam.service_account.act_as` on the organization: the right to act as the account yourself. `roles/owner` holds both.
+Whoever matches a federated credential acts as the service account. So creating one needs `iam.service_account.create` and `iam.service_account.act_as` on the service account: the right to act as the account yourself. `roles/owner` holds both.
 
 To change a federated credential, create the new one and delete the old; it is never updated. Deleting the service account deletes its federated credentials. Deleting a federated credential also stops the access tokens already exchanged through it, at their next API call.
 
@@ -438,7 +464,7 @@ origin iam create-federated-credential \
 
 In the REST API, these are `CreateServiceAccount`, `ListServiceAccounts`, `GetServiceAccount` and `DeleteServiceAccount`; for keys `CreateServiceAccountKey`, `ListServiceAccountKeys`, `GetServiceAccountKey` and `DeleteServiceAccountKey`; and for federated credentials `CreateFederatedCredential`, `ListFederatedCredentials`, `GetFederatedCredential` and `DeleteFederatedCredential`; see the [IAM reference](reference/index.md#rest-api). No response but a key's create carries its private key.
 
-The type is the service account's `type` field: set it in the create to make a `WORKLOAD` service account.
+The type is the service account's `type` field: set it in the create to make a `WORKLOAD` service account. The parent is `organizations/<org-id>` or `projects/<project-id>`; see [Service accounts in a project](#service-accounts-in-a-project).
 
 ```sh
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \

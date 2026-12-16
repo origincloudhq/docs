@@ -116,8 +116,9 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 
 | Permission | Title | Description |
 |---|---|---|
-| `iam.service_account.list` | View service accounts | List and view an organization's service accounts and their federated credentials. |
-| `iam.service_account.create` | Create service accounts | Create service accounts, and, together with acting as one, give it a federated credential. |
+| `iam.service_account.list` | List service accounts | List the service accounts of an organization or a project. |
+| `iam.service_account.get` | View service accounts | View a service account and its federated credentials. |
+| `iam.service_account.create` | Create service accounts | Create service accounts in an organization or a project, and, together with acting as one, give it a federated credential. |
 | `iam.service_account.revoke` | Delete service accounts | Delete a service account for good, with every role binding it holds, or delete one of its federated credentials. |
 | `iam.service_account.act_as` | Act as service accounts | Launch instances that run as a service account, and give one a key or a federated credential, each of which lets its holder use the account's roles. |
 | `iam.service_account.get_access_token` | Get service account tokens | Get a short-lived access token of a service account by impersonating it, and so call the API with the account's roles. |
