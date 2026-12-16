@@ -6,7 +6,7 @@ page_type: task
 parent: organizations
 nav_order: 30
 tags: [projects, organizations, cli]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-16
 ---
 
 # Manage projects
@@ -120,7 +120,7 @@ If a resource remains, the request fails with `CONFLICT`, naming every kind of r
 
 Over the REST API and the SDKs, `DeleteProject` and `DeleteOrganization` take an optional `requestId` query parameter, a UUID. A repeat of the delete with the same `requestId` succeeds as the first did, instead of `NOT_FOUND`, and deletes nothing again. See [Retry a request safely](../access/api.md#retry-a-request-safely).
 
-Deleting a project also removes its default resolver policy, the quota budgets you set on it, and every role assignment scoped to it, for every member and service account. Org-wide role assignments are unaffected. See [Role assignments and scopes](../../iam/access-model.md#role-assignments-and-scopes).
+Deleting a project also removes its default resolver policy, the quota budgets you set on it, every role assignment scoped to it, for every member and service account, and every [invitation into it](../../iam/assign-roles.md#invite-people-into-a-project) not yet accepted. Org-wide role assignments and invitations are unaffected. See [Role assignments and scopes](../../iam/access-model.md#role-assignments-and-scopes).
 
 Deleting a project also deletes each of its own [service accounts](../../iam/service-accounts.md#service-accounts-in-a-project), as deleting one yourself does: its keys, HMAC keys and federated credentials are deleted, and every role binding it holds, in any project or on the organization, is removed. No token can be issued for it afterwards, and a token issued before is refused on its next request. Each is recorded in the organization's [audit log](../../iam/audit-log.md) as `iam.service_account.revoke`, by whoever deleted the project, with the reason `project deleted`. The organization's service accounts and other projects' are unaffected.
 

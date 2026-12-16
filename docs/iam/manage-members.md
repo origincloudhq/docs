@@ -7,18 +7,18 @@ page_type: task
 parent: home
 nav_order: 40
 tags: [iam, organizations, cli, api]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-16
 ---
 
 # Manage organization members
 
 A member is any principal with at least one role binding in your organization. There is no separate member or invite resource: you add someone by granting them a role, and remove them by deleting their bindings. To change the roles of an existing member, [assign and revoke roles](assign-roles.md).
 
-You can name a person by their email address, even before they have an account. If the address has none, the grant is a [pending role binding](assign-roles.md#pending-role-bindings) and the platform emails them an invitation.
+You can name a person by their email address, even before they have an account. If the address has none, the grant is a [pending role binding](assign-roles.md#pending-role-bindings) and the platform emails them an invitation. An owner of a project can invite people into that project alone; see [Invite someone into one project](#invite-someone-into-one-project).
 
 ## Before you begin
 
-- To add a member by an address that has no account yet: an org-wide `roles/owner` assignment. You can only grant a role you could assign yourself. See [Who can assign a role](access-model.md#who-can-assign-a-role).
+- To add a member by an address that has no account yet: an org-wide `roles/owner` assignment. To invite someone into one project: `roles/owner` on that project. You can only grant a role you could assign yourself. See [Who can assign a role](access-model.md#who-can-assign-a-role).
 - To add a member who already has an account, or to remove one: an org-wide `roles/owner` or `roles/iam.editor` assignment, and every permission of each role you grant or revoke.
 - To list members and pending role bindings: an org-wide `roles/owner`, `roles/viewer` or `roles/iam.editor` assignment.
 
@@ -45,7 +45,17 @@ You can name a person by their email address, even before they have an account. 
    origin iam list-role-bindings --organization <org-id> --member user:jane@example.com
    ```
 
-A pending binding is always org-wide. To give someone access to a single project only, ask them to sign up first, then [bind a project-scoped role](assign-roles.md) to their address or full name.
+## Invite someone into one project
+
+To give someone access to a single project only, bind a role to their address under the project. An owner of the project can do this without any role on the organization; see [Invite people into a project](assign-roles.md#invite-people-into-a-project).
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://iam.origincloudapis.eu/v1beta1/projects/<project-id>/roleBindings \
+  -d '{"member": "user:jane@example.com", "role": "//iam.origincloudapis.eu/roles/viewer"}'
+```
+
+The binding is always `PENDING`, and the address gets an invitation, whether or not it already has an account. It becomes active on the project when the person signs in with an account that verified the address. Once active, they hold only what the project's bindings grant. To withdraw it, delete it by its name, `projects/<project-id>/roleBindings/<binding-id>`.
 
 In the console, the **Access** page adds a member with **Send invite**, which does the same for an org-wide role.
 
