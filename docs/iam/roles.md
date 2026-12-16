@@ -52,6 +52,8 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/kubernetes.admin`](#roleskubernetesadmin) | Kubernetes Admin | Full control of a project's Kubernetes clusters and their node pools |
 | [`roles/kubernetes.developer`](#roleskubernetesdeveloper) | Kubernetes Developer | Reading a project's Kubernetes clusters and node pools, and changing workloads in them |
 | [`roles/kubernetes.viewer`](#roleskubernetesviewer) | Kubernetes Viewer | Reading a project's Kubernetes clusters and node pools |
+| [`roles/kubernetes.node-pool-agent`](#roleskubernetesnode-pool-agent) | Kubernetes Node Pool Agent | The Kubernetes service's agent only: a project's instances, and creating its service accounts, for node pools |
+| [`roles/kubernetes.node-account-user`](#roleskubernetesnode-account-user) | Kubernetes Node Account User | The Kubernetes service's agent only, narrowed to a cluster's node service account: acting as it and deleting it |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
 | [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to the organization's billing accounts |
@@ -257,7 +259,7 @@ It can't launch, start, stop or terminate an instance. Because `compute.instance
 
 ## roles/network.cluster-endpoints-agent
 
-For the platform's Kubernetes service, which makes each managed cluster's API endpoint in the platform's own project. The platform binds it to the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, on that project only; see [Service agents](service-agents.md). It is the only role that agent can hold.
+For the platform's Kubernetes service, which makes each managed cluster's API endpoint in the platform's own project. The platform binds it to the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, on that project only; see [Service agents](service-agents.md). That agent can also hold [`roles/kubernetes.node-pool-agent`](#roleskubernetesnode-pool-agent) and [`roles/kubernetes.node-account-user`](#roleskubernetesnode-account-user), and no other role.
 
 It creates, reads, changes and deletes network load balancers (a listener and a security group association are changed with their load balancer's `update`) and security groups (a rule is changed with its group's `update`), and creates, reads and deletes target groups and floating IPs. An operation is read with its resource's `get`. It can't list anything, nor read or change a VPC, subnet, network interface or instance.
 
@@ -495,6 +497,31 @@ Reads and lists a project's Kubernetes clusters and their node pools: a cluster'
 |---|---|
 | `kubernetes.cluster` | `get`, `list`, `access_view` |
 | `kubernetes.node_pool` | `get`, `list` |
+
+## roles/kubernetes.node-pool-agent
+
+For the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, only, in a project its clusters run in: it launches, reads, lists and deletes the project's instances, the nodes of its node pools, and creates, reads and lists the project's service accounts, each cluster's node service account among them. An operation is read with its instance's `get`. It can't act as, get a token of or delete a service account, change, start or stop an instance, or grant any role. Node pools aren't available yet, so no organization holds it; see [Service agents](service-agents.md#managed-kubernetess-roles-in-your-project).
+
+A binding of it to anyone but the Kubernetes service's agent, or an invitation to it, is refused with `BAD_REQUEST`, and so is a binding of it on an organization: it is bound only on a project, so the agent never reaches instances in a project its clusters don't run in.
+
+**Scope:** one project.
+
+| Resource | Actions |
+|---|---|
+| `compute.instance` | `get`, `list`, `launch`, `terminate` |
+| `iam.service_account` | `get`, `list`, `create` |
+
+## roles/kubernetes.node-account-user
+
+For the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, only, on a cluster's node service account: it launches instances that run as the account, and deletes the account with its cluster. It can't get the account's tokens, keys or HMAC keys.
+
+It is bound only on a project with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the node service accounts: a binding on the whole project or organization is refused with `BAD_REQUEST` on its `resources`, since it would reach every service account there, yours included. A binding of it to anyone but the Kubernetes service's agent, or an invitation to it, is refused with `BAD_REQUEST`.
+
+**Scope:** one project, narrowed to named service accounts.
+
+| Resource | Actions |
+|---|---|
+| `iam.service_account` | `act_as`, `revoke` |
 
 ## roles/billing.administrator
 

@@ -45,7 +45,7 @@ Only a shutdown the guest starts itself terminates. These always leave the insta
 
 ## Before you begin
 
-- `compute.instance.create` to launch, or `compute.instance.update` to change an existing instance.
+- `compute.instance.launch` to launch, or `compute.instance.update` to change an existing instance.
 - An instance that isn't `SHUTTING_DOWN` or `TERMINATED`, to change one.
 
 ## Launch an instance that terminates on shutdown

@@ -17,7 +17,7 @@ Name a placement group when you launch an instance, and the zone places the inst
 ## Before you begin
 
 - A placement group in the zone you launch in. See [Create and manage placement groups](manage.md).
-- Everything a launch needs: an instance type, an image, a key pair and the `compute.instance.create` permission. See [Launch an instance](../instances/launch.md).
+- Everything a launch needs: an instance type, an image, a key pair and the `compute.instance.launch` permission. See [Launch an instance](../instances/launch.md).
 - An access token for the REST API, such as `origin id token --raw`. See [Use the API](../../platform/access/api.md).
 
 ## Launch an instance into a group
