@@ -53,16 +53,13 @@ The [`list-permissions`](reference/cli.md#list-permissions) command lists every 
 
 ## Role assignments and scopes
 
-A role assignment links a principal, a role and a scope. The scope is the whole organization, one project in it, or one of its service accounts. The `origin iam` commands and the REST API call an assignment a role binding.
+A role assignment links a principal, a role and a scope. The scope is the whole organization or one project in it. The `origin iam` commands and the REST API call an assignment a role binding. To grant a role on one service account, limit the binding to it; see [Bindings limited to a list of resources](#bindings-limited-to-a-list-of-resources).
 
 **Org-wide**  
 The role applies to the organization itself and to every resource in every project of the organization, including projects created later.
 
 **Project scope**  
 The role applies only to resources inside that one project. It doesn't apply to the organization itself.
-
-**Service account scope**  
-The role applies only to that one service account, and to nothing on the organization or its projects. Only [`roles/iam.service-account-token-creator`](roles.md#rolesiamservice-account-token-creator), or a custom role holding `iam.service_account.get_access_token` alone, can be bound so, to let its holder impersonate that account alone. For now only the built-in role does; a custom role doesn't let anyone impersonate yet. A binding on a service account is removed when the account is revoked.
 
 ### Bindings limited to a list of resources
 
@@ -83,11 +80,10 @@ How the scopes nest:
 | The organization, with a list | The listed resources, in any of its projects |
 | A project, no list | Every resource in that project |
 | A project, with a list | The listed resources of that project |
-| A service account | That account alone |
 
 A list names resources, not resource objects. Deleting a listed resource keeps the binding and its list, and a resource created later under the same name is covered by the binding again. To stop granting on a name, remove it from the binding's list with `origin iam update-role-binding` or `UpdateRoleBinding` ([Add or remove a resource from a binding](assign-roles.md#add-or-remove-a-resource-from-a-binding)), or delete the binding.
 
-A member can hold the same role at the same scope in several bindings, each with its own list, and beside one without a list. A member can also hold `roles/iam.service-account-token-creator` on several service accounts and organization-wide at once. A second binding with the same list at the same scope is refused with [`CONFLICT`](../platform/reference/errors.md#conflict). Each binding is deleted on its own, and deleting one leaves the others as they are.
+A member can hold the same role at the same scope in several bindings, each with its own list, and beside one without a list. So a member can hold `roles/iam.service-account-token-creator` in a binding limited to some service accounts, in another limited to others, and in one on the whole organization, all at once. A second binding with the same list at the same scope is refused with [`CONFLICT`](../platform/reference/errors.md#conflict). Each binding is deleted on its own, and deleting one leaves the others as they are.
 
 IAM operations such as inviting members and assigning roles act on the organization. A project-scoped assignment therefore never allows them, even for `roles/owner`. Service accounts are the exception: a project's service accounts are created, read and managed with an assignment on that project; see [Service accounts in a project](service-accounts.md#service-accounts-in-a-project). To let someone manage access, assign the role org-wide. The billing roles must always be assigned org-wide; see [Billing access](../platform/billing/billing-access.md).
 
@@ -95,7 +91,7 @@ Whoever creates an organization receives `roles/owner` and `roles/billing.admini
 
 ## Who can assign a role
 
-Assigning and revoking roles needs `iam.role.assign` or `iam.role.revoke` on the organization. On top of that, you can only assign or revoke a role whose permissions you hold yourself at the scope of the grant. For an org-wide grant, your org-wide assignments count. For a project-scoped grant, your org-wide assignments and your assignments in that project count. For a grant on one service account, your org-wide assignments and your assignments on that account count. For a grant with a list of resources, your assignments that cover every listed resource count, including one with a list holding all of them; an assignment with a list never counts toward a grant without one. Changing a binding's list needs `iam.role.assign`, and the role's permissions on every resource of both the new and the old list, counted the same way. Nobody can use role management to gain access they don't already have.
+Assigning and revoking roles needs `iam.role.assign` or `iam.role.revoke` on the organization. On top of that, you can only assign or revoke a role whose permissions you hold yourself at the scope of the grant. For an org-wide grant, your org-wide assignments count. For a project-scoped grant, your org-wide assignments and your assignments in that project count. For a grant with a list of resources, your assignments that cover every listed resource count, including one with a list holding all of them; an assignment with a list never counts toward a grant without one. Changing a binding's list needs `iam.role.assign`, and the role's permissions on every resource of both the new and the old list, counted the same way. Nobody can use role management to gain access they don't already have.
 
 This applies to every path that changes a grant:
 

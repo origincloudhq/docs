@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 22
 tags: [iam, roles, api]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-16
 ---
 
 # Manage custom roles
@@ -106,7 +106,7 @@ A role's permissions go to everyone the role is granted to. So that changing a r
 - **An organization's role**: you must hold each permission you add through a role granted to you on the whole organization.
 - **A project's role**: you must hold each permission you add through a role granted to you on the whole organization or on that project.
 
-A role granted to you on one service account, or narrowed to a list of resources, doesn't count. It is the same rule that lets you [grant only roles within your own permissions](assign-roles.md).
+A role granted to you narrowed to a list of resources doesn't count. It is the same rule that lets you [grant only roles within your own permissions](assign-roles.md).
 
 If you are missing any permission you add, the platform refuses the change with [`FORBIDDEN`](../platform/reference/errors.md#forbidden). The message lists each missing permission, and the role stays as it was. Only the permissions you add are checked. You can remove a permission you don't hold, or change only the display name or description, with `iam.role.update` alone.
 
@@ -156,7 +156,7 @@ A role binding takes a custom role's full name in `role`, such as `//iam.originc
 
 | Role | Can be bound |
 |---|---|
-| An organization's, `organizations/<org-id>/roles/<role-id>` | Org-wide, in any of the organization's projects, limited to resources in them, or on one service account |
+| An organization's, `organizations/<org-id>/roles/<role-id>` | Org-wide, in any of the organization's projects, or limited to resources in them |
 | A project's, `projects/<project-id>/roles/<role-id>` | In that project only, on its whole scope or limited to resources in it |
 
 ```sh
@@ -172,10 +172,9 @@ You can also bind an organization's role to an email address that has no account
 The platform refuses the binding, and changes nothing, in these cases:
 
 - The role is another organization's, or doesn't exist: [`NOT_FOUND`](../platform/reference/errors.md#not_found). The answer is the same in both cases.
-- A project's role is bound outside its project: org-wide, in another project, on a service account, or as a pending binding. The platform answers [`BAD_REQUEST`](../platform/reference/errors.md#bad_request) on the field `roleBinding.role`.
+- A project's role is bound outside its project: org-wide, in another project, or as a pending binding. The platform answers [`BAD_REQUEST`](../platform/reference/errors.md#bad_request) on the field `roleBinding.role`.
 - The role is deleted: `CONFLICT`, which the REST API answers as `FAILED_PRECONDITION`. Restore it first. Changing the resources of an existing binding of a deleted role is refused the same way.
 - The member is a platform service agent: `BAD_REQUEST`. A service agent holds only the built-in roles its service needs.
-- The binding is on one service account and the role holds a permission that doesn't act on one service account: `BAD_REQUEST`. Only `iam.service_account.get_access_token` does.
 - The role holds a permission that you don't hold yourself at the binding's scope: [`FORBIDDEN`](../platform/reference/errors.md#forbidden). The check uses the role's permissions as they are now. A custom role that you hold counts with its current permissions, and with none while it is deleted.
 
 A binding of a deleted role stays until you delete it or the role is purged, and you can still delete it. While the role is deleted, its bindings and pending bindings stay; restoring the role within its 7 days keeps them as they were. A custom role is never the organization's owner, even one with every permission of `roles/owner`. Only an org-wide `roles/owner` binding keeps the organization from losing its [last owner](access-model.md#the-last-owner-is-protected).
