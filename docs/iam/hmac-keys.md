@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 51
 tags: [iam, service-accounts, security, api]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 ---
 
 # Manage HMAC keys for S3 clients
@@ -52,7 +52,7 @@ stateDiagram-v2
 ## Before you begin
 
 - An `EXTERNAL` service account. See [Create a service account](service-accounts.md#create-a-service-account).
-- On the service account's organization: `iam.hmac_key.create` and `iam.service_account.act_as` to create a key, `iam.hmac_key.rotate` and `iam.service_account.act_as` to rotate one, `iam.hmac_key.delete` to delete one, and `iam.hmac_key.list` or `iam.hmac_key.get` to read them. Whoever holds a key's secret acts as the service account, so issuing one needs the right to act as it. `roles/owner` holds them all; `roles/viewer` holds `get` and `list`. See [Roles](roles.md).
+- On the service account, through an assignment on its project or its organization: `iam.hmac_key.create` and `iam.service_account.act_as` to create a key, `iam.hmac_key.rotate` and `iam.service_account.act_as` to rotate one, `iam.hmac_key.delete` to delete one, and `iam.hmac_key.list` or `iam.hmac_key.get` to read them. Whoever holds a key's secret acts as the service account, so issuing one needs the right to act as it. `roles/owner` holds them all; `roles/viewer` holds `get` and `list`. See [Roles](roles.md).
 - An access token in `$TOKEN`; see [Use the REST APIs](../platform/access/api.md#authenticate).
 
 ## Create a key
