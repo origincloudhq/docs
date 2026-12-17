@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 50
 tags: [kms, api]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-17
 ---
 
 # Sign data and verify signatures
@@ -16,7 +16,7 @@ A signing key signs inside the KMS; anyone with its public key verifies, without
 ## Before you begin
 
 - A `SIGN_ECDSA_P256_SHA256` or `SIGN_ED25519` key; see [Create a key](create-key.md).
-- `kms.key.sign` and `kms.key.get_public_key` on its project, which `roles/kms.signer` holds.
+- `kms.key.sign` and `kms.key.get_public_key` on the key, which `roles/kms.signer` holds.
 - OpenSSL 3, to verify.
 
 ## Sign
