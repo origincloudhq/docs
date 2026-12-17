@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 10
 tags: [iam, roles, security]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 ---
 
 # Access model
@@ -65,7 +65,7 @@ The role applies only to resources inside that one project. It doesn't apply to 
 
 An org-wide or project-scoped binding can be limited further, to a list of up to 100 resources inside its scope, named by their full names. Such a binding grants its role on the listed resources only. It grants nothing on the rest of its scope, and nothing on the organization or the project itself, so it never allows listing or creating resources there. A binding with no list covers its whole scope, as described above.
 
-A binding can list only the kinds of resource a service offers per-resource access for, and a binding listing anything else is refused with [`BAD_REQUEST`](../platform/reference/errors.md#bad_request). There are two kinds so far:
+A binding can list only the kinds of resource a service offers per-resource access for, and a binding listing anything else is refused with [`BAD_REQUEST`](../platform/reference/errors.md#bad_request). These kinds can be listed so far:
 
 - **A Secret Manager secret**, `//secretmanager.origincloudapis.eu/projects/<project-id>/regions/<region>/secrets/<secret>`. A binding listing a secret grants only the permissions that act on one secret: reading, changing, deleting and restoring it, and everything on its versions. Creating and listing secrets need a binding on the project. See [Access to secrets](../secret-manager/access.md).
 - **A service account**, a project's, `//iam.origincloudapis.eu/projects/<project-id>/serviceAccounts/<service-account-id>`, or the organization's, `//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>`. A binding listing an account grants only the permissions that act on one account: reading it, revoking it, acting as it (`iam.service_account.act_as`), getting its token (`iam.service_account.get_access_token`), and everything on its keys and HMAC keys. Creating and listing service accounts need a binding on the project or the organization. A project's binding lists that project's accounts only; an org-wide binding lists any account of the organization. See [Access to one service account](service-accounts.md#access-to-one-service-account).
@@ -126,7 +126,7 @@ Permissions only add up. There are no deny rules, so holding a role never takes 
 
 ## Repeated assignments and revocations
 
-In the `origin iam` commands and the REST API, binding a role that the member already holds at the same scope, with or without a list of resources, is refused with [`CONFLICT`](../platform/reference/errors.md#conflict), and a binding is revoked by deleting it by its ID, so it can't miss the scope. A retry with the same request ID within a day answers as the first request did.
+In the `origin iam` commands and the REST API, binding a role that the member already holds at the same scope is refused with [`CONFLICT`](../platform/reference/errors.md#conflict) when the list of resources is the same too, or neither binding has one. With another list, it's a binding of its own, beside the first. A binding is revoked by deleting it by its ID, so it can't miss the scope. A retry with the same request ID within a day answers as the first request did.
 
 Deleting a binding removes exactly that binding: an org-wide grant needs its own delete, and a project-scoped grant its own. For the steps, see [Assign and revoke roles](assign-roles.md).
 
