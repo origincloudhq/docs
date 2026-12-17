@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 40
 tags: [kms, encryption, api]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-17
 ---
 
 # Encrypt large data with a data key
@@ -30,7 +30,7 @@ sequenceDiagram
 ## Before you begin
 
 - An `ENCRYPT_DECRYPT` key; see [Create a key](create-key.md).
-- `kms.key.generate_data_key` and `kms.key.decrypt` on its project, which `roles/kms.encrypter-decrypter` holds.
+- `kms.key.generate_data_key` and `kms.key.decrypt` on the key, which `roles/kms.encrypter-decrypter` holds.
 
 ## Encrypt
 

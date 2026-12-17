@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 ---
 
 # Built-in roles
@@ -291,6 +291,7 @@ Manages a project's KMS keys: creates, reads, enables, disables, rotates, delete
 
 **Scope:** org-wide or one project.
 
+
 | Resource | Actions |
 |---|---|
 | `kms.grant` | `get`, `list`, `delete` |
@@ -301,6 +302,7 @@ Manages a project's KMS keys: creates, reads, enables, disables, rotates, delete
 Reads a project's KMS keys, their public keys and their grants.
 
 **Scope:** org-wide or one project.
+
 
 | Resource | Actions |
 |---|---|
@@ -313,6 +315,7 @@ For a program that encrypts and decrypts its data with a project's KMS keys, dir
 
 **Scope:** org-wide or one project.
 
+
 | Resource | Actions |
 |---|---|
 | `kms.key` | `encrypt`, `decrypt`, `generate_data_key` |
@@ -322,6 +325,7 @@ For a program that encrypts and decrypts its data with a project's KMS keys, dir
 For a program that signs with a project's KMS signing keys, and reads their public keys to hand to verifiers. It can't read, list or change the keys.
 
 **Scope:** org-wide or one project.
+
 
 | Resource | Actions |
 |---|---|

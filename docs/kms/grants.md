@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 15
 tags: [kms, encryption]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-17
 ---
 
 # Grants
@@ -33,7 +33,7 @@ A key holds at most 1000 grants that haven't expired for any one host, and a key
 
 ## Who makes grants
 
-Making a grant needs `kms.grant.create` on the key's project, which the role `roles/kms.grant-delegate` holds. Every organization holds an org-wide binding of that role to compute's service agent, `//iam.origincloudapis.eu/serviceAgents/compute`, so that compute can make the grants your attached volumes need; you can delete that binding and create it again. See [Service agents](../iam/service-agents.md). That role makes grants for hosts and never uses a key itself. Storage's service agent, `//iam.origincloudapis.eu/serviceAgents/storage`, holds an org-wide binding of `roles/kms.grant-issuer`, which only makes and deletes grants, for the grants that prepare a new volume. Owner holds every permission, so it can make grants too; none of the other KMS roles can.
+Making a grant needs `kms.grant.create` on the key, which the role `roles/kms.grant-delegate` holds. Every organization holds an org-wide binding of that role to compute's service agent, `//iam.origincloudapis.eu/serviceAgents/compute`, so that compute can make the grants your attached volumes need; you can delete that binding and create it again. See [Service agents](../iam/service-agents.md). That role makes grants for hosts and never uses a key itself. Storage's service agent, `//iam.origincloudapis.eu/serviceAgents/storage`, holds an org-wide binding of `roles/kms.grant-issuer`, which only makes and deletes grants, for the grants that prepare a new volume. Owner holds every permission, so it can make grants too; none of the other KMS roles can.
 
 The grants on a key the platform manages are the platform's: only the platform makes, renews and deletes them. Anyone else's request is refused with `FORBIDDEN`, whatever roles they hold, and recorded in the audit log with reason `platform_managed`. You still see them with `ListGrants`. See [Keys the platform manages](keys.md#keys-the-platform-manages).
 
@@ -43,7 +43,7 @@ A grant is kept by the zone of its host. Making, renewing and using it keep work
 
 ## See the grants on a key
 
-List a key's grants with `ListGrants`. It needs `kms.grant.list` on the key's project, which Viewer, KMS Viewer and KMS Admin hold:
+List a key's grants with `ListGrants`. It needs `kms.grant.list` on the key, which Viewer, KMS Viewer and KMS Admin hold:
 
 ```bash
 curl -H "$(origin id token --as-header --raw)" \

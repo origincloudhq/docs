@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, kms, encryption]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-17
 ---
 
 # What is Origin Cloud KMS?
@@ -68,7 +68,7 @@ The KMS API answers at `https://kms.origincloudapis.eu`, at the regional name `h
 
 ## Access
 
-Each method needs a `kms.key.*` or `kms.grant.*` permission on the key's project. Owner holds them all, and Viewer can read keys. To give a program only what it uses, assign one of the KMS roles to its service account:
+Each method needs a `kms.key.*` or `kms.grant.*` permission on the key, and creating and listing keys need theirs on the project. A role on the project or the organization covers every key in it. Owner holds every permission, and Viewer can read keys. To give a program only what it uses, assign one of the KMS roles to its service account:
 
 - `roles/kms.encrypter-decrypter`: encrypt, decrypt and generate data keys.
 - `roles/kms.signer`: sign, and read public keys.
@@ -82,6 +82,7 @@ Each method needs a `kms.key.*` or `kms.grant.*` permission on the key's project
 - `roles/kms.objectstorage-keys-agent`: create, read, enable and undelete keys, generate data keys with them, decrypt those data keys and retire an encryption context on them, nothing else. Every organization holds its org-wide binding to object storage's service agent, which creates each project's object-storage key in a region with it, generates each bucket's data key and retires a deleted bucket's, and will decrypt those data keys once object encryption is available, on the keys the platform manages only.
 
 See [Permissions and roles](reference/index.md#permissions-and-roles).
+
 
 ## Pricing
 

@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 60
 tags: [kms, api]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-17
 ---
 
 # Rotate a key
@@ -17,7 +17,7 @@ Rotating a key adds a version and makes it the primary. New ciphertexts and sign
 
 - An `ENABLED` key; a disabled or deleted one is refused with `CONFLICT`.
 - A key of your own: one the platform manages is refused with `FORBIDDEN`. See [Keys the platform manages](keys.md#keys-the-platform-manages).
-- `kms.key.rotate` on its project, which `roles/kms.admin` holds.
+- `kms.key.rotate` on the key, which `roles/kms.admin` holds.
 
 ## Rotate
 

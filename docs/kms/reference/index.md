@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 80
 tags: [kms, reference, api]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-17
 ---
 
 # KMS reference
@@ -86,7 +86,8 @@ Every response of an operation on data names the key version it used in `keyVers
 
 ## Permissions and roles
 
-Every permission is checked on the key's project. Owner holds them all; Viewer holds `get` and `list` on keys and grants. The KMS roles, assignable org-wide or on one project:
+
+`kms.key.create` and `kms.key.list` are checked on the project, every other permission on the key itself, a grant's on the key it belongs to. A role on the project or the organization covers all of its keys. Owner holds every permission; Viewer holds `get` and `list` on keys and grants. The KMS roles, assignable org-wide or on one project:
 
 | Role | Permissions | For |
 |---|---|---|
@@ -126,7 +127,7 @@ Only a platform service agent retires a context, and only on a key the platform 
 | `BAD_REQUEST` | A malformed name or field, a region the KMS doesn't serve, data over 64 KiB, a ciphertext that doesn't decrypt under this key and encryption context, or an operation the key's purpose doesn't do. The error names the field. |
 | `NOT_FOUND` | The project, the key or the key version doesn't exist. |
 | `CONFLICT` | The key isn't in a state the request can start from: using a disabled or deleted key, rotating a key that isn't enabled, or undeleting a key that isn't deleted or whose material is destroyed. |
-| `FORBIDDEN` | The caller lacks the method's permission on the key's project, asks to change a key the platform manages, or uses a key under an encryption context retired on it. |
+| `FORBIDDEN` | The caller lacks the method's permission on the key, or on the project for `CreateKey` and `ListKeys`, asks to change a key the platform manages, or uses a key under an encryption context retired on it. |
 | `SERVICE_UNAVAILABLE` | Retryable: a key or a change that hasn't reached the zone yet, or the zone that answers key management is unreachable. |
 
 See [Error codes](../../platform/reference/errors.md) for how errors are returned.
