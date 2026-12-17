@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 90
 tags: [reference, object-storage, api, errors]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-17
 ---
 
 # S3 API reference
@@ -65,7 +65,8 @@ S3 clients and SDKs ignore these headers.
 
 ## Permissions
 
-Access is decided by Origin Cloud IAM roles alone; there are no bucket policies or ACLs. Each operation needs one permission on the bucket, which a role binding on the bucket's project or organization grants. See [Roles](../iam/roles.md#rolesobjectstorageadmin) for the roles that hold them.
+Access is decided by Origin Cloud IAM roles alone; there are no bucket policies or ACLs. Each operation needs one permission on the bucket, from a role binding that covers the bucket. A binding on a project or an organization covers every bucket in it. See [Roles](../iam/roles.md#rolesobjectstorageadmin) for the roles that hold the permissions.
+
 
 | Operation | Permission |
 |---|---|
@@ -82,6 +83,7 @@ Access is decided by Origin Cloud IAM roles alone; there are no bucket policies 
 | `PutBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | `objectstorage.bucket.set_lifecycle` |
 
 A bucket of another organization answers `AccessDenied`, the same answer as a bucket of yours that your roles don't permit. A service account reaches only its own organization's buckets. A person, with their own login's token, reaches every organization's where their roles permit the request.
+
 
 ## Authenticating requests
 

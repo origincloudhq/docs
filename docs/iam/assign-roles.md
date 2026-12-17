@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 30
 tags: [iam, roles, cli, api]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 ---
 
 # Assign and revoke roles
@@ -57,7 +57,7 @@ The platform refuses the binding, and changes nothing, in these cases:
 - The member or role isn't a full name or, for the member, `user:<email>`, such as `roles/viewer` or a bare `jane@example.com`: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request).
 - The address in `user:<email>` isn't one plain address, `local@domain`: one with a display name, such as `user:Jane <jane@example.com>`, a list of addresses, quotes, spaces or any of `< > , ; : " \ ( ) [ ]`: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request), naming `roleBinding.member`.
 - More than one account has verified the address: [`CONFLICT`](../platform/reference/errors.md#conflict). Bind the user by their full name instead.
-- The member already holds the role at that scope, with or without a list of resources: [`CONFLICT`](../platform/reference/errors.md#conflict), naming the binding they hold. A retry of the command with the same `--request-id` within a day returns the binding the first one created instead.
+- The member already holds the role at that scope with the same list of resources, or both bindings have none: [`CONFLICT`](../platform/reference/errors.md#conflict), naming the binding they hold. A retry of the command with the same `--request-id` within a day returns the binding the first one created instead.
 - The role has permissions you don't hold yourself at that scope: [`FORBIDDEN`](../platform/reference/errors.md#forbidden).
 - The member is a deleted service account: [`BAD_REQUEST`](../platform/reference/errors.md#bad_request).
 - The role is a custom role of another organization, or doesn't exist: [`NOT_FOUND`](../platform/reference/errors.md#not_found). A project's custom role bound outside its project: `BAD_REQUEST`. A deleted custom role: `FAILED_PRECONDITION`. See [Bind a custom role](custom-roles.md#bind-a-custom-role).
@@ -139,7 +139,10 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
 
 `CreateRoleBinding` takes `resources`, the full names of the resources inside the binding's organization or project the role applies to; see [Bindings limited to a list of resources](access-model.md#bindings-limited-to-a-list-of-resources). In the `origin iam` commands, `create-role-binding` takes it as `--resource`, once for each resource.
 
-Only the kinds of resource a service offers per-resource access for can be listed: a Secret Manager secret, `//secretmanager.origincloudapis.eu/projects/<project-id>/regions/<region>/secrets/<secret-id>`, and a service account, `//iam.origincloudapis.eu/projects/<project-id>/serviceAccounts/<service-account-id>` or `//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>`; a list naming anything else is refused with `BAD_REQUEST`. To let a workload read only its own secrets, see [Access to secrets](../secret-manager/access.md) and [Read a secret from an instance](../secret-manager/read-from-instance.md). To let someone act as or impersonate only some of a project's service accounts, see [Access to one service account](service-accounts.md#access-to-one-service-account).
+Only the kinds of resource a service offers per-resource access for can be listed; a list naming anything else is refused with `BAD_REQUEST`:
+
+- A Secret Manager secret, `//secretmanager.origincloudapis.eu/projects/<project-id>/regions/<region>/secrets/<secret-id>`. To let a workload read only its own secrets, see [Access to secrets](../secret-manager/access.md) and [Read a secret from an instance](../secret-manager/read-from-instance.md).
+- A service account, `//iam.origincloudapis.eu/projects/<project-id>/serviceAccounts/<service-account-id>` or `//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>`. To let someone act as or impersonate only some of a project's service accounts, see [Access to one service account](service-accounts.md#access-to-one-service-account).
 
 ```sh
 origin iam create-role-binding --organization <org-id> \

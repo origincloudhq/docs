@@ -7,7 +7,7 @@ page_type: tutorial
 parent: home
 nav_order: 10
 tags: [getting-started, object-storage, buckets, service-accounts, api]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 ---
 
 # Get started with Object Storage
@@ -99,6 +99,7 @@ The answer is the bucket, now `"hmacKeyAccess": "ALLOWED"`. For what the setting
 
    The binding takes effect at the S3 endpoint within seconds. For the permission each S3 operation needs, see [S3 API reference](s3-api.md#permissions).
 
+
 ## Step 4: Create an HMAC key
 
 ```sh
@@ -147,6 +148,7 @@ aws --profile origin s3 cp s3://<bucket>/notes/hello.txt -
 The last command prints `hello, origin`. Large files are uploaded in parts (a multipart upload) without anything to configure.
 
 `aws --profile origin s3 ls` without a bucket lists the buckets of your organization in the region that the service account may list: with `roles/objectstorage.object-user` on the project, every bucket of the project.
+
 
 ## Step 7: Share an object with a presigned URL
 
