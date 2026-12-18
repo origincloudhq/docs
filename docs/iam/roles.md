@@ -53,7 +53,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/kubernetes.developer`](#roleskubernetesdeveloper) | Kubernetes Developer | Reading a project's Kubernetes clusters and node pools, and changing workloads in them |
 | [`roles/kubernetes.viewer`](#roleskubernetesviewer) | Kubernetes Viewer | Reading a project's Kubernetes clusters and node pools |
 | [`roles/kubernetes.node-pool-agent`](#roleskubernetesnode-pool-agent) | Kubernetes Node Pool Agent | The Kubernetes service's agent only: a project's instances, and viewing its service accounts, for node pools; reading the network path of its nodes' egress |
-| [`roles/kubernetes.node-account-user`](#roleskubernetesnode-account-user) | Kubernetes Node Account User | The Kubernetes service's agent only, narrowed to a cluster's node service account: acting as it and deleting it |
+| [`roles/kubernetes.node-account-user`](#roleskubernetesnode-account-user) | Kubernetes Node Account User | The Kubernetes service's agent only, narrowed to one of a cluster's service accounts: acting as it and deleting it |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
 | [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to the organization's billing accounts |
@@ -522,9 +522,9 @@ A binding of it to anyone but the Kubernetes service's agent, or an invitation t
 
 ## roles/kubernetes.node-account-user
 
-For the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, only, on a cluster's node service account: it launches instances that run as the account, and deletes the account with its cluster. It can't get the account's tokens, keys or HMAC keys.
+For the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, only, on one of a cluster's service accounts (its node service account, or its cloud controller manager's or CSI controller's): it launches instances that run as the node service account, and deletes each account with its cluster. It can't get the account's tokens, keys or HMAC keys.
 
-It is bound only on a project with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the node service accounts: a binding on the whole project or organization is refused with `BAD_REQUEST` on its `resources`, since it would reach every service account there, yours included. A binding of it to anyone but the Kubernetes service's agent, or an invitation to it, is refused with `BAD_REQUEST`.
+It is bound only on a project with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the clusters' service accounts: a binding on the whole project or organization is refused with `BAD_REQUEST` on its `resources`, since it would reach every service account there, yours included. A binding of it to anyone but the Kubernetes service's agent, or an invitation to it, is refused with `BAD_REQUEST`.
 
 **Scope:** one project, narrowed to named service accounts.
 
