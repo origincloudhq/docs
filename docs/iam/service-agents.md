@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 15
 tags: [iam, roles, security]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-18
 ---
 
 # Service agents
@@ -59,7 +59,7 @@ A service agent never holds the permissions that take over or harm a service acc
 
 Two built-in roles are made for the Kubernetes service's agent alone, for the node pools of the clusters in your projects. The platform binds them in the cluster's project: the first when the project's first cluster is created, the second for each cluster's node service account.
 
-- [`roles/kubernetes.node-pool-agent`](roles.md#roleskubernetesnode-pool-agent), bound on the whole project, and only on a project, never on the organization: launch, view, list and delete the project's instances, and create, view and list its service accounts. It also views and lists, without changing, the project's network interfaces, floating IPs, subnets, route tables and NAT gateways, so the Kubernetes service can find each node's public egress address and admit it on the cluster's endpoint. It can't act as, get a token of or delete a service account, change an instance or a network resource, or grant any role.
+- [`roles/kubernetes.node-pool-agent`](roles.md#roleskubernetesnode-pool-agent), bound on the whole project, and only on a project, never on the organization: launch, view, list and delete the project's instances, and view and list its service accounts. It also views and lists, without changing, the project's network interfaces, floating IPs, subnets, route tables and NAT gateways, so the Kubernetes service can find each node's public egress address and admit it on the cluster's endpoint. It can't create, act as, get a token of or delete a service account, change an instance or a network resource, or grant any role.
 - [`roles/kubernetes.node-account-user`](roles.md#roleskubernetesnode-account-user), bound on the project with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming a cluster's node service account: launch instances that run as that account, and delete it. A binding without the list is refused with `BAD_REQUEST`, so the agent never acts as or deletes any other service account, yours included.
 
 Either role is bound to `//iam.origincloudapis.eu/serviceAgents/kubernetes` only: a binding of either to a user, a service account or another service agent, or an invitation to it, is refused with `BAD_REQUEST`.
@@ -77,7 +77,12 @@ You see these accounts like any other: you can get and list them, their federate
 
 The Kubernetes service removes the account, with everything it made for it, when you delete the cluster. Deleting the cluster's project revokes it too, as it revokes every service account of the project.
 
-These refusals don't stop someone from acting as the account. A member who may impersonate service accounts in the project (`iam.service_account.get_access_token`) can still get its token. A member who may act as them (`iam.service_account.act_as`) can still launch an instance that runs as it. Grant those permissions in a project with a cluster only to people you would trust with the cluster's own rights there.
+Nobody else acts as the account either, whatever roles they hold, `roles/owner` included:
+
+- **Impersonation.** Nobody impersonates it. The security token service refuses the exchange with `invalid_grant`, even for a member who holds `iam.service_account.get_access_token` on the account, and records the refusal in the audit log as an `sts.token.impersonate` entry with reason `managed_account`. An impersonated token of the account is refused on every call too, by the API and by object storage alike. The agent never impersonates the account: it authenticates as itself.
+- **Acting as it in compute.** Only its agent acts as it (`iam.service_account.act_as`): the Kubernetes service launching a pool's nodes as the cluster's node service account. Anyone else is refused with `FAILED_PRECONDITION`, naming the agent, when they launch an instance as the account, directly or from a launch template that names it, update an instance to run as it, or change the user data of an instance that runs as it. A caller without `iam.service_account.act_as` on the account is refused with `FORBIDDEN` first, as for any other account.
+
+The nodes keep their credential: an instance the agent launched as the account still gets the account's token from the metadata service.
 
 Something you added to such an account yourself, before Origin Cloud managed it, you can still delete: a federated credential, a key or a role binding whose `creator` isn't the agent. Deleting it only takes access away.
 

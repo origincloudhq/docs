@@ -276,6 +276,8 @@ Impersonating needs `iam.service_account.get_access_token`, which [`roles/iam.se
 - **On a project**: its holder impersonates every active service account of the project, including ones created later, and none of another project's or the organization's.
 - **Org-wide**: its holder impersonates every active service account of the organization and of its projects, `EXTERNAL` and `WORKLOAD` alike, including ones created later. Grant it only to people you would trust with each of them.
 
+A service account the platform manages, such as a Kubernetes cluster's node service account, is impersonated by nobody, whatever they hold. See [Service accounts Origin Cloud manages](service-agents.md#service-accounts-origin-cloud-manages).
+
 ```sh
 origin iam create-role-binding --organization <org-id> \
   --member //iam.origincloudapis.eu/users/<user-id> \

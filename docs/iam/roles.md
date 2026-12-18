@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-18
 ---
 
 # Built-in roles
@@ -52,7 +52,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/kubernetes.admin`](#roleskubernetesadmin) | Kubernetes Admin | Full control of a project's Kubernetes clusters and their node pools |
 | [`roles/kubernetes.developer`](#roleskubernetesdeveloper) | Kubernetes Developer | Reading a project's Kubernetes clusters and node pools, and changing workloads in them |
 | [`roles/kubernetes.viewer`](#roleskubernetesviewer) | Kubernetes Viewer | Reading a project's Kubernetes clusters and node pools |
-| [`roles/kubernetes.node-pool-agent`](#roleskubernetesnode-pool-agent) | Kubernetes Node Pool Agent | The Kubernetes service's agent only: a project's instances, and creating its service accounts, for node pools; reading the network path of its nodes' egress |
+| [`roles/kubernetes.node-pool-agent`](#roleskubernetesnode-pool-agent) | Kubernetes Node Pool Agent | The Kubernetes service's agent only: a project's instances, and viewing its service accounts, for node pools; reading the network path of its nodes' egress |
 | [`roles/kubernetes.node-account-user`](#roleskubernetesnode-account-user) | Kubernetes Node Account User | The Kubernetes service's agent only, narrowed to a cluster's node service account: acting as it and deleting it |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
@@ -504,7 +504,7 @@ Reads and lists a project's Kubernetes clusters and their node pools: a cluster'
 
 ## roles/kubernetes.node-pool-agent
 
-For the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, only, in a project its clusters run in: it launches, reads, lists and deletes the project's instances, the nodes of its node pools, and creates, reads and lists the project's service accounts, each cluster's node service account among them. An operation is read with its instance's `get`. It also reads, and only reads, the project's network interfaces, floating IPs and their associations, subnets with their route table associations, route tables with their routes, and NAT gateways: from them the Kubernetes service finds each node's public egress address (its floating IP, or the NAT gateway its subnet's route table sends default traffic to), which the cluster's endpoint admits whatever its allow-list says. A floating IP's associations are read with `network.floating_ip.get` and `list`, a subnet's route table association with `network.subnet.get`, and a route table's routes with `network.route_table.get`. It can't act as, get a token of or delete a service account, change, start or stop an instance, create, change, attach or delete any network resource, or grant any role. Node pools aren't available yet, so no organization holds it; see [Service agents](service-agents.md#managed-kubernetess-roles-in-your-project).
+For the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, only, in a project its clusters run in: it launches, reads, lists and deletes the project's instances, the nodes of its node pools, and reads and lists the project's service accounts. An operation is read with its instance's `get`. It also reads, and only reads, the project's network interfaces, floating IPs and their associations, subnets with their route table associations, route tables with their routes, and NAT gateways: from them the Kubernetes service finds each node's public egress address (its floating IP, or the NAT gateway its subnet's route table sends default traffic to), which the cluster's endpoint admits whatever its allow-list says. A floating IP's associations are read with `network.floating_ip.get` and `list`, a subnet's route table association with `network.subnet.get`, and a route table's routes with `network.route_table.get`. It can't create, act as, get a token of or delete a service account, change, start or stop an instance, create, change, attach or delete any network resource, or grant any role. Node pools aren't available yet, so no organization holds it; see [Service agents](service-agents.md#managed-kubernetess-roles-in-your-project).
 
 A binding of it to anyone but the Kubernetes service's agent, or an invitation to it, is refused with `BAD_REQUEST`, and so is a binding of it on an organization: it is bound only on a project, so the agent never reaches instances in a project its clusters don't run in.
 
