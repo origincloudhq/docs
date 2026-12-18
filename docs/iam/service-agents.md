@@ -64,6 +64,23 @@ Two built-in roles are made for the Kubernetes service's agent alone, for the no
 
 Either role is bound to `//iam.origincloudapis.eu/serviceAgents/kubernetes` only: a binding of either to a user, a service account or another service agent, or an invitation to it, is refused with `BAD_REQUEST`.
 
+## Service accounts Origin Cloud manages
+
+A service account a service agent created is managed by Origin Cloud: only that agent adds credentials or bindings to it, or deletes it. Today these are the service accounts the Kubernetes service creates in a cluster's project, such as the cluster's node service account. The account's `creator` names the agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`.
+
+You see these accounts like any other: you can get and list them, their federated credentials, keys and role bindings, and their entries in the audit log. The following requests are refused, whoever makes them, you or another service agent. IAM answers `FAILED_PRECONDITION` and names the agent that manages the account:
+
+- creating a federated credential, a key or an HMAC key on the account, and rotating its HMAC key;
+- creating a role binding whose member is the account, or changing the list of resources of a binding whose member it is;
+- deleting a federated credential, key or role binding the agent made for the account, such as its binding of `roles/compute.cloud-controller`;
+- deleting the account.
+
+The Kubernetes service removes the account, with everything it made for it, when you delete the cluster. Deleting the cluster's project revokes it too, as it revokes every service account of the project.
+
+These refusals don't stop someone from acting as the account. A member who may impersonate service accounts in the project (`iam.service_account.get_access_token`) can still get its token. A member who may act as them (`iam.service_account.act_as`) can still launch an instance that runs as it. Grant those permissions in a project with a cluster only to people you would trust with the cluster's own rights there.
+
+Something you added to such an account yourself, before Origin Cloud managed it, you can still delete: a federated credential, a key or a role binding whose `creator` isn't the agent. Deleting it only takes access away.
+
 ## In the audit log
 
 A binding the platform makes for a service agent is recorded as `iam.role.assign` with the platform as the actor, `//iam.origincloudapis.eu/services/<service>` in the REST API. A change you make to it is recorded under your name, as any other. Once compute makes KMS grants as its service agent, the entries of those grants will name the agent as the actor: `//iam.origincloudapis.eu/serviceAgents/compute`. A change the Kubernetes service's agent makes through the network, compute or IAM API, such as launching or deleting an instance or creating a service account, is recorded with the agent as the actor, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, and so is a change it is refused. See [Audit log](audit-log.md).
