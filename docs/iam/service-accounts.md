@@ -415,6 +415,8 @@ If a key may have leaked, delete it or the service account first, and then check
 
 Deleting is permanent. A deleted service account can't be reactivated or bound to a role again; create a new service account instead. It stays readable, with the state `DELETED`.
 
+A service account Origin Cloud manages, such as a Kubernetes cluster's node service account, can't be deleted this way: the request is refused with `FAILED_PRECONDITION`, and the account goes with its cluster. See [Service accounts Origin Cloud manages](service-agents.md#service-accounts-origin-cloud-manages).
+
 An organization can't be deleted while it has a service account that isn't deleted; delete its service accounts first. See [Delete an organization](../platform/organizations/projects.md#delete-an-organization).
 
 1. Find the service account's ID with `list-service-accounts`.
