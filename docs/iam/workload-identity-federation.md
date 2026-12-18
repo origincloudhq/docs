@@ -36,7 +36,7 @@ sequenceDiagram
 
 A federated credential belongs to one `WORKLOAD` service account and names exactly:
 
-- **The issuer:** the CI provider's token issuer, such as `https://token.actions.githubusercontent.com` for GitHub Actions.
+- **The issuer:** the CI provider's token issuer, such as `https://token.actions.githubusercontent.com` for GitHub Actions. An issuer on the platform's own domain, `origincloudapis.eu` or any host under it, is refused with `BAD_REQUEST`: the platform's own issuers, such as the one a managed Kubernetes cluster's control plane signs with, are trusted only by credentials the platform makes itself.
 - **The audience:** the token must be issued for `https://sts.origincloudapis.eu`, unless the credential names another.
 - **Conditions:** from 1 to 20 claims the token must carry, each with exactly that value. Values are compared exactly, never as patterns.
 
