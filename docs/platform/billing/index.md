@@ -6,7 +6,7 @@ page_type: overview
 parent: home
 nav_order: 40
 tags: [billing, overview]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-19
 ---
 
 # Billing
@@ -44,7 +44,7 @@ Access to billing accounts comes from dedicated roles, not from the Owner role. 
 Issued per billing account and calendar month, and emailed to the invoice email address with a usage statement attached. The usage statement lists the month's usage by project and product. If credits paid part of the month, the usage statement lists each credit used and the net total after credits, which the invoice charges and computes tax on.
 
 **Credits**  
-An amount in EUR, net, that Origin Cloud grants a billing account for a set period, for example for a partner or a promotion. At the end of each month, the month's usage is paid from the account's credits before it is invoiced, starting with the credit that expires first. What a credit doesn't pay carries over to the next month until it expires; then the rest lapses. Usage beyond the credits is invoiced as usual. Usage and cost figures and the spend limit show cost before credits.
+An amount in EUR, net, that Origin Cloud grants a billing account for a set period, for example for a partner or a promotion. At the end of each month, the month's usage is paid from the account's credits before it is invoiced, starting with the credit that expires first. What a credit doesn't pay carries over to the next month until it expires; then the rest lapses. Usage beyond the credits is invoiced as usual. Usage and cost figures and the spend limit show cost before credits. A billing account with credits still needs a payment method. Read each credit's remaining balance and expiry with `ListCredits`. See [Credits](credits.md).
 
 **Spend limit**  
 An amount per calendar month that triggers email alerts when the month's spend crosses the thresholds you set, such as 80 % and 100 %. A spend limit only alerts; it doesn't stop or refuse anything. Manage it with `setSpendLimit`, `clearSpendLimit` and `spendLimitStatus`, or in the [REST API](rest-api.md) with `UpdateSpendLimit` and `GetSpendLimit`.
@@ -67,9 +67,10 @@ To rename a billing account, call `updateBillingAccountDisplayName`. The name ap
 
 - [Add a payment method](payment-method.md)
 - [Give someone access to billing](billing-access.md)
+- [Read your credits and what is left of them](credits.md#read-your-credits)
 - [Charge a project to another billing account](../organizations/projects.md#change-a-projects-billing-account)
 
-Billing accounts, payment methods, spend limits and cost reports are available through the [billing REST API](rest-api.md). The CLI doesn't cover them.
+Billing accounts, payment methods, credits, spend limits and cost reports are available through the [billing REST API](rest-api.md). The CLI doesn't cover them.
 
 ## Related
 

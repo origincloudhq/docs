@@ -6,7 +6,7 @@ page_type: concept
 parent: billing
 nav_order: 20
 tags: [billing, iam, roles]
-last_reviewed: 2026-11-16
+last_reviewed: 2026-12-19
 ---
 
 # Billing access
@@ -30,9 +30,9 @@ flowchart LR
 
 | Role | Allows |
 |---|---|
-| `roles/billing.administrator` | View, list, create, update and delete billing accounts. This includes billing details and payment methods. |
+| `roles/billing.administrator` | View, list, create, update and delete billing accounts. This includes billing details, payment methods and the account's [credits](credits.md). |
 | `roles/billing.user` | Everything the administrator can do, except delete a billing account. |
-| `roles/billing.viewer` | View and list billing accounts. |
+| `roles/billing.viewer` | View and list billing accounts and their [credits](credits.md). |
 
 Assign billing roles organization-wide, with no project: they govern billing accounts, which belong to the organization rather than to a project. A billing role assigned to a single project isn't refused, but it isn't supported and doesn't give the access you'd expect.
 
