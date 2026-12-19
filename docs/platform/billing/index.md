@@ -41,7 +41,10 @@ A card on file with the payment provider. Creating billable resources needs a ve
 Access to billing accounts comes from dedicated roles, not from the Owner role. See [Billing access](billing-access.md).
 
 **Invoices**  
-Issued per billing account and calendar month, and emailed to the invoice email address with a usage statement attached. The usage statement lists the month's usage by project and product.
+Issued per billing account and calendar month, and emailed to the invoice email address with a usage statement attached. The usage statement lists the month's usage by project and product. If credits paid part of the month, the usage statement lists each credit used and the net total after credits, which the invoice charges and computes tax on.
+
+**Credits**  
+An amount in EUR, net, that Origin Cloud grants a billing account for a set period, for example for a partner or a promotion. At the end of each month, the month's usage is paid from the account's credits before it is invoiced, starting with the credit that expires first. What a credit doesn't pay carries over to the next month until it expires; then the rest lapses. Usage beyond the credits is invoiced as usual. Usage and cost figures and the spend limit show cost before credits.
 
 **Spend limit**  
 An amount per calendar month that triggers email alerts when the month's spend crosses the thresholds you set, such as 80 % and 100 %. A spend limit only alerts; it doesn't stop or refuse anything. Manage it with `setSpendLimit`, `clearSpendLimit` and `spendLimitStatus`, or in the [REST API](rest-api.md) with `UpdateSpendLimit` and `GetSpendLimit`.
