@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 70
 tags: [iam, audit, api]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-19
 ---
 
 # Audit log
@@ -55,6 +55,8 @@ The audit log records these thirty-six actions. Each one is recorded when the ch
 | `resourcemanager.project.create` | A project is created | The project's full name, `//resourcemanager.origincloudapis.eu/projects/…`; `details` holds its `display_name` |
 | `resourcemanager.project.update` | A project is renamed | The project's full name; `details` holds the new `display_name` |
 | `resourcemanager.project.delete` | A project is deleted, or a new one is removed again because its creator's role couldn't be granted (`details` then holds the `reason`) | The project's full name |
+| `billing.credit.grant` | Origin Cloud grants one of your billing accounts a credit, an amount its usage is paid from before it is invoiced. The actor is the Origin Cloud operator who granted it | The credit's full name, `//billing.origincloudapis.eu/organizations/…/billingAccounts/…/credits/…`; `details` holds its `amount_eur` (net, as a decimal string), `display_name`, `valid_from` and `expires_at` |
+| `billing.credit.revoke` | Origin Cloud revokes a credit: it pays nothing from then on, and what it paid stays paid. The actor is the operator who revoked it. A credit is revoked once, so it has at most one entry | The credit's full name; `details` as for `billing.credit.grant` |
 
 IAM also records each user lookup, a read, as `iam.users.lookup`, because its answer says who has an account: [`LookupUser`](reference/index.md#rest-api) by email address, and by a member's full name, the way a user bound by their ID is resolved to their address. The entry is in the organization the lookup names, with the caller as the actor and whoever acted for them. Its target is the user found, or for a lookup by address that found no account or more than one, the address. `details` hold `by` (`email` or `member`), `result` (`found`, `not_found` or `ambiguous`, an address more than one account verified), the `email` looked up, and for a lookup by member that found the user, the `email` it answered. A lookup refused for its permission or its request records nothing. An entry is written after the answer and reaches the log within seconds; in rare cases, such as a burst of lookups while the platform is under load, it is missing.
 

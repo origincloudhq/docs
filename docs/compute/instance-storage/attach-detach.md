@@ -7,7 +7,7 @@ parent: instance-storage
 nav_order: 10
 tags: [compute, storage, volumes, cli, api]
 related: [instance-storage]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-19
 ---
 
 # Attach and detach volumes
@@ -71,7 +71,7 @@ origin compute list-volume-attachments --instance <instance-id>
      --volume-attachment <attachment-name> --yes
    ```
 
-   On a running instance the device is removed live, and the attachment reads `DETACHING` until the guest releases it. If the guest doesn't release it, the command fails and the volume stays attached. Otherwise the command waits until the volume is detached.
+   On a running instance the device is removed live, and the attachment reads `DETACHING` until the guest releases it. If the guest doesn't release it, the command fails and the volume stays attached. Otherwise the command waits until the volume is detached. On a stopped instance the attachment also reads `DETACHING` for a moment, until the volume is given back, and the command waits for that too.
 
 4. Verify that the volume reads `AVAILABLE`:
 
