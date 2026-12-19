@@ -100,6 +100,21 @@ Each credit in the answer has, among its fields (illustrative values):
 
 `usedAmount` and `remainingAmount` count the closed months only. The current month's usage is taken from your credits when the month ends, so these amounts change once a month, shortly after it ends. Usage that arrives late for a closed month can change them again.
 
+## Emails about your credits
+
+Origin Cloud emails the billing account's invoice email address and the organization's owners about each credit:
+
+| Email | Sent when |
+|---|---|
+| Credit granted | Origin Cloud grants the credit. It names the amount and the validity. |
+| 80 % used | 80 % or more of the credit is used, but not all of it. |
+| Used up | All of the credit is used. If a credit goes from under 80 % to used up at once, only this email is sent. |
+| Expiring soon | 14 days before the credit expires, with the amount left. Not sent for a credit that is used up, or one granted with less than 14 days to go. |
+
+Each email is sent at most once per credit. A revoked or expired credit sends no more emails.
+
+The emails count the current month's usage so far, so they tell you a credit is running out while it does. `usedAmount` and `remainingAmount` in `ListCredits` change only when the month ends. Until then, you can get the 80 % or used-up email while `ListCredits` still shows an amount left; at the end of the month, `ListCredits` catches up.
+
 ## Related
 
 - [Billing](index.md)
