@@ -83,6 +83,13 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `admin.billing_account.update` | Update billing accounts | Change a billing account's details, set up its payment method and accept legal documents for it; Owner doesn't hold it. |
 | `admin.billing_account.delete` | Delete billing accounts | Delete a billing account that isn't the organization's default and that no project uses; Owner doesn't hold it. |
 
+### `admin.credit`
+
+| Permission | Title | Description |
+|---|---|---|
+| `admin.credit.get` | View credits | View one of a billing account's credits, with what is left of it; Owner doesn't hold it. |
+| `admin.credit.list` | List credits | List a billing account's credits, with what is left of each; Owner doesn't hold it. |
+
 ## IAM (`iam`)
 
 ### `iam.role`

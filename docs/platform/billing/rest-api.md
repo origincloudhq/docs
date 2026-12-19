@@ -2,12 +2,12 @@
 id: billing-rest-api
 title: Billing REST API
 nav_title: REST API
-description: The billing REST API's methods for billing accounts, project billing, payment methods, spend limits, cost reports and legal documents, with the permission each needs.
+description: The billing REST API's methods for billing accounts, project billing, payment methods, credits, spend limits, cost reports and legal documents, with the permission each needs.
 page_type: reference
 parent: billing
 nav_order: 30
 tags: [billing, api, reference]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-19
 ---
 
 # Billing REST API
@@ -18,12 +18,13 @@ The billing REST API answers at `https://billing.origincloudapis.eu`, the host t
 - `CreateBillingAccount` takes an optional `requestId`, a UUID. A retry with the same `requestId` within 24 hours returns the account the first request created instead of creating another. The same `requestId` with a different request is refused with `CONFLICT`.
 - `DeleteBillingAccount` takes an optional `requestId` query parameter, a UUID. A retry with the same `requestId` within 24 hours succeeds as the first did, instead of `NOT_FOUND`, and deletes nothing again.
 - A billing account is named `organizations/<org-id>/billingAccounts/<billing-account-id>`.
+- A credit is named `organizations/<org-id>/billingAccounts/<billing-account-id>/credits/<credit-id>`.
 - A spend limit is named `organizations/<org-id>/billingAccounts/<billing-account-id>/spendLimit`. It exists for every billing account; one with no `limit` set is no spend limit.
 - A request's path takes these names as they are. A reference in a request or a response is a full name, the host and the name: a project's billing account is `//billing.origincloudapis.eu/organizations/<org-id>/billingAccounts/<billing-account-id>`, a legal document version `//billing.origincloudapis.eu/legalDocuments/<document>/versions/<version>`, and a project in a cost report `//resourcemanager.origincloudapis.eu/projects/<project-id>`. A reference without the host is refused with `INVALID_ARGUMENT`.
 - Who created a billing account (`creator`) and who accepted a legal document version (`accepter`) is the principal's full name on iam, such as `//iam.origincloudapis.eu/users/<user-id>` or `//iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>`.
 - Cost reports take a period, `startTime` included and `endTime` left out, as RFC 3339 times, and `granularity` `HOURLY` or `DAILY` (the default). Every amount is a decimal string in EUR, before VAT, rounded half up to six decimal places. Each total is computed from the unrounded costs and rounded once, so a total can differ in its last place from the sum of the rounded buckets listed under it. Invoices round each line to cents.
 
-Billing accounts need the billing permissions, which the Owner role doesn't include; see [Billing access](billing-access.md). Spend limits and usage need permissions the Owner role has.
+Billing accounts and their credits need the billing permissions, which the Owner role doesn't include; see [Billing access](billing-access.md). Spend limits and usage need permissions the Owner role has.
 
 | Method | HTTP | Does |
 |---|---|---|
@@ -36,11 +37,12 @@ Billing accounts need the billing permissions, which the Owner role doesn't incl
 | `GetProjectBillingInfo` | `GET /v1beta1/projects/<project-id>/billingInfo` | The billing account a project is charged to. Needs `admin.project.get`. |
 | `UpdateProjectBillingInfo` | `PATCH /v1beta1/projects/<project-id>/billingInfo?updateMask=billingAccount` | Charges a project to another billing account of its organization. Needs `admin.project.attach`. |
 | `ListProjectBillingInfo` | `GET /v1beta1/organizations/<org-id>/billingAccounts/<id>/projects` | The projects charged to a billing account. Needs `admin.billing_account.get`. |
+| `ListCredits`, `GetCredit` | `GET /v1beta1/organizations/<org-id>/billingAccounts/<id>/credits`, `GET .../credits/<credit-id>` | The billing account's [credits](credits.md), revoked and expired ones included, oldest first: `displayName`, `amount`, `usedAmount`, `remainingAmount`, `startTime`, `expireTime` and `state` (`SCHEDULED`, `ACTIVE`, `USED_UP`, `EXPIRED` or `REVOKED`). `usedAmount` and `remainingAmount` count the closed months only. Amounts are in EUR, net, in cents. Needs `admin.credit.list` or `admin.credit.get`. |
 | `GetSpendLimit` | `GET /v1beta1/organizations/<org-id>/billingAccounts/<id>/spendLimit` | The billing account's monthly `limit`, `alertThresholdsPercent` and `notificationEmails`. Needs `admin.spend_limit.get`. |
 | `UpdateSpendLimit` | `PATCH /v1beta1/organizations/<org-id>/billingAccounts/<id>/spendLimit?updateMask=<fields>` | Sets the fields in `updateMask`. Leaving `limit` unset removes the spend limit with its thresholds and recipients. Needs `admin.spend_limit.update`. |
 | `QueryProjectCost` | `GET /v1beta1/projects/<project-id>:queryCost?startTime=<time>&endTime=<time>` | A project's cost by service and product. Needs `admin.usage.list`. |
 | `QueryOrganizationCost` | `GET /v1beta1/organizations/<org-id>:queryCost?startTime=<time>&endTime=<time>` | Every project's cost together, by service and product, and each project's total. Needs `admin.usage.list`. |
-| `QueryBillingAccountCost` | `GET /v1beta1/organizations/<org-id>/billingAccounts/<id>:queryCost?startTime=<time>&endTime=<time>` | What was charged to the billing account. The calendar month's total is what its spend limit compares with `limit`. Needs `admin.spend_limit.get`. |
+| `QueryBillingAccountCost` | `GET /v1beta1/organizations/<org-id>/billingAccounts/<id>:queryCost?startTime=<time>&endTime=<time>` | What was charged to the billing account, before credits. The calendar month's total is what its spend limit compares with `limit`. Needs `admin.spend_limit.get`. |
 | `QueryProjectUsage` | `GET /v1beta1/projects/<project-id>:queryUsage?startTime=<time>&endTime=<time>` | The project's metered usage records that overlap the period. Needs `admin.usage.list`. |
 | `GetPriceList` | `GET /v1/pricing` | The public price list. Needs no access token, and keeps its own field names and path; see [Price list API](../../pricing/reference/price-list-api.md). |
 | `ListBillingCountries`, `GetBillingCountry` | `GET /v1beta1/billingCountries`, `GET /v1beta1/billingCountries/<code>` | The countries a billing address may be in, and which need a VAT identification number. Needs no permission. |
