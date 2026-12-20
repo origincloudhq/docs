@@ -34,9 +34,9 @@ Attach a volume to give an instance another disk. Detach it to move the disk and
 
    To choose the disk's slot on the instance, add `--device`, for example `--device vdb`. Slots run from `vda` to `vdz`, and `vdc` is reserved by the platform. Omitted, the platform assigns the first free one. The slot is a hint at most, not the name the guest gives the disk: the guest names its disks in the order it finds them, so a disk attached to a running instance often gets another name. Find the disk by its serial instead, as the next step shows.
 
-   The command waits for the attachment, then prints it with its `device` and `state`:
+   The command waits for the attachment, then prints it with its `device` and `state`. The attachment first reads `VOLUME_CLAIM_PENDING` while the volume is reserved for it, usually for a few seconds. Then:
 
-   - On a stopped instance, the attachment reads `ATTACHED` right away and the disk appears in the guest at the next start.
+   - On a stopped instance, the attachment reads `ATTACHED` and the disk appears in the guest at the next start.
    - On a running instance, the disk is added live. The attachment passes through `ATTACHING` and reads `ATTACHED` once the guest sees the device. If the device can't be added, the command fails, the attachment reads `FAILED`, and the volume is `AVAILABLE` again.
 
 2. Verify inside the guest that the disk is there. Its serial is the volume's id, so the guest links it under `/dev/disk/by-id/virtio-<volume-id>`:
@@ -105,7 +105,7 @@ curl -sS -X DELETE \
 
 ## If this fails
 
-An attach is refused when the instance is neither running nor stopped, when the volume isn't `AVAILABLE`, or when the device name you asked for is already taken. To find which instance holds a volume that reads `IN_USE`, see [Find the instance that holds a volume](../../storage/volumes/find-instance.md).
+An attach is refused when the instance is neither running nor stopped, when the volume isn't `AVAILABLE`, or when the device name you asked for is already taken. If another attachment takes the volume while yours waits for it, the command fails with the reason, and your attachment reads `FAILED`; the instance is not affected. If the instance is still starting or stopping when the volume is reserved, the volume is given back and the attachment reads `DETACHED`: attach it again once the instance is running or stopped. To find which instance holds a volume that reads `IN_USE`, see [Find the instance that holds a volume](../../storage/volumes/find-instance.md).
 
 ## Related
 
