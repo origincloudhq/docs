@@ -222,7 +222,12 @@ Some image families take their configuration at launch, in `imageConfig`, instea
 The launch checks `imageConfig` against the schema version of the image it launches: a launch by `image` against that image's `configSchemaVersion`, a launch by `imageFamily` against the version of the family's current image. A block that is valid against an older version still launches the older images.
 
 - **Whole numbers stay whole.** A number such as `8080` reads back as `8080`. A field the schema types as an integer refuses a fraction such as `8080.5`.
-- **References, not values.** A secret or a storage object is named by its full name, never by its content. The launch checks that each name is well formed. The instance reads them with its service account, so a block that names a secret version or a storage object needs `serviceAccount`.
+- **References, not values.** A secret or a storage object is named by its full name, never by its content. The instance reads them with its service account, so a block that names a secret version or a storage object needs `serviceAccount`.
+- **References are checked at launch.** Each name must be well formed. The launch also checks that the instance's service account could read each reference now:
+  - A secret version must exist and be enabled, and its secret must not be deleted. For `versions/latest`, the secret must have an enabled version. The service account needs `secretmanager.secret_version.access` on the secret, for example through `roles/secretmanager.secretAccessor`.
+  - A storage object's bucket must exist and not be blocked. The service account needs `objectstorage.object.read` on the bucket. The object itself isn't checked: you can write it after the launch.
+  - A volume is checked as a name only. Whether it exists isn't checked.
+- **What the launch check doesn't promise.** A launch template version is checked for well-formed names when you create it, and fully at each launch from it. A role binding, a secret or a bucket can change after the launch. The instance's own read decides at run time, and a failure shows in its serial console.
 - **At most 16 KiB.** That's `imageConfig` serialized as JSON.
 - **Fixed for the instance's life.** The instance returns `imageConfig` as given on every read, with `imageConfigSchemaVersion`, the schema version it was checked against (`0` without a block). An update can't change it: launch a new instance with the new configuration.
 
@@ -247,6 +252,8 @@ A refused launch creates nothing and costs nothing.
   - `launchTemplateData.imageConfig` when the image's family has no configuration schema, when the family requires a block and the launch has none, or when the block is larger than 16 KiB.
   - Another field of the launch, such as `launchTemplateData.keyPair`, when the family refuses or requires it. The message names the family, for example `the image family <family> takes no SSH key pair`. Leave the field out, or set it.
   - `launchTemplateData.serviceAccount` when the block names a secret version or a storage object and the launch has no service account. The message names the path that needs it.
+- **Reference can't be read** (`FAILED_PRECONDITION`): a secret version or a bucket the block names doesn't exist, or the service account can't read it. The message names the path, such as `launchTemplateData.imageConfig.env.DB_PASSWORD.secret: not found, or the service account can't read it`. Both cases give the same message, so the error doesn't tell you about secrets or buckets the service account can't see. Check the name, that the version is enabled, and the service account's role bindings, then launch again.
+- **`UNAVAILABLE`**: the launch couldn't check a reference right now. Nothing was created. Retry the launch.
 
 For other problems, see [Troubleshoot Compute](../troubleshooting/index.md).
 
