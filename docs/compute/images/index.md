@@ -47,8 +47,8 @@ Three image fields are typed enums in the API. Handle the value you get, and let
 | Field | Value | Meaning |
 |---|---|---|
 | `status` | `AVAILABLE` | The image can be launched from. |
-| | `PENDING` | One of your own images, just created, while storage checks its snapshots once more. A launch from it is refused with `FAILED_PRECONDITION` until it is `AVAILABLE`, usually within seconds. See [Create an image](create.md#create-the-image). |
-| | `FAILED` | One of your own images whose snapshot can't be cloned from, for example because it was unprotected before the image was created. `stateReason` names the snapshot and says why. It launches nothing. Delete it and create it again. See [Troubleshooting](../troubleshooting/index.md#image-status-is-failed). |
+| | `PENDING` | One of your own images, just created, while storage checks its snapshots once more. A launch from it is refused with `FAILED_PRECONDITION` until it is `AVAILABLE`, usually within seconds. See [Create an image](create.md#create-the-image). A platform-provided image is `PENDING` for the same reason just after the platform publishes it, and no family resolves to it until it is `AVAILABLE`. |
+| | `FAILED` | One of your own images whose snapshot can't be cloned from, for example because it was unprotected before the image was created. `stateReason` names the snapshot and says why. It launches nothing. Delete it and create it again. See [Troubleshooting](../troubleshooting/index.md#image-status-is-failed). A platform-provided image the platform failed to publish is `FAILED` too, until the platform removes it; launch its family instead. |
 | | `DEPRECATED`, `OBSOLETE` | A platform-provided image a newer one replaced in its family: still launchable by name while `DEPRECATED`, refused once `OBSOLETE`. See [Replaced images](image-families.md#replaced-images). |
 | `architecture` | `X86_64` | The CPU architecture the image's contents are built for. An instance launched from it runs on a machine of that architecture. |
 | `platform` | `LINUX_UNIX` | The operating-system family. It covers every Linux and UNIX-like distribution. |
