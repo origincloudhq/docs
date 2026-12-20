@@ -7,7 +7,7 @@ parent: images
 nav_order: 20
 tags: [compute, images, snapshots, cli, api]
 related: [images, instances-guest-environment]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-20
 ---
 
 # Create an image
@@ -86,6 +86,8 @@ An image lists its disks as block devices. Each has a device name, a size and, f
    origin compute get-image --image <image-id>
    ```
 
+   `create-image` returns the image as `PENDING` while storage checks its snapshots once more; from that moment the snapshots can't be unprotected or deleted. It becomes `AVAILABLE` within seconds, so read it again until it does. If it reads `FAILED`, `stateReason` names the snapshot that can't be cloned from and why. Delete the image, fix the snapshot, and create the image again. See [Troubleshooting](../troubleshooting/index.md#image-status-is-failed).
+
 3. Launch an instance from it to test it, with `--image <image-id>`. See [Launch an instance](../instances/launch.md).
 
 With the API, `createImage` takes the root device as one of a list of `blockDeviceSpecs`, each with a `deviceName`, `snapshot` (the snapshot's full name, its `id` in the `pvs` graph, in the image's project and zone) and `sizeInGib`. `rootDeviceName` must name one of them.
@@ -107,7 +109,7 @@ To delete an image. The command refuses to run without `--yes`:
 origin compute delete-image --image <image-id> --yes
 ```
 
-Deleting an image doesn't affect instances already launched from it, because each has its own copy on its root disk. The snapshot behind the image isn't deleted. Unprotect and delete it separately when you no longer need it. While the image exists, the snapshot can't be unprotected or deleted, so delete the image first. See [Delete a snapshot](../../storage/snapshots/delete.md).
+You can delete an image in any status, a `FAILED` one included. Deleting an image doesn't affect instances already launched from it, because each has its own copy on its root disk. The snapshot behind the image isn't deleted. Unprotect and delete it separately when you no longer need it. While the image exists, the snapshot can't be unprotected or deleted, so delete the image first. See [Delete a snapshot](../../storage/snapshots/delete.md).
 
 You can update and delete only your own images, not platform-provided ones.
 
