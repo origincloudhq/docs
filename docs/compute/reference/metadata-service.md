@@ -8,7 +8,7 @@ parent: reference
 nav_order: 30
 tags: [reference, compute, instances]
 related: [instances-guest-environment, instances-service-account]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-20
 ---
 
 # Instance metadata service
@@ -95,6 +95,51 @@ cloud-init's NoCloud datasource reads the instance's boot configuration from `ht
 | `/nocloud/vendor-data` | The platform's cloud-config: the login user with your public key, time synchronization and the resolver. See [Guest environment](../instances/guest-environment.md). |
 | `/nocloud/user-data` | The instance's user data, byte for byte as its launch or its last change while stopped gave it, or empty for an instance without any. See [Configure an instance at launch with user-data](../instances/user-data.md). |
 
+## Image configuration
+
+An instance launched with [`imageConfig`](../instances/launch.md#configure-the-image-at-launch) reads that block at `GET /origin/v1/image-config`. The software that reads it is the image's own, such as the program that starts an image's container: it applies the block, and the defaults of the schema version the block was checked against.
+
+The path needs a [session token](#session-tokens), unlike the instance metadata and the boot configuration. Ask for one with `PUT /latest/api/token` and present it in `X-Origincloud-Metadata-Token`:
+
+```sh
+TOKEN=$(curl -s -X PUT -H 'X-Origincloud-Metadata-Token-TTL-Seconds: 300' http://169.254.169.254/latest/api/token)
+curl -s -H "X-Origincloud-Metadata-Token: $TOKEN" http://169.254.169.254/origin/v1/image-config
+```
+
+The answer is JSON. This is the documented form:
+
+```json
+{
+  "imageFamily": "//compute.origincloudapis.eu/imageFamilies/<family>",
+  "schemaVersion": 1,
+  "config": {
+    "image": "registry.example.com/shop/web:1.4",
+    "env": {
+      "DB_PASSWORD": {
+        "secret": "//secretmanager.origincloudapis.eu/projects/<project-id>/regions/eu-central1/secrets/db-password/versions/3"
+      }
+    }
+  },
+  "schema": {
+    "version": 1,
+    "fields": ["…"],
+    "launchRules": {"imageConfig": "REQUIRED"},
+    "jsonSchema": {"…": "…"}
+  }
+}
+```
+
+| Field | Value |
+|---|---|
+| `imageFamily` | The full resource name of the image family whose schema the block was checked against. |
+| `schemaVersion` | The version of that schema the block was checked against: the version of the image the instance was launched from. |
+| `config` | The block, exactly as the launch gave it. Defaults the block leaves out aren't filled in. |
+| `schema` | That schema version, in the same form as the image family's [configuration schemas](../images/image-families.md#configuration-schemas) in the API, its JSON Schema rendering included. |
+
+The block names secrets and objects and never holds their values. The instance reads them itself, with the credential of the service account it runs as.
+
+Without a valid session token the path answers `401`. An instance launched without a block gets `404`. Right after the machine hosting the instance restarted, the path can answer `503` for a short while: ask again.
+
 ## Credentials
 
 An instance that runs as a service account gets its credential from `/latest/meta-data/service-account/token`, with a session token from `PUT /latest/api/token`. These paths are described in [Run an instance as a service account](../instances/service-account.md#get-the-credential-on-the-instance).
@@ -126,13 +171,14 @@ An instance that runs as a service account gets temporary S3 credentials for it 
 
 The credentials are valid for an hour and are handed out with at least 30 minutes left. Asked again, the path answers the same credentials for about 20 minutes, then new ones.
 
-The credential paths are the only ones that need a session token. Without a valid one they answer `401`; to an instance that runs as no service account, or for another name, `404`; when the instance asks for new S3 credentials too often, `429`; and while the machine can't issue them, `503`.
+The credential paths and the image configuration are the only ones that need a session token. Without a valid one they answer `401`; to an instance that runs as no service account, or for another name, `404`; when the instance asks for new S3 credentials too often, `429`; and while the machine can't issue them, `503`.
 
 ## Responses
 
 | Response | Meaning |
 |---|---|
 | `200` | The value. |
+| `401` | A path that needs a session token was asked without a valid one: see [Session tokens](#session-tokens). |
 | `403` | The request came through a proxy (it carried `X-Forwarded-For`). |
 | `404` | The path has no value for this instance, or the request didn't come from an instance's own address. An instance started before the boot configuration and the instance metadata were served gets `404` on those paths until it's stopped and started; `instance-id` and credentials answer it as before. |
 

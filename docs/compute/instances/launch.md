@@ -228,6 +228,8 @@ The launch checks `imageConfig` against the schema version of the image it launc
 
 `imageConfig` holds names, never secret values, so anyone who can read the instance sees it. Keep secret values in Secret Manager and name their versions.
 
+The image's software on the instance reads the block, with the schema version it was checked against, from the [metadata service](../reference/metadata-service.md#image-configuration).
+
 ## If the launch is refused
 
 A refused launch creates nothing and costs nothing.
