@@ -1,12 +1,12 @@
 ---
 id: bucket-reference
 title: Bucket resource reference
-description: The fields of a bucket as the bucket API's GetBucket, ListBuckets and CreateBucket return it, including its stored bytes and object count.
+description: The fields of a bucket as the bucket API's GetBucket, ListBuckets and CreateBucket return it, including its stored bytes and object count, and the bucket's versioning.
 page_type: reference
 parent: home
 nav_order: 80
 tags: [object-storage, buckets, reference]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-20
 ---
 
 # Bucket resource reference
@@ -59,3 +59,4 @@ For example, a bucket holding 1,204 objects of 5 GiB in all:
 ```
 
 This example is illustrative.
+
