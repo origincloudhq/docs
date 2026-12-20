@@ -7,7 +7,7 @@ parent: images
 nav_order: 10
 tags: [compute, images]
 related: [images, instances-launch]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-20
 ---
 
 # Image families
@@ -81,6 +81,7 @@ The list comes in the order the platform offers the families, which isn't alphab
 `supportEndTime` is advisory. No launch is refused on it, and running instances aren't affected. Treat it as notice to move to a newer family.
 
 A family that isn't `listed` is made for one purpose, such as the nodes of a Kubernetes cluster. The console doesn't offer it, but it launches by name like any other family, through the API, the CLI or Terraform. Whether a launch from it works is `available`, not `listed`.
+
 
 ## Stable names and withdrawn families
 
