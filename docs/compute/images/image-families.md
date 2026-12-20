@@ -36,6 +36,7 @@ When a newer image becomes a family's current image, the one it replaces is depr
 
 | `state` | Launch by family | Launch by image |
 |---|---|---|
+| `PENDING` | Never: it can't be made current yet | Refused with `FAILED_PRECONDITION` until it is `AVAILABLE`, seconds after it is published |
 | `AVAILABLE` | Only if it's the current image (`familyCurrent: true`) | Works |
 | `DEPRECATED` | Never | Works |
 | `OBSOLETE` | Never | Refused with `FAILED_PRECONDITION`, naming the image's family |
@@ -43,8 +44,9 @@ When a newer image becomes a family's current image, the one it replaces is depr
 ```mermaid
 stateDiagram-v2
     accTitle: A public image's states
-    accDescr: An image is available when published, deprecated once a newer image becomes current, and obsolete after the retention period; a deprecated image made current again is available.
-    [*] --> AVAILABLE: published
+    accDescr: An image is pending when published and available once its snapshot is held, deprecated once a newer image becomes current, and obsolete after the retention period; a deprecated image made current again is available.
+    [*] --> PENDING: published
+    PENDING --> AVAILABLE: its snapshot is held
     AVAILABLE --> DEPRECATED: a newer image becomes current
     DEPRECATED --> OBSOLETE: retention period passes
     DEPRECATED --> AVAILABLE: made current again
