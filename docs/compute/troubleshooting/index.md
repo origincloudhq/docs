@@ -7,7 +7,7 @@ page_type: troubleshooting
 parent: home
 nav_order: 60
 tags: [troubleshooting, compute, instances]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-20
 ---
 
 # Troubleshoot Compute
@@ -25,6 +25,25 @@ Each section starts from what you see. The CLI and the REST API report an instan
 1. Read `stateReason` and look it up in [Status reasons](../reference/status-reasons.md).
 2. Fix anything the reason names, such as a quota or a full subnet.
 3. Start the instance with `origin compute start-instance`, or terminate it with `origin compute delete-instance --yes`. Don't leave a `FAILED` instance sitting: it keeps its capacity, its volumes and its network interface, and a public IPv4 address on that interface stays billed until you terminate the instance. See [When a lifecycle operation fails](../instances/lifecycle.md#when-a-lifecycle-operation-fails).
+
+## Image status is FAILED
+
+**Symptom:** `origin compute get-image` shows `state: FAILED` and a `stateReason`, and a launch from the image is refused with `FAILED_PRECONDITION`.
+
+**Cause:** when the image was created, one of the snapshots it's created from couldn't be cloned from. `stateReason` names the snapshot and the disk, and says why: the snapshot isn't `PROTECTED` (it was unprotected before the image was created), isn't `COMPLETED`, isn't in the image's project, or is larger than the disk's size.
+
+**Fix:**
+
+1. Delete the image. While it exists, its snapshots can't be unprotected or deleted.
+
+   ```sh
+   origin compute delete-image --image <image-id> --yes
+   ```
+
+2. Fix the snapshot `stateReason` names, for example protect it again. See [Create and protect a snapshot](../../storage/snapshots/create-and-protect.md).
+3. Create the image again. See [Create an image](../images/create.md).
+
+A launch from an image that is still `PENDING` is refused with `FAILED_PRECONDITION` too. Wait until it reads `AVAILABLE`, usually within seconds.
 
 ## Launch refused with INSUFFICIENT_CAPACITY
 
