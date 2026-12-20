@@ -7,7 +7,7 @@ parent: launch-templates
 nav_order: 5
 tags: [compute, launch-templates]
 related: [launch-templates, instances-launch]
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-20
 ---
 
 # How launch templates work
@@ -24,6 +24,8 @@ When you create the template, each name is checked for what it says on its own:
 - A key pair, an image of your own, a subnet, a network interface or a security group is in the template's project.
 - A service account is one of the project's organization.
 - The recipe sets exactly one of `image` and `imageFamily`, and holds at most one network interface.
+
+A version's `imageConfig` is checked when you create the version, against the configuration schema of the image it names, or of its family's newest version for a family, and its family's launch rules: a version a launch would refuse for its configuration isn't created, and the error names the field, such as `launchTemplateData.imageConfig.image`. See [Configure the image at launch](../instances/launch.md#configure-the-image-at-launch).
 
 When you [launch an instance from the template](launch.md), the recipe, with any fields the launch overrides, is checked as a launch from a recipe is: that each resource exists, is in the zone you launch in, and can be used. A template that names a key pair you deleted can still be created and kept; a launch from it is refused.
 

@@ -82,6 +82,24 @@ The list comes in the order the platform offers the families, which isn't alphab
 
 A family that isn't `listed` is made for one purpose, such as the nodes of a Kubernetes cluster. The console doesn't offer it, but it launches by name like any other family, through the API, the CLI or Terraform. Whether a launch from it works is `available`, not `listed`.
 
+## Configuration schemas
+
+Some families take their configuration at launch instead of from user data: an image that runs one container, for example, is told which image to run and with which settings. Such a family publishes a configuration schema, which says what that configuration may hold. Read it with `GetImageFamily` (`GET /v1beta1/imageFamilies/<family-id>`). `ListImageFamilies` leaves it out.
+
+`configSchemas` lists the schema's versions, oldest first. Each version carries:
+
+| Field | Meaning |
+|---|---|
+| `version` | `1` for the first version, then one more for each later one. |
+| `fields` | The fields the configuration may hold, each with its `name`, `description`, whether it's `required`, its `defaultValue` if it has one, and its `type` with that type's constraints. |
+| `launchRules` | For the configuration and the launch's other fields, such as `userData` and `keyPair`, whether a launch from an image of this version refuses, allows or requires them. |
+| `jsonSchema` | The version as a JSON Schema (draft 2020-12), for editors and code generators. It checks less than the platform does: not that list elements differ in their unique field, not the configuration's size, and not whether a referenced secret, volume or bucket exists. |
+
+A newer version accepts every configuration an older one accepted, so a configuration you wrote for a family stays valid as the family's images are rebuilt. A published version never changes. A family without a schema has an empty `configSchemas`.
+
+Each platform-provided image of such a family names the version it implements: `configSchemaVersion` on the public image (`GetPublicImage`, `ListPublicImages`). The image decides, not the family: a launch from it is checked against that version, not against the family's newest, so a configuration valid against an older version still launches the older images. An image without a version, of a family without a schema or of none, has none, and `configSchemaVersion` is left out of the response (it reads as `0`).
+
+To launch with a configuration, see [Configure the image at launch](../instances/launch.md#configure-the-image-at-launch).
 
 ## Stable names and withdrawn families
 

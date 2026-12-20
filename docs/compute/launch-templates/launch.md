@@ -7,7 +7,7 @@ parent: launch-templates
 nav_order: 60
 tags: [compute, launch-templates, instances, api]
 related: [launch-templates-how-it-works, instances-launch, launch-templates-versions-view]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-20
 ---
 
 # Launch an instance from a launch template
@@ -73,6 +73,7 @@ Most fields replace the version's one by one. These replace more than themselves
 | `networkInterfaces` | all of the version's interfaces |
 | `localDisks` | all of the version's local disks |
 | `userData` | the version's user data, whole; see [Configure an instance at launch with user-data](../instances/user-data.md) |
+| `imageConfig` | the version's image configuration, whole: a block is checked as a whole, so the two are never merged; see [Configure the image at launch](../instances/launch.md#configure-the-image-at-launch) |
 
 A `shutdownBehavior` left unspecified keeps the version's; `STOP` or `TERMINATE` replaces it. See [Choose what a guest shutdown does](../instances/shutdown-behavior.md).
 
