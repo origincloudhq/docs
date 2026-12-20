@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 30
 tags: [iam, roles, cli, api]
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-20
 ---
 
 # Assign and revoke roles
@@ -33,7 +33,7 @@ Assign a role to give a user or service account access, and revoke it to take th
 
    For the permissions of each role, see [Built-in roles](roles.md). To bind a role you made yourself, use its full name, such as `//iam.origincloudapis.eu/organizations/<org-id>/roles/deployer`. An organization's custom role can be bound anywhere in the organization. A project's custom role can be bound only in that project. See [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
-2. Bind the role to the member. Omit `--project` for an org-wide binding.
+2. Bind the role to the member. A binding under the organization, as here, is org-wide.
 
    ```sh
    origin iam create-role-binding --organization <org-id> \
