@@ -7,7 +7,7 @@ parent: instances
 nav_order: 60
 tags: [compute, instances, cli, api]
 related: [instances-instance-types, instances-lifecycle, reference-cli]
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-20
 ---
 
 # Launch an instance
@@ -199,6 +199,35 @@ A launch refused before the instance exists creates no instance and no interface
 
 To launch from a recipe you keep instead of sending it each time, name a launch template's version as `launchTemplate`, and set in `launchTemplateData` only the fields to change for this launch. See [Launch an instance from a launch template](../launch-templates/launch.md).
 
+## Configure the image at launch
+
+Some image families take their configuration at launch, in `imageConfig`, instead of from user data: an image that runs one container, for example, is told which container image to run and with which settings. Such a family publishes a [configuration schema](../images/image-families.md#configuration-schemas) that says what `imageConfig` may hold and which of the launch's other fields the family refuses or requires. A family without a schema refuses `imageConfig`.
+
+`imageConfig` is a JSON object, set in `launchTemplateData` or, with `CreateInstance`, on the instance:
+
+```json
+"launchTemplateData": {
+  "instanceType": "//compute.origincloudapis.eu/instanceTypes/gp1.core.2",
+  "imageFamily": "//compute.origincloudapis.eu/imageFamilies/<family>",
+  "serviceAccount": "//iam.origincloudapis.eu/projects/<project-id>/serviceAccounts/<service-account-id>",
+  "imageConfig": {
+    "image": "registry.example.com/shop/web:1.4",
+    "env": {
+      "DB_PASSWORD": {"secret": "//secretmanager.origincloudapis.eu/projects/<project-id>/regions/eu-central1/secrets/db-password/versions/latest"}
+    }
+  }
+}
+```
+
+The launch checks `imageConfig` against the schema version of the image it launches: a launch by `image` against that image's `configSchemaVersion`, a launch by `imageFamily` against the version of the family's current image. A block that is valid against an older version still launches the older images.
+
+- **Whole numbers stay whole.** A number such as `8080` reads back as `8080`. A field the schema types as an integer refuses a fraction such as `8080.5`.
+- **References, not values.** A secret or a storage object is named by its full name, never by its content. The launch checks that each name is well formed. The instance reads them with its service account, so a block that names a secret version or a storage object needs `serviceAccount`.
+- **At most 16 KiB.** That's `imageConfig` serialized as JSON.
+- **Fixed for the instance's life.** The instance returns `imageConfig` as given on every read, with `imageConfigSchemaVersion`, the schema version it was checked against (`0` without a block). An update can't change it: launch a new instance with the new configuration.
+
+`imageConfig` holds names, never secret values, so anyone who can read the instance sees it. Keep secret values in Secret Manager and name their versions.
+
 ## If the launch is refused
 
 A refused launch creates nothing and costs nothing.
@@ -211,6 +240,11 @@ A refused launch creates nothing and costs nothing.
 - **Network interface in use or elsewhere**: the interface is attached to another instance, or isn't in the instance's project and zone. Create a new one in a subnet of the instance's zone, or launch from a recipe with an interface spec.
 - **Subnet full**: the subnet of an interface spec has no free address left. Name another subnet of the zone.
 - **Subnet or security group elsewhere**: a spec's subnet isn't in the instance's project and zone, or one of its security groups isn't in the instance's project and region.
+- **Image configuration refused** (`INVALID_ARGUMENT`): the error names the field and says why.
+  - A path in the block, such as `launchTemplateData.imageConfig.env.DB_PASSWORD.secret`, when that value doesn't fit the family's schema: a missing required field, a field the schema doesn't have, a value of the wrong type or out of its range, or a name that isn't well formed. Fix the value; when the block breaks more rules, the message counts the others.
+  - `launchTemplateData.imageConfig` when the image's family has no configuration schema, when the family requires a block and the launch has none, or when the block is larger than 16 KiB.
+  - Another field of the launch, such as `launchTemplateData.keyPair`, when the family refuses or requires it. The message names the family, for example `the image family <family> takes no SSH key pair`. Leave the field out, or set it.
+  - `launchTemplateData.serviceAccount` when the block names a secret version or a storage object and the launch has no service account. The message names the path that needs it.
 
 For other problems, see [Troubleshoot Compute](../troubleshooting/index.md).
 

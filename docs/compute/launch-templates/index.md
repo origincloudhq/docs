@@ -6,12 +6,12 @@ page_type: overview
 parent: home
 nav_order: 45
 tags: [overview, compute, launch-templates]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-20
 ---
 
 # Launch templates
 
-A launch template keeps the recipe of an instance under a name, so that you don't have to send the whole recipe with every launch. The recipe is the same `launchTemplateData` a launch from a recipe takes: the instance type, the image or image family, the key pair, the login user, the boot volume, the service account, the instance's tags, its network interface, its local disks, its shutdown behavior and its [user data](../instances/user-data.md) for cloud-init. A template shows every part of its recipe but the user data, which no response returns.
+A launch template keeps the recipe of an instance under a name, so that you don't have to send the whole recipe with every launch. The recipe is the same `launchTemplateData` a launch from a recipe takes: the instance type, the image or image family, the key pair, the login user, the boot volume, the service account, the instance's tags, its network interface, its local disks, its shutdown behavior, its [user data](../instances/user-data.md) for cloud-init and the [image configuration](../instances/launch.md#configure-the-image-at-launch) of a family that takes one. A template shows every part of its recipe but the user data, which no response returns.
 
 A template belongs to a project and can be used in every zone. It holds numbered versions of its recipe. A version never changes once it is created, and one version is the template's default.
 
