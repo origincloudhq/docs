@@ -35,6 +35,7 @@ Each region has one S3 endpoint. It speaks the Amazon S3 REST API for the operat
 | `ListBuckets` | The buckets in the region of the projects where you may list buckets: a service account's own organization's; with your own login's token, every organization's |
 | `ListObjectsV2`, `ListObjects` | `ListObjects` is version 1 of the listing, which older SDKs and tools send by default |
 | `GetBucketLocation` | Answers the bucket's region, `eu-central1`. Clients such as minio-go ask it before their first request on a bucket when no region is configured |
+| `HeadBucket` | Answers whether the bucket exists and you may list it: `200` with the bucket's region in the `x-amz-bucket-region` header, `404` for a bucket that doesn't exist, `403` for one you may not list. Many clients check a bucket this way before they use it, such as minio-go and the tools built on it (Velero, Loki, `mc`), rclone, Terraform's S3 backend and the SDKs' bucket-exists helpers |
 | `GetObject` | Ranged reads included |
 | `HeadObject` | |
 | `PutObject` | `If-None-Match: *` refuses to overwrite an existing object, with `412 PreconditionFailed`, only on a bucket without versioning. On a bucket with versioning on, the request overwrites the object. A tool that uses the header as a lock, such as Terraform's S3 backend with `use_lockfile`, needs a bucket without versioning |
@@ -48,7 +49,7 @@ Each region has one S3 endpoint. It speaks the Amazon S3 REST API for the operat
 | `GetObjectTagging`, `PutObjectTagging`, `DeleteObjectTagging` | An object's tags, or a version's with `versionId`. At most 10 tags per object, a key of at most 128 and a value of at most 256 characters; more is `InvalidTag`. `x-amz-tagging` on `PutObject` and `CreateMultipartUpload` sets tags too |
 
 
-Not served, answered with `NotImplemented`: creating, deleting or heading a bucket through S3, ACLs (an `x-amz-grant-*` header, or `x-amz-acl` other than `private` or `bucket-owner-full-control`), bucket policies, object lock, choosing server-side encryption (any `x-amz-server-side-encryption*` or `x-amz-copy-source-server-side-encryption*` header: every object is encrypted with a key Origin Cloud manages, see [Encryption](index.md#encryption)), bucket tagging, CORS configuration (`PutBucketCors`, `GetBucketCors`; see [Objects in a browser](#objects-in-a-browser)), website configuration (`PutBucketWebsite`, `GetBucketWebsite`; set a website with the bucket API instead, see [Host a static website](website.md)), and every other operation not in the table.
+Not served, answered with `NotImplemented`: creating or deleting a bucket through S3, ACLs (an `x-amz-grant-*` header, or `x-amz-acl` other than `private` or `bucket-owner-full-control`), bucket policies, object lock, choosing server-side encryption (any `x-amz-server-side-encryption*` or `x-amz-copy-source-server-side-encryption*` header: every object is encrypted with a key Origin Cloud manages, see [Encryption](index.md#encryption)), bucket tagging, CORS configuration (`PutBucketCors`, `GetBucketCors`; see [Objects in a browser](#objects-in-a-browser)), website configuration (`PutBucketWebsite`, `GetBucketWebsite`; set a website with the bucket API instead, see [Host a static website](website.md)), and every other operation not in the table.
 
 A copy that takes longer than 10 seconds is answered `200 OK` right away, and its result, or its error, follows in the body once the copy ends, as on Amazon S3. S3 SDKs and the AWS CLI read both; if you call the API yourself, check the body of a copy's `200` for an `<Error>`.
 
@@ -78,6 +79,7 @@ Access is decided by Origin Cloud IAM roles alone; there are no bucket policies 
 | `DeleteObject`, `AbortMultipartUpload` | `objectstorage.object.delete` |
 | `ListObjectsV2`, `ListObjects`, `ListParts`, `ListMultipartUploads`, `ListObjectVersions` | `objectstorage.object.list` |
 | `GetBucketLocation` | `objectstorage.object.list`: whoever may list a bucket's objects may learn its region |
+| `HeadBucket` | `objectstorage.object.list`: whoever may list a bucket's objects may learn that it exists |
 | `GetBucketVersioning` | `objectstorage.bucket.get_versioning` |
 | `PutBucketVersioning` | `objectstorage.bucket.set_versioning` |
 | `GetBucketLifecycleConfiguration` | `objectstorage.bucket.get_lifecycle` |
