@@ -367,11 +367,11 @@ Bucket
 The total requests the Object Storage gateway answered for the bucket, including requests refused before authentication, such as a request with a bad signature or one to a blocked bucket.
 
 **Labels**  
-`operation_class`: `read`, `write`, `list` or `delete`, the request classes Object Storage pricing uses. `status_class`: `2xx`, `3xx`, `4xx` or `5xx`, the class of the HTTP status the request was answered with. `answered_by`: `storage` when the request reached the bucket's storage, `gateway` when the gateway refused it first, for example for a bad signature, a missing permission or a blocked bucket, or answered it itself, as it answers `GetBucketLocation`. Requests with `answered_by=storage` and a status other than `5xx` are the ones Object Storage bills; see [Check a bill against your metrics](../../object-storage/monitor-usage.md#check-a-bill-against-your-metrics).
+`operation_class`: `read`, `write`, `list` or `delete`, the request classes Object Storage pricing uses. `status_class`: `2xx`, `3xx`, `4xx` or `5xx`, the class of the HTTP status the request was answered with. `answered_by`: `storage` when the request reached the bucket's storage, `gateway` when the gateway refused it first, for example for a bad signature, a missing permission or a blocked bucket, or answered it itself, as it answers `GetBucketLocation` and `HeadBucket`. Requests with `answered_by=storage` and a status other than `5xx` are the ones Object Storage bills; see [Check a bill against your metrics](../../object-storage/monitor-usage.md#check-a-bill-against-your-metrics).
 
 | `operation_class` | S3 operations |
 |---|---|
-| `read` | `GetObject`, `HeadObject`, `GetBucketLocation`, `GetBucketVersioning`, `GetBucketLifecycleConfiguration`, `GetObjectTagging` |
+| `read` | `GetObject`, `HeadObject`, `GetBucketLocation`, `HeadBucket`, `GetBucketVersioning`, `GetBucketLifecycleConfiguration`, `GetObjectTagging` |
 | `write` | `PutObject`, `CopyObject`, `CreateMultipartUpload`, `UploadPart`, `UploadPartCopy`, `CompleteMultipartUpload`, `PutBucketVersioning`, `PutBucketLifecycleConfiguration`, `PutObjectTagging` |
 | `list` | `ListObjects`, `ListObjectsV2`, `ListParts` |
 | `delete` | `DeleteObject`, `AbortMultipartUpload`, `DeleteBucketLifecycle`, `DeleteObjectTagging` |
