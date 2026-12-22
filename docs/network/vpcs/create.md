@@ -6,7 +6,7 @@ page_type: task
 parent: vpcs
 nav_order: 40
 tags: [networking, vpc, cli]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-22
 ---
 
 # Create a VPC and subnets
@@ -17,6 +17,7 @@ Create your own VPC when you want to choose its address range or control which s
 
 - The `origin` CLI, logged in, with a default project, zone and region. See [Use the CLI](../../platform/access/cli.md#set-a-default-project-zone-and-region). A VPC lives in a region, and its subnets in a zone of that region.
 - If you want your own IPv4 range, a private range between `/16` and `/28`. See [VPC and subnet addressing](addressing.md) for how the range sets the subnet size.
+- If you want a private IPv6 range of your own, a unique local range between `/48` and `/60` that no other VPC in your organization overlaps. See [Choose a private IPv6 range](addressing.md#choose-a-private-ipv6-range).
 
 Creating VPCs and subnets doesn't require a payment method.
 
@@ -31,6 +32,14 @@ Creating VPCs and subnets doesn't require a payment method.
 
    `--tag origin:name=frontend` names the VPC; leave it out for an unnamed VPC. See [Name and tag network resources](name-and-tag.md).
 
+   Pass `--ipv6-cidr-block` to give the VPC a private IPv6 range of your own instead of a globally routable `/56` from the platform:
+
+   ```sh
+   origin network create-vpc --ipv4-cidr-block 10.0.0.0/16 \
+     --ipv6-cidr-block <private-ipv6-range> --tag origin:name=frontend
+   ```
+
+   `<private-ipv6-range>` is a unique local `/48` to `/60`, such as a `/48` whose first byte is `fd` followed by a random 40-bit global ID.
 
 2. Note the VPC's `name` in the output. A command that acts on the VPC takes its id, the last segment of its `name`, as `--vpc <vpc-id>`; a command that refers to it from another resource, such as `create-subnet --vpc`, takes its full name: `//network.origincloudapis.eu/` followed by its `name`. See [Name resources](../../platform/access/cli.md#name-resources). Its `ipv4CidrBlock` shows the range, and `subnetIpv4PrefixLength` the size every subnet gets. To read it again:
 

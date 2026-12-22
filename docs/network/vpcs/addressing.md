@@ -7,7 +7,7 @@ page_type: concept
 parent: vpcs
 nav_order: 10
 tags: [networking, vpc]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-22
 ---
 
 # VPC and subnet addressing
@@ -49,6 +49,25 @@ Unless you choose one, the platform assigns every VPC a globally routable `/56` 
 
 Instances learn their IPv6 default router from router advertisements, which name the subnet's prefix as on-link. The advertisements don't allow stateless address autoconfiguration (SLAAC), so an instance keeps the one IPv6 address its network interface was assigned. They tell the instance to get that address over DHCPv6 (see [Network configuration](../../compute/instances/guest-environment.md#network-configuration)).
 
+### Choose a private IPv6 range
+
+You can choose a private IPv6 range instead, with `--ipv6-cidr-block` when you create the VPC, for example to avoid overlapping your own on-premises or VPN address space. The range:
+
+- must be unique local address space (RFC 4193): in practice a range whose first byte is `fd`, followed by a random 40-bit global ID, as RFC 4193 recommends,
+- must be sized between `/48` and `/60`, and written as its network address, with every bit after the prefix length zero,
+- must not overlap the IPv6 range of another VPC in your organization. VPCs in different organizations may use the same range.
+
+A request that breaks one of these rules is refused with a message naming `vpc.ipv6CidrBlock` and the rule.
+
+The range belongs to the VPC alone: it isn't taken from the platform's address pool, and once you delete the VPC, another of your VPCs can use it. Each subnet gets a range 16 bits longer than the VPC's:
+
+| VPC IPv6 range | Subnet size | Subnets per VPC |
+|---|---|---|
+| `/48` | `/64` | 65,536 |
+| `/56` | `/72` | 65,536 |
+| `/60` | `/76` | 65,536 |
+
+A private range is never reachable from the internet, with or without an Internet Gateway; instances reach the internet over IPv4.
 
 ### IPv6 and the internet
 
@@ -69,8 +88,7 @@ Address space can run out in three places. Each case is refused with a message t
 
 - **The VPC has no room for another subnet.** `create-subnet` is refused; the VPC's `availableSubnetCount` is `0`. Use a different VPC, or create a new one with a wider IPv4 range. Deleting a subnet doesn't give its range back to the VPC.
 - **The subnet has no free address.** `create-network-interface` in that subnet is refused, and so is a launch that creates its interface there. Use a different subnet, or delete network interfaces you no longer need; their addresses become free again.
-- **The platform has no IPv6 range left for a new VPC.** `create-vpc` is refused, because every VPC needs an IPv6 range.
-
+- **The platform has no IPv6 range left for a new VPC.** `create-vpc` is refused, because every VPC needs an IPv6 range. A VPC created with a private IPv6 range of your own (`--ipv6-cidr-block`) takes none from the platform, so it isn't refused for that reason.
 
 A VPC's address ranges go back to the platform only when you delete the whole VPC. For what happens to a VPC's IPv6 range after deletion, see [Delete a subnet or VPC](delete.md).
 
