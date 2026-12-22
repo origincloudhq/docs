@@ -7,7 +7,7 @@ page_type: troubleshooting
 parent: home
 nav_order: 60
 tags: [networking, troubleshooting]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-22
 ---
 
 # Troubleshoot Network
@@ -55,6 +55,18 @@ last_reviewed: 2026-12-03
 
 **Resolution:** Run `create-vpc` again with `--ipv4-cidr-block` and a private range between `/16` and `/28`. See [VPC and subnet addressing](../vpcs/addressing.md#the-vpcs-ipv4-range).
 
+## create-vpc with --ipv6-cidr-block is refused
+
+**Symptom:** `create-vpc` fails with a message naming `vpc.ipv6CidrBlock`.
+
+**Cause:** The range breaks one of the rules for a private IPv6 range, and the message says which:
+
+- `prefix length must be between /48 and /60`: the range is too wide or too narrow.
+- `must be within unique local address space`: the range isn't unique local address space, which starts with `fc` or `fd`. A globally routable range can't be chosen; leave the flag out to get one.
+- `has host bits set`: the range isn't written as its network address. The message shows the range to use.
+- `overlaps ..., the IPv6 range of another VPC in this organization`: another of your organization's VPCs holds an overlapping range.
+
+**Resolution:** Run `create-vpc` again with a range that follows the rules. See [Choose a private IPv6 range](../vpcs/addressing.md#choose-a-private-ipv6-range).
 
 ## A subnet or VPC delete is refused
 

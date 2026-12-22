@@ -6,7 +6,7 @@ page_type: task
 parent: vpcs
 nav_order: 50
 tags: [networking, vpc, cli]
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-22
 ---
 
 # Delete a subnet or VPC
@@ -81,6 +81,7 @@ Deleting a subnet doesn't return its range to the VPC, even if it was the VPC's 
 
 The VPC's private IPv4 range is free for your next VPC right away. The VPC's IPv6 range goes back to the platform, which holds it back for one day before assigning it to another VPC. That gives DNS records and allow-lists that still name the old addresses time to expire.
 
+A private IPv6 range you chose yourself is free for your next VPC right away, like the IPv4 range.
 
 ## Other "still in use" refusals
 
