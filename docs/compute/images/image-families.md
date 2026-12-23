@@ -84,7 +84,7 @@ A family that isn't `listed` is made for one purpose, such as the nodes of a Kub
 
 ## Configuration schemas
 
-Some families take their configuration at launch instead of from user data: an image that runs one container, for example, is told which image to run and with which settings. Such a family publishes a configuration schema, which says what that configuration may hold. Read it with `GetImageFamily` (`GET /v1beta1/imageFamilies/<family-id>`). `ListImageFamilies` leaves it out.
+Some families take their configuration at launch instead of from user data: an image that runs one container, for example, is told which image to run and with which settings (see [Container instances](../container-instances/index.md)). Such a family publishes a configuration schema, which says what that configuration may hold. Read it with `GetImageFamily` (`GET /v1beta1/imageFamilies/<family-id>`). `ListImageFamilies` leaves it out.
 
 `configSchemas` lists the schema's versions, oldest first. Each version carries:
 

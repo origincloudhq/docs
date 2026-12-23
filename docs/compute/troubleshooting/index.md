@@ -2,12 +2,12 @@
 id: troubleshooting
 title: Troubleshoot Compute
 nav_title: Troubleshooting
-description: Fix common Compute problems - failed instances, refused launches and starts, impaired or unknown health, failing health checks, unsynchronized clocks, SSH failures and broken pod networking.
+description: Fix common Compute problems - failed instances, refused launches, unknown health, failing health checks, containers that don't start, clock, SSH and pod networking issues.
 page_type: troubleshooting
 parent: home
 nav_order: 60
 tags: [troubleshooting, compute, instances]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-23
 ---
 
 # Troubleshoot Compute
@@ -159,6 +159,37 @@ See [Guest environment](../instances/guest-environment.md#time-synchronization).
 4. For an HTTP check, request the `path` yourself from inside the instance and compare the status with `expectedStatus`.
 
 The opposite doesn't hold: a `HEALTHY` check doesn't mean your clients reach the service. Security groups and network ACLs still apply to them. See [How probes reach your instance](../instances/service-health-checks.md#how-probes-reach-your-instance).
+
+## A container instance is RUNNING, but its container isn't
+
+**Symptom:** A [container instance](../container-instances/index.md) reads `RUNNING`, but its service doesn't answer, minutes after the launch.
+
+**Cause:** `RUNNING` says that the virtual machine runs. The container starts only once its volumes are attached, its image is pulled, and its secrets and bucket files are read. Something of that is missing, or the container starts and exits again. The instance keeps trying, and its messages and the container's output aren't available to you, so check the causes in this order.
+
+**Resolution:**
+
+1. Read the instance's configuration back, as the platform has it, in `imageConfig`. The CLI prints it from version 7.2.0:
+
+   ```sh
+   origin compute get-instance --instance <instance-id>
+   ```
+
+2. Check that every volume in `volumeMounts` is attached to this instance. The container waits for all of them:
+
+   ```sh
+   origin compute list-volume-attachments --instance <instance-id>
+   ```
+
+   A volume has to be blank, or hold an ext4 or XFS file system without a partition table. See [What a volume must look like](../container-instances/data-volume.md#what-a-volume-must-look-like).
+3. Check that the instance reaches the internet: it needs a public address or a NAT gateway, a route, and a security group with an egress rule. See [Network](../container-instances/how-it-works.md#network).
+4. Check the image on your own computer. `docker manifest inspect <image>` shows whether the name is right and whether there is a `linux/amd64` build. For a private registry, check the [credentials](../container-instances/private-registry.md#store-the-credentials).
+5. Check that the boot volume has room for the image. Without `bootVolume` in the launch, it has little.
+6. Check that each `mode` in `files` is octal, such as `"0400"`, and that each bucket object exists.
+7. If the configuration names secrets for the container, look for the instance's reads in the [audit log](../../iam/audit-log.md). Reads that succeeded, again and again, mean that the container starts and exits.
+8. Run the image on your own computer with the same command, arguments, variables and user. This shows most reasons for a container that exits at once, such as a missing variable or a data directory its user can't write to.
+9. If the service runs, but only your clients don't reach it, check that it listens on `0.0.0.0` and not on `127.0.0.1`, and that a security group admits its port. A [health check](../instances/service-health-checks.md) tells the two apart: security groups don't apply to its probes.
+
+A configuration can't be changed on the instance. Launch a new one with the corrected configuration. See [Update a container instance by replacing it](../container-instances/replace.md).
 
 ## Related
 

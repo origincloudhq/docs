@@ -7,7 +7,7 @@ parent: instances
 nav_order: 60
 tags: [compute, instances, cli, api]
 related: [instances-instance-types, instances-lifecycle, reference-cli]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-23
 ---
 
 # Launch an instance
@@ -201,7 +201,7 @@ To launch from a recipe you keep instead of sending it each time, name a launch 
 
 ## Configure the image at launch
 
-Some image families take their configuration at launch, in `imageConfig`, instead of from user data: an image that runs one container, for example, is told which container image to run and with which settings. Such a family publishes a [configuration schema](../images/image-families.md#configuration-schemas) that says what `imageConfig` may hold and which of the launch's other fields the family refuses or requires. A family without a schema refuses `imageConfig`.
+Some image families take their configuration at launch, in `imageConfig`, instead of from user data: an image that runs one container, for example, is told which container image to run and with which settings. Such a family publishes a [configuration schema](../images/image-families.md#configuration-schemas) that says what `imageConfig` may hold and which of the launch's other fields the family refuses or requires. A family without a schema refuses `imageConfig`. To run a container this way, see [Launch a container instance](../container-instances/launch.md).
 
 `imageConfig` is a JSON object, set in `launchTemplateData` or, with `CreateInstance`, on the instance:
 
@@ -227,7 +227,7 @@ The launch checks `imageConfig` against the schema version of the image it launc
   - A secret version must exist and be enabled, and its secret must not be deleted. For `versions/latest`, the secret must have an enabled version. The service account needs `secretmanager.secret_version.access` on the secret, for example through `roles/secretmanager.secretAccessor`.
   - A storage object's bucket must exist and not be blocked. The service account needs `objectstorage.object.read` on the bucket. The object itself isn't checked: you can write it after the launch.
   - A volume is checked as a name only. Whether it exists isn't checked.
-- **What the launch check doesn't promise.** A launch template version is checked for well-formed names when you create it, and fully at each launch from it. A role binding, a secret or a bucket can change after the launch. The instance's own read decides at run time, and a failure shows in its serial console.
+- **What the launch check doesn't promise.** A launch template version is checked for well-formed names when you create it, and fully at each launch from it. A role binding, a secret or a bucket can change after the launch. The instance's own read decides at run time, and no error is reported to you if it fails then.
 - **At most 16 KiB.** That's `imageConfig` serialized as JSON.
 - **Fixed for the instance's life.** The instance returns `imageConfig` as given on every read, with `imageConfigSchemaVersion`, the schema version it was checked against (`0` without a block). An update can't change it: launch a new instance with the new configuration.
 
