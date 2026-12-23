@@ -70,6 +70,7 @@ Launching an instance counts against your instance-count and vCPU quotas, at bot
 
 ## Related
 
+- [Container instances](../container-instances/index.md) – instances that run one container and nothing else
 - [Instance storage](../instance-storage/index.md) – the root disk and extra volumes
 - [Images](../images/index.md) – what an instance boots from
 - [Key pairs](../key-pairs/index.md) – how you log in

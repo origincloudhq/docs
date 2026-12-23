@@ -97,7 +97,7 @@ cloud-init's NoCloud datasource reads the instance's boot configuration from `ht
 
 ## Image configuration
 
-An instance launched with [`imageConfig`](../instances/launch.md#configure-the-image-at-launch) reads that block at `GET /origin/v1/image-config`. The software that reads it is the image's own, such as the program that starts an image's container: it applies the block, and the defaults of the schema version the block was checked against.
+An instance launched with [`imageConfig`](../instances/launch.md#configure-the-image-at-launch) reads that block at `GET /origin/v1/image-config`. The software that reads it is the image's own, such as the program that starts the container of a [container instance](../container-instances/index.md): it applies the block, and the defaults of the schema version the block was checked against.
 
 The path needs a [session token](#session-tokens), unlike the instance metadata and the boot configuration. Ask for one with `PUT /latest/api/token` and present it in `X-Origincloud-Metadata-Token`:
 

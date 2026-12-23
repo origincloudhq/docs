@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, compute, instances]
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-23
 ---
 
 # What is Origin Cloud Compute?
@@ -34,6 +34,9 @@ The image provides the operating system. The instance type sets vCPU and memory.
 
 **Instances**  
 Virtual machines with a lifecycle you control, health checks that report what the platform observes, and defined behavior when a machine fails. See [Instances](instances/index.md).
+
+**Container instances**  
+Instances that run one container from an image you name, on an operating system you don't manage. See [Container instances](container-instances/index.md).
 
 **Instance storage**  
 Every instance boots from a durable root disk you can size at launch. You can attach and detach more volumes while the instance runs. See [Instance storage](instance-storage/index.md).
@@ -62,6 +65,8 @@ Instances, images, image families, instance types, key pairs, launch templates, 
 
 Use Compute when you need a general-purpose Linux machine you administer yourself: a web server, a build agent, a database you operate, or the nodes of your own Kubernetes cluster. You get full root access through `sudo`, a durable root disk and a private network.
 
+To run a single container without administering a machine for it, use a [container instance](container-instances/index.md).
+
 Compute doesn't restart an instance for you after a machine failure. If a workload must keep serving through the loss of one machine, run more than one instance. For more information, see [When the machine under an instance fails](instances/host-failure.md).
 
 ## Related services
@@ -82,5 +87,6 @@ An instance's compute usage is billed while it is `RUNNING`. Its volumes are bil
 
 - [Get started with Origin Cloud](../platform/getting-started/index.md)
 - [Launch an instance](instances/launch.md)
+- [Launch a container instance](container-instances/launch.md)
 - [Compute reference](reference/index.md) – every command and status reason
 - [Troubleshoot Compute](troubleshooting/index.md)
