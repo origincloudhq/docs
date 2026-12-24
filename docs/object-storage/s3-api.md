@@ -51,9 +51,10 @@ Each region has one S3 endpoint. It speaks the Amazon S3 REST API for the operat
 
 
 
-Not served, answered with `NotImplemented`: creating or deleting a bucket through S3, ACLs (an `x-amz-grant-*` header, or `x-amz-acl` other than `private` or `bucket-owner-full-control`), bucket policies, object lock, choosing server-side encryption (any `x-amz-server-side-encryption*` or `x-amz-copy-source-server-side-encryption*` header: every object is encrypted with a key Origin Cloud manages, see [Encryption](index.md#encryption)), bucket tagging, CORS configuration (`PutBucketCors`, `GetBucketCors`; see [Objects in a browser](#objects-in-a-browser)), website configuration (`PutBucketWebsite`, `GetBucketWebsite`; set a website with the bucket API instead, see [Host a static website](website.md)), and every other operation not in the table.
+Not served, answered with `NotImplemented`: creating or deleting a bucket through S3, ACLs (an `x-amz-grant-*` header, or `x-amz-acl` other than `private` or `bucket-owner-full-control`), bucket policies, choosing server-side encryption (any `x-amz-server-side-encryption*` or `x-amz-copy-source-server-side-encryption*` header: every object is encrypted with a key Origin Cloud manages, see [Encryption](index.md#encryption)), bucket tagging, CORS configuration (`PutBucketCors`, `GetBucketCors`; see [Objects in a browser](#objects-in-a-browser)), website configuration (`PutBucketWebsite`, `GetBucketWebsite`; set a website with the bucket API instead, see [Host a static website](website.md)), and every other operation not in the table.
 
 A copy that takes longer than 10 seconds is answered `200 OK` right away, and its result, or its error, follows in the body once the copy ends, as on Amazon S3. S3 SDKs and the AWS CLI read both; if you call the API yourself, check the body of a copy's `200` for an `<Error>`.
+
 
 ## Objects in a browser
 

@@ -540,6 +540,9 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `objectstorage.object.list` | List objects | List a bucket's objects and their versions, its unfinished multipart uploads and their parts. |
 | `objectstorage.object.create` | Write objects | Upload objects to a bucket, in one request, in parts or as a copy, replacing an object of the same key. |
 | `objectstorage.object.delete` | Delete objects | Delete a bucket's objects, or one of their versions for good, and abort unfinished multipart uploads. |
+| `objectstorage.object.set_retention` | Set object retention | Set or extend how long an object version in a bucket with object lock can't be deleted, when it is written or later. |
+| `objectstorage.object.set_legal_hold` | Set object legal holds | Put a legal hold on an object version in a bucket with object lock, which keeps it from being deleted until the hold is released, or release it. |
+| `objectstorage.object.bypass_governance_retention` | Bypass governance retention | Delete an object version before its GOVERNANCE retention ends, with the permission to delete objects, or shorten that retention, with the permission to set it; a COMPLIANCE retention and a legal hold can't be bypassed. |
 
 ## Kubernetes (`kubernetes`)
 
