@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, networking, vpc]
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-24
 ---
 
 # What is Origin Cloud Network?
@@ -67,7 +67,7 @@ The `origin network` command group, with a command for each resource and for the
 **REST API**  
 VPCs, subnets, network interfaces, gateways, route tables, Floating IPs, ACLs, security groups and resolver policies at `https://network.origincloudapis.eu`. See [Use the REST APIs](../platform/access/api.md) and the [Network reference](reference/index.md#rest-api).
 
-Network load balancers and target groups are regional. The `origin` CLI doesn't have commands for them yet; use the REST API. See [Network load balancer reference](load-balancing/reference.md).
+Network load balancers and target groups are regional. See [Network load balancer reference](load-balancing/reference.md).
 
 ## When to use Network
 

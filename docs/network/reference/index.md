@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 50
 tags: [networking, reference, cli, api]
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-24
 ---
 
 # Network reference
@@ -68,7 +68,7 @@ Customer gateways are regional; VPN gateways and VPN connections are zonal. See 
 | Target group | `targetGroups` |
 | Target | `targetGroups/<target-group-id>/targets` |
 
-The `origin` CLI doesn't have commands for network load balancers yet. All four are regional; their fields and limits are in [Network load balancer reference](../load-balancing/reference.md). A listener's `targetGroup` is a full name, as every other reference. A target is read-only: an instance is one when its tags match its target group's `targetSelector`.
+All four are regional; their fields and limits are in [Network load balancer reference](../load-balancing/reference.md). A listener's `targetGroup` is a full name, as every other reference. A target is read-only: an instance is one when its tags match its target group's `targetSelector`.
 
 VPCs, resolver policies and their associations, Internet Gateways, route tables, routes, ACLs, ACL rules, security groups and their rules are regional. Subnets, interfaces, NAT gateways, Floating IPs and their associations are zonal, as in the CLI.
 

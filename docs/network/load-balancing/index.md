@@ -7,7 +7,7 @@ page_type: overview
 parent: home
 nav_order: 33
 tags: [networking, load-balancing, vpc]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-24
 ---
 
 # Network load balancers
@@ -63,7 +63,7 @@ Associated with a network load balancer, they decide which clients reach its lis
 
 For a Kubernetes cluster on your instances, the [Origin cloud controller manager](../kubernetes/index.md) creates a network load balancer for each `Service` of type `LoadBalancer`.
 
-The `origin` CLI doesn't have commands for network load balancers yet. The pages in this topic use the REST API; see [Use the REST APIs](../../platform/access/api.md).
+The `origin` CLI has commands for network load balancers, their listeners and target groups: see [`origin network` commands](../reference/cli.md#create-network-load-balancer). The pages in this topic use the REST API; see [Use the REST APIs](../../platform/access/api.md).
 
 ## Limits and quotas
 

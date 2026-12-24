@@ -7,7 +7,7 @@ parent: instance-storage
 nav_order: 20
 tags: [compute, storage, volumes, api]
 related: [instance-storage, instance-storage-local-disks-reference, instances-launch]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-24
 ---
 
 # Add local disks at launch
@@ -20,7 +20,7 @@ You ask for local disks when you launch the instance. You can't add one to an in
 
 - Everything a launch needs. See [Launch an instance](../instances/launch.md#before-you-begin).
 - Free volume storage quota for the root disk and the local disks together. See [Limits](../../platform/reference/limits.md#storage).
-- An access token for the API, such as the one `origin id token --raw` prints. The `origin` CLI doesn't take local disks yet.
+- An access token for the API, such as the one `origin id token --raw` prints: the steps use the REST API. The `origin` CLI takes local disks too: [`launch-instance`](../reference/cli.md#launch-instance) in the recipe it reads with `--launch-template-data-json`, and [`create-instance`](../reference/cli.md#create-instance) with `--local-disk`.
 
 ## Launch with local disks
 

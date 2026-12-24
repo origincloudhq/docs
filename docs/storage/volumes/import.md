@@ -7,7 +7,7 @@ page_type: task
 parent: volumes
 nav_order: 40
 tags: [storage, volumes, images, cli, api]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-24
 ---
 
 # Import a disk image as a volume
@@ -89,6 +89,13 @@ For an image you built yourself, `sha256sum my-image.qcow2` prints its digest.
 
    Leave out `sourceSha256` to take the file as it's served.
 
+   With the CLI, pass the digest as `--source-sha256`:
+
+   ```sh
+   origin pvs import-volume --size-gib 20 \
+     --source-url https://example.com/images/my-image.qcow2 \
+     --source-sha256 <64-hex-digest>
+   ```
 
    Add `--storage-class` or `volume.storageClass` to choose a class other than the default, and `--tag` to tag the volume. See [Storage classes](storage-classes.md).
 
@@ -96,13 +103,6 @@ For an image you built yourself, `sha256sum my-image.qcow2` prints its digest.
 
    ```sh
    origin pvs get-volume --volume <volume-id>
-   ```
-
-   To read the digest of the file the volume was imported from, read the volume with the REST API:
-
-   ```sh
-   curl -sS -H "$(origin id token --as-header --raw)" \
-     https://pvs.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/volumes/<volume-id>
    ```
 
    `sourceSha256` is the SHA-256 of the file as it was served. It's the digest you passed, if you passed one. `sourceSha256` is empty while the import is still running, and on a volume that wasn't imported.

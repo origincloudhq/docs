@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 20
 tags: [observability, metrics, cli, api]
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-24
 ---
 
 # Query metrics
@@ -95,7 +95,7 @@ Ask the API which metrics a resource type can be queried on, instead of copying 
 
 3. Check the output. It has one series for each metric, in the order you listed them, with a data point at the end of each period. Add `-o json` to get the response as the API sends it, in the same form as the [REST API's response](#query-metrics-with-the-rest-api).
 
-For one query over several resources, such as an instance together with its volumes, use the REST API. Every option is described in [`origin observability` commands](reference/cli.md).
+For one query over several resources, such as an instance together with its volumes, repeat `--resource`. Every option is described in [`origin observability` commands](reference/cli.md).
 
 ## Query metrics with the REST API
 

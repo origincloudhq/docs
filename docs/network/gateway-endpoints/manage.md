@@ -7,14 +7,14 @@ page_type: task
 parent: gateway-endpoints
 nav_order: 20
 tags: [networking, vpc, api]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-24
 ---
 
 # Create and manage a gateway endpoint
 
 Give the subnets of a VPC a private way to the region's Object Storage. At the end, an instance in an attached subnet reaches `https://objectstorage.<region>.origincloud.zone` by its name.
 
-The `origin` CLI doesn't have commands for gateway endpoints yet: the steps use the REST API, with the CLI for the access token. Replace `<project-id>` and `<region>` with your own, such as `eu-central1`.
+The steps use the REST API, with the `origin` CLI for the access token. The CLI also has commands for gateway endpoints; see [`create-vpc-endpoint`](../reference/cli.md#create-vpc-endpoint). Replace `<project-id>` and `<region>` with your own, such as `eu-central1`.
 
 ## Before you begin
 

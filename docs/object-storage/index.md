@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, object-storage, buckets]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-24
 ---
 
 # What is Origin Cloud Object Storage?
@@ -99,6 +99,7 @@ Your project's first bucket in a region also creates a KMS key in your project, 
 
 ## Reference
 
+- [`origin objectstorage` and `origin s3` commands](cli.md): every command for buckets and their objects.
 - [Bucket resource reference](bucket-reference.md): a bucket's fields, including how much it stores and how many objects it holds.
 - [S3 API reference](s3-api.md): the endpoint, the operations it serves, the permission each needs, and its errors.
 

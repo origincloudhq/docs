@@ -7,7 +7,7 @@ page_type: task
 parent: record-sets
 nav_order: 30
 tags: [dns, cli, internet-access]
-last_reviewed: 2026-11-15
+last_reviewed: 2026-12-24
 ---
 
 # Point a name at a Floating IP
@@ -21,11 +21,11 @@ An alias record set answers with the current address of a Floating IP. You name 
 
 ## Create the alias
 
-1. Create a record set of type `A` with `--alias`, naming the Floating IP by its full name:
+1. Create a record set of type `A` with `--alias-json`, naming the Floating IP by its full name:
 
    ```sh
    origin dns create-record-set --hosted-zone <zone-id> --dns-name app.example.com \
-     --type A --alias floating_ip=//network.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/floatingIps/<floating-ip-id>
+     --type A --alias-json '{"floatingIp": "//network.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/floatingIps/<floating-ip-id>"}'
    ```
 
    Example output:
@@ -55,7 +55,7 @@ Change the record set with the kind you want, and it replaces the kind it had. F
 
 ```sh
 origin dns update-record-set --hosted-zone <zone-id> --record-set <record-set-id> \
-  --alias floating_ip=//network.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/floatingIps/<floating-ip-id>
+  --alias-json '{"floatingIp": "//network.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/floatingIps/<floating-ip-id>"}'
 ```
 
 To give it values of its own again, update it with `--basic-json`, such as `--basic-json '{"values": ["192.0.2.40"]}'`.

@@ -6,7 +6,7 @@ page_type: overview
 parent: home
 nav_order: 40
 tags: [billing, overview]
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-24
 ---
 
 # Billing
@@ -70,7 +70,7 @@ To rename a billing account, call `updateBillingAccountDisplayName`. The name ap
 - [Read your credits and what is left of them](credits.md#read-your-credits)
 - [Charge a project to another billing account](../organizations/projects.md#change-a-projects-billing-account)
 
-Billing accounts, payment methods, credits, spend limits and cost reports are available through the [billing REST API](rest-api.md). The CLI doesn't cover them.
+Billing accounts, payment methods, credits, spend limits and cost reports are available through the [billing REST API](rest-api.md). The `origin` CLI has commands for them too; see [`origin billing`](../reference/cli.md#origin-billing).
 
 ## Related
 
