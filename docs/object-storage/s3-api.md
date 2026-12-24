@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 90
 tags: [reference, object-storage, api, errors]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # S3 API reference
@@ -41,12 +41,13 @@ Each region has one S3 endpoint. It speaks the Amazon S3 REST API for the operat
 | `PutObject` | `If-None-Match: *` writes only if no object has the key, and `If-Match` with an ETag only over an object with that ETag; otherwise the request is answered `412 PreconditionFailed` and nothing is written. Both work with and without versioning: with it, the current version decides, and a deleted object counts as absent. While versioning is suspended, a deleted object still counts as existing for `If-None-Match: *` until its delete marker is deleted. Terraform's S3 backend can lock its state this way, with `use_lockfile`: keep versioning on the state's bucket on, not suspended. Multipart uploads don't check these headers, see `CompleteMultipartUpload` |
 | `CopyObject` | Within the region, between buckets you may read from and write to. The source is at most 5 GiB: copy a larger object as a multipart upload of `UploadPartCopy` parts, as the AWS CLI's `aws s3 cp` does on its own |
 | `DeleteObject` | `DeleteObjects` (a batch) isn't served |
-| `CreateMultipartUpload`, `UploadPart`, `UploadPartCopy`, `CompleteMultipartUpload`, `AbortMultipartUpload`, `ListParts` | A part copied with `UploadPartCopy` is at most 5 GiB. `CompleteMultipartUpload` ignores `If-None-Match` and `If-Match` and overwrites an existing object: write an object that must not be overwritten with `PutObject` |
+| `CreateMultipartUpload`, `UploadPart`, `UploadPartCopy`, `CompleteMultipartUpload`, `AbortMultipartUpload`, `ListParts` | A part copied with `UploadPartCopy` is at most 5 GiB. `CompleteMultipartUpload` doesn't support `If-None-Match` and `If-Match`, so they don't protect an existing object: write an object that must not be overwritten with `PutObject` |
 | `ListMultipartUploads` | A bucket's unfinished multipart uploads, with their upload IDs. See [Delete a bucket](delete-bucket.md#empty-the-bucket) |
 | `ListObjectVersions` | A bucket's object versions and delete markers, with their version IDs |
 | `GetBucketVersioning`, `PutBucketVersioning` | |
 | `GetBucketLifecycleConfiguration`, `PutBucketLifecycleConfiguration`, `DeleteBucketLifecycle` | |
 | `GetObjectTagging`, `PutObjectTagging`, `DeleteObjectTagging` | An object's tags, or a version's with `versionId`. At most 10 tags per object, a key of at most 128 and a value of at most 256 characters; more is `InvalidTag`. `x-amz-tagging` on `PutObject` and `CreateMultipartUpload` sets tags too |
+
 
 
 Not served, answered with `NotImplemented`: creating or deleting a bucket through S3, ACLs (an `x-amz-grant-*` header, or `x-amz-acl` other than `private` or `bucket-owner-full-control`), bucket policies, object lock, choosing server-side encryption (any `x-amz-server-side-encryption*` or `x-amz-copy-source-server-side-encryption*` header: every object is encrypted with a key Origin Cloud manages, see [Encryption](index.md#encryption)), bucket tagging, CORS configuration (`PutBucketCors`, `GetBucketCors`; see [Objects in a browser](#objects-in-a-browser)), website configuration (`PutBucketWebsite`, `GetBucketWebsite`; set a website with the bucket API instead, see [Host a static website](website.md)), and every other operation not in the table.
