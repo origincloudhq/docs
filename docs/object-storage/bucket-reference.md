@@ -1,17 +1,17 @@
 ---
 id: bucket-reference
 title: Bucket resource reference
-description: The fields of a bucket as the bucket API's GetBucket, ListBuckets and CreateBucket return it, including its stored bytes and object count, and the bucket's versioning.
+description: The fields of a bucket as the bucket API's GetBucket, ListBuckets and CreateBucket return it, including its stored bytes and object count, its versioning and its default retention.
 page_type: reference
 parent: home
 nav_order: 80
 tags: [object-storage, buckets, reference]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-23
 ---
 
 # Bucket resource reference
 
-The bucket API (`https://objectstorage.origincloudapis.eu`, `v1beta1`) returns a bucket as the JSON object below, from `GetBucket`, `ListBuckets`, `CreateBucket`, `SetBucketHmacKeyAccess`, `SetBucketPublicAccess` and `SetBucketWebsite`. Every field but `name` and `tags` is output only. A field that is unset is left out of the response.
+The bucket API (`https://objectstorage.origincloudapis.eu`, `v1beta1`) returns a bucket as the JSON object below, from `GetBucket`, `ListBuckets`, `CreateBucket`, `SetBucketHmacKeyAccess`, `SetBucketPublicAccess` and `SetBucketWebsite`. Every field but `name` and `tags` is output only, unless its description says otherwise. A field that is unset is left out of the response.
 
 | Field | Type | Description |
 |---|---|---|
@@ -28,6 +28,7 @@ The bucket API (`https://objectstorage.origincloudapis.eu`, `v1beta1`) returns a
 | `storedBytes` | int64, as a string | The bytes the bucket stores, as of `usageUpdateTime`. |
 | `objectCount` | int64, as a string | The objects the bucket holds, as of `usageUpdateTime`. |
 | `usageUpdateTime` | timestamp | When `storedBytes` and `objectCount` were last sampled. |
+
 
 
 Timestamps are RFC 3339 strings in UTC, such as `2026-12-10T12:05:00Z`. As in every Origin Cloud REST API, 64-bit integers are JSON strings, such as `"5368709120"`.
@@ -59,4 +60,5 @@ For example, a bucket holding 1,204 objects of 5 GiB in all:
 ```
 
 This example is illustrative.
+
 
