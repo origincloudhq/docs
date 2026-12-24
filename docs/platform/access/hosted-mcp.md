@@ -8,7 +8,7 @@ parent: access
 nav_order: 32
 tags: [getting-started]
 related: [access-mcp, access-coding-agents]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-24
 ---
 
 # Connect an MCP client to Origin Cloud
@@ -46,16 +46,16 @@ Signed in as yourself, the agent can do everything you can. To give it less, con
 
 1. Create a service account for the agent and grant it the narrow roles, as [Use service accounts](../../iam/service-accounts.md#create-a-service-account) shows. Its type doesn't matter: an `EXTERNAL` or a `WORKLOAD` account both work, and it needs no key or federated credential for this.
 
-2. Grant yourself [`roles/iam.service-account-token-creator`](../../iam/roles.md#rolesiamservice-account-token-creator) on that one service account, with `--service-account` and its full name (CLI version 3.1.0 or later, or `serviceAccount` in the REST API; see [Grant impersonation of one service account](../../iam/service-accounts.md#grant-impersonation-of-one-service-account)). You can then impersonate that account and no other, and the binding grants you nothing on the organization or its projects:
+2. Grant yourself [`roles/iam.service-account-token-creator`](../../iam/roles.md#rolesiamservice-account-token-creator) on that one service account, with `--resource` and its full name (`resources` in the REST API; see [Grant impersonation of one service account](../../iam/service-accounts.md#grant-impersonation-of-one-service-account)). You can then impersonate that account and no other, and the binding grants you nothing on the organization or its projects:
 
    ```sh
    origin iam create-role-binding --organization <org-id> \
      --member //iam.origincloudapis.eu/users/<user-id> \
      --role //iam.origincloudapis.eu/roles/iam.service-account-token-creator \
-     --service-account //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>
+     --resource //iam.origincloudapis.eu/organizations/<org-id>/serviceAccounts/<service-account-id>
    ```
 
-   Binding a role needs `iam.role.assign` on the organization; if you don't hold it, ask someone who does. The broader alternative is the same role org-wide, without `--service-account`: it lets you impersonate every active service account of the organization, including ones created later, so grant it only to someone you'd trust with each of them. `roles/owner` already includes it. A project-scoped grant lets you impersonate no account.
+   Binding a role needs `iam.role.assign` on the organization; if you don't hold it, ask someone who does. The broader alternative is the same role org-wide, without `--resource`: it lets you impersonate every active service account of the organization, including ones created later, so grant it only to someone you'd trust with each of them. `roles/owner` already includes it. A project-scoped grant lets you impersonate no account.
 
 3. Add the server with the account's full name in `service_account`. In Claude Code:
 

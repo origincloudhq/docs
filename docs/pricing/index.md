@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, pricing, billing]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-24
 ---
 
 # What is Origin Cloud Pricing?
@@ -53,7 +53,8 @@ A product in the price list isn't necessarily available to order. Selecting a pr
 **HTTP**  
 `GET https://billing.origincloudapis.eu/v1/pricing` returns the price list as JSON. See [Read the price list](read-price-list.md) and the [Price list API reference](reference/price-list-api.md).
 
-The `origin` CLI doesn't read the price list.
+**CLI**  
+`origin billing get-price-list` prints the same prices. See [`get-price-list`](../platform/reference/cli.md#get-price-list).
 
 ## Related services
 

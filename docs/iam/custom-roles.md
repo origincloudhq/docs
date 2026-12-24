@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 22
 tags: [iam, roles, api]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-24
 ---
 
 # Manage custom roles
@@ -21,7 +21,7 @@ The built-in roles stay `roles/<role>`; see [Built-in roles](roles.md). A custom
 
 You can bind a custom role to a member as you bind a built-in one; see [Bind a custom role](#bind-a-custom-role). A binding grants the role's permissions as they are now; see [What a bound custom role grants](#what-a-bound-custom-role-grants).
 
-Custom roles are managed through the REST API at `https://iam.origincloudapis.eu`; see the [IAM reference](reference/index.md#rest-api). The examples use `$TOKEN` for an access token, as in [Use the REST APIs](../platform/access/api.md). The `origin` CLI can't create or list custom roles yet. In Terraform, see [Manage custom roles with Terraform](#manage-custom-roles-with-terraform).
+Custom roles are managed through the REST API at `https://iam.origincloudapis.eu`; see the [IAM reference](reference/index.md#rest-api). The examples use `$TOKEN` for an access token, as in [Use the REST APIs](../platform/access/api.md). The `origin` CLI has the same operations; see [`create-role`](reference/cli.md#create-role). In Terraform, see [Manage custom roles with Terraform](#manage-custom-roles-with-terraform).
 
 ## Before you begin
 

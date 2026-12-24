@@ -6,9 +6,9 @@ description: Create, list, change and delete health checks that probe a TCP or H
 page_type: task
 parent: instances
 nav_order: 35
-tags: [compute, instances, api]
+tags: [compute, instances, cli]
 related: [reference-health-checks, instances-health-checks, instances-terminate]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-24
 ---
 
 # Define a health check for a service on an instance
@@ -47,22 +47,20 @@ flowchart LR
 
 - An instance that isn't being terminated, and one of its private IPv4 addresses. Read it from the instance's `networkInterfaceAttachments`.
 - The `compute.health_check.create` permission on the instance. The Owner role holds it; Viewer holds only `get` and `list`. See [Compute permissions](../../iam/permissions.md#computehealth_check).
-- An `origin` CLI login, for the token in the commands below. The CLI has no health check commands yet; call the API.
+- The `origin` CLI, version 5.0.0 or later, logged in, with a default project and zone. See [Use the CLI](../../platform/access/cli.md#set-a-default-project-zone-and-region).
 - The service listening on the address you check, and the instance's own firewall letting in `169.254.169.254` on its port.
 
 ## Create a health check
 
-Send the address and port to probe. Every other field takes its default.
+Give the address and port to probe. Every other option takes its default: without `--protocol`, the check is a `TCP` one. This one requests a path over HTTP:
 
 ```sh
-curl -sS -X POST \
-  https://compute.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks \
-  -H "$(origin id token --as-header --raw)" \
-  -H 'Content-Type: application/json' \
-  -d '{"ipv4Address": "<instance-ipv4-address>", "port": 8080, "protocol": "HTTP", "path": "/healthz"}'
+origin compute create-health-check --instance <instance-id> \
+  --ipv4-address <instance-ipv4-address> --port 8080 \
+  --protocol HTTP --path /healthz
 ```
 
-The response is the health check, every default filled in, with its `name`. A check runs every 30 seconds unless you set `interval` to `10s`, which detects a failure sooner and costs more. For every field, its default and allowed values, see [Fields](../reference/health-checks.md#fields).
+The output is the health check, every default filled in. The last segment of its `name` is its ID, which the commands below take. A check runs every 30 seconds unless you set `--interval 10s`, which detects a failure sooner and costs more. For every field, its default and allowed values, see [Fields](../reference/health-checks.md#fields); for every option, see [`create-health-check`](../reference/cli.md#create-health-check).
 
 A create is refused with `BAD_REQUEST`, naming the field, when a value is outside what that field allows, or when `ipv4Address` isn't an IPv4 address of the instance. An instance holds at most 5 health checks, or up to 10 when support has raised the limit for your organization; one more is refused with `BAD_REQUEST` naming `quota`. See [Errors](../reference/health-checks.md#errors) and [Quota](../reference/health-checks.md#quota).
 
@@ -70,13 +68,17 @@ A create on an instance that is `SHUTTING_DOWN` or `TERMINATED` is refused with 
 
 ## List and read health checks
 
+List an instance's health checks, oldest first. Name the instance's zone: a list doesn't use your default zone.
+
 ```sh
-curl -sS \
-  https://compute.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks \
-  -H "$(origin id token --as-header --raw)"
+origin compute list-health-checks --instance <instance-id> --zone <zone>
 ```
 
-The list is oldest first. Read one by its name with a `GET` of `/v1beta1/<name>`.
+Read one by its ID:
+
+```sh
+origin compute get-health-check --instance <instance-id> --health-check <health-check-id>
+```
 
 ### Read a check's state
 
@@ -88,20 +90,17 @@ The instance shows the same states in its `health.healthChecks`, beside the plat
 
 ### Read a check's history
 
-A check's state over time is kept as two metrics, the seconds it was `HEALTHY` and the seconds it was `UNHEALTHY`, for 90 days. Query them with Observability's `QueryTimeSeries`, naming the check by its full name, `//compute.origincloudapis.eu/` followed by its `name`. With `statistic=RATE`, each data point is the share of its period the check was in that state, from `0` to `1`:
+A check's state over time is kept as two metrics, the seconds it was `HEALTHY` and the seconds it was `UNHEALTHY`, for 90 days. Query them with `origin observability query-time-series`, naming the check by its full name, `//compute.origincloudapis.eu/` followed by its `name`. With `--statistic RATE`, each data point is the share of its period the check was in that state, from `0` to `1`:
 
 ```sh
-curl -sS -G \
-  "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query" \
-  -H "$(origin id token --as-header --raw)" \
-  --data-urlencode "resources=//compute.origincloudapis.eu/<name>" \
-  --data-urlencode "metrics=compute.origincloudapis.eu/health_check/healthy_seconds" \
-  --data-urlencode "metrics=compute.origincloudapis.eu/health_check/unhealthy_seconds" \
-  --data-urlencode "startTime=2026-12-03T10:00:00Z" \
-  --data-urlencode "endTime=2026-12-03T11:00:00Z" \
-  --data-urlencode "period=300s" \
-  --data-urlencode "statistic=RATE"
+origin observability query-time-series \
+  --resource "//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks/<health-check-id>" \
+  --metric compute.origincloudapis.eu/health_check/healthy_seconds \
+  --metric compute.origincloudapis.eu/health_check/unhealthy_seconds \
+  --since 1h --period 5m --statistic RATE
 ```
+
+For the REST API's `QueryTimeSeries`, see [Query metrics](../../observability/query-metrics.md#query-metrics-with-the-rest-api).
 
 What a period shows when it had `NO_DATA`:
 
@@ -112,24 +111,21 @@ A check's last state is never carried into a period without data. See [Metrics r
 
 ## Change a health check
 
-Send the fields to change and name them in `updateMask`. A field you name and leave out goes back to its default. Changing `protocol` alone resets `path` and `expectedStatus` to their defaults.
+Give the options to change; the others stay as they are.
 
 ```sh
-curl -sS -X PATCH \
-  "https://compute.origincloudapis.eu/v1beta1/<name>?updateMask=interval" \
-  -H "$(origin id token --as-header --raw)" \
-  -H 'Content-Type: application/json' \
-  -d '{"interval": "10s"}'
+origin compute update-health-check --instance <instance-id> --health-check <health-check-id> \
+  --interval 10s
 ```
 
-A changed `ipv4Address` is checked against the instance's addresses again.
+To set the path or the expected status back to its default, give `--path ""` or `--expected-status ""`; for a threshold, give `0`. For the others, give the default value itself: `--interval 30s`, `--timeout 5s` or `--protocol TCP`. Changing `--protocol` alone resets the path and the expected status to their defaults. A changed `--ipv4-address` is checked against the instance's addresses again.
 
 ## Delete a health check
 
+A deleted health check can't be restored, so the command asks for `--yes`:
+
 ```sh
-curl -sS -X DELETE \
-  https://compute.origincloudapis.eu/v1beta1/<name> \
-  -H "$(origin id token --as-header --raw)"
+origin compute delete-health-check --instance <instance-id> --health-check <health-check-id> --yes
 ```
 
 You don't need to delete an instance's health checks before you terminate it. They're deleted with the instance when it reaches `TERMINATED`.
@@ -141,6 +137,20 @@ A health check is billed per hour, by the second, for the time it exists while i
 The health checks of a load balancer's target groups aren't billed per check: the load balancer's price includes them.
 
 A check's [history](#read-a-checks-history) is included in its price, and a target-group check's in the load balancer's. Its two series aren't billed as ingested samples (`observability_ingested_sample`), and you can read them for as long as the platform keeps metrics. Each query of them is still an observability API request (`observability_api_request`).
+
+## Use the REST API
+
+In the REST API, a health check is a child of its instance, at `https://compute.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks`. `POST` there creates one and `GET` lists them; `GET`, `PATCH` and `DELETE` of `/v1beta1/<name>` read, change and delete one. For example, to create the check above:
+
+```sh
+curl -sS -X POST \
+  https://compute.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/instances/<instance-id>/healthChecks \
+  -H "$(origin id token --as-header --raw)" \
+  -H 'Content-Type: application/json' \
+  -d '{"ipv4Address": "<instance-ipv4-address>", "port": 8080, "protocol": "HTTP", "path": "/healthz"}'
+```
+
+A `PATCH` names the fields it changes in `updateMask`, such as `?updateMask=interval`. A field you name and leave out of the body goes back to its default. See [Use the REST APIs](../../platform/access/api.md).
 
 ## Related
 

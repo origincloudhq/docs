@@ -6,12 +6,12 @@ page_type: concept
 parent: home
 nav_order: 70
 tags: [iam, audit, api]
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-24
 ---
 
 # Audit log
 
-The audit log records changes to access in your organization, and the organization's and its projects' own lifecycle: who did what, to whom, and when. Entries can't be changed or deleted through the API. You read the log with the REST API's `ListAuditLogEntries` method; the CLI has no command for it.
+The audit log records changes to access in your organization, and the organization's and its projects' own lifecycle: who did what, to whom, and when. Entries can't be changed or deleted through the API. You read the log with the REST API's `ListAuditLogEntries` method, or with the CLI's [`list-audit-log-entries`](reference/cli.md#list-audit-log-entries).
 
 ## What's recorded
 
