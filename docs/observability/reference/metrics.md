@@ -376,6 +376,7 @@ The total requests the Object Storage gateway answered for the bucket, including
 | `list` | `ListObjects`, `ListObjectsV2`, `ListParts` |
 | `delete` | `DeleteObject`, `AbortMultipartUpload`, `DeleteBucketLifecycle`, `DeleteObjectTagging` |
 
+
 `ListBuckets` names no bucket and isn't counted. A copy counts on its target bucket only. A request the gateway can't map to an operation, or to an existing bucket, isn't counted.
 
 **RATE**  

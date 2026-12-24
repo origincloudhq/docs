@@ -109,7 +109,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.vpn_connection` | `get`, `list`, `create`, `update`, `delete`, `rotate_key` |
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `set_public_access`, `set_website`, `get_versioning`, `set_versioning`, `get_default_retention`, `set_default_retention`, `get_lifecycle`, `set_lifecycle` |
-| `objectstorage.object` | `read`, `list`, `create`, `delete` |
+| `objectstorage.object` | `read`, `list`, `create`, `delete`, `set_retention`, `set_legal_hold`, `bypass_governance_retention` |
 | `observability.metric` | `get` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `update`, `protect`, `unprotect` |
 | `pvs.volume` | `get`, `list`, `create`, `delete`, `update` |
@@ -436,14 +436,14 @@ Reads a project's secrets and their versions: their names, states, KMS keys, tag
 
 ## roles/objectstorage.admin
 
-Full control of a project's buckets and their objects: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys and whether its objects are public, sets a bucket's static website, versioning, default retention and lifecycle rules, and reads, writes, lists and deletes objects. HMAC keys themselves belong to service accounts and are managed in IAM, with the `iam.hmac_key` permissions.
+Full control of a project's buckets and their objects: creates, reads, lists and deletes buckets, switches whether a bucket accepts HMAC keys and whether its objects are public, sets a bucket's static website, versioning, default retention and lifecycle rules, and reads, writes, lists and deletes objects. In a bucket with object lock, it also retains objects, sets and releases their legal holds, and bypasses a `GOVERNANCE` retention. HMAC keys themselves belong to service accounts and are managed in IAM, with the `iam.hmac_key` permissions.
 
 **Scope:** org-wide or one project.
 
 | Resource | Actions |
 |---|---|
 | `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `set_public_access`, `set_website`, `get_versioning`, `set_versioning`, `get_default_retention`, `set_default_retention`, `get_lifecycle`, `set_lifecycle` |
-| `objectstorage.object` | `read`, `list`, `create`, `delete` |
+| `objectstorage.object` | `read`, `list`, `create`, `delete`, `set_retention`, `set_legal_hold`, `bypass_governance_retention` |
 
 ## roles/objectstorage.viewer
 
@@ -458,7 +458,7 @@ Reads and lists a project's buckets, their versioning, default retention and lif
 
 ## roles/objectstorage.object-user
 
-For a workload or a person that uses a project's buckets without administering them. An Object Storage Object User reads, writes, lists and deletes the objects in the project's buckets, including earlier versions of an object and unfinished multipart uploads, and views and lists the buckets themselves. It can't create, delete or configure a bucket, nor switch its HMAC keys: give a service account this role, and the requests signed with its HMAC keys can do the same. Writing an object replaces an object of the same key.
+For a workload or a person that uses a project's buckets without administering them. An Object Storage Object User reads, writes, lists and deletes the objects in the project's buckets, including earlier versions of an object and unfinished multipart uploads, and views and lists the buckets themselves. It can't create, delete or configure a bucket, nor switch its HMAC keys, nor lock an object or bypass its lock: give a service account this role, and the requests signed with its HMAC keys can do the same. Writing an object replaces an object of the same key.
 
 **Scope:** org-wide or one project.
 
