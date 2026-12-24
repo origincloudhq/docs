@@ -87,7 +87,7 @@ Free up usage, raise or clear the project budget, or ask Origin Cloud support fo
 
 Stopped instances count against both quotas until you terminate them. Changing an instance to a smaller type is never refused by quota. A launch also counts the instance's root volume against the storage quota and, in a subnet that assigns public IPs, its public address against the public IP quota.
 
-An instance holds at most 5 [health checks](../../compute/instances/service-health-checks.md). The sixth create is refused with `BAD_REQUEST` naming `quota`. Support can raise the limit for your organization, up to 10 per instance. It isn't returned by `organisationQuota`.
+An instance holds at most 5 [health checks](../../compute/instances/service-health-checks.md). The sixth create is refused with `BAD_REQUEST` naming `quota`. Support can raise the limit for your organization, up to 10 per instance, or lower it for a single project. It isn't returned by `organisationQuota`.
 
 For instance type sizes and the root disk size rules, see [Instance types](../../compute/instances/instance-types.md) and [Launch an instance](../../compute/instances/launch.md).
 
@@ -118,7 +118,7 @@ For volume sizes, see [Volumes](../../storage/volumes/index.md).
 | Route tables | Not readable | Route tables | Create a route table |
 | Network ACLs | Not readable | Network ACLs | Create a network ACL |
 | Security groups | Not readable | Security groups | Create a security group |
-| Rules per network ACL | Not readable | Rules in one network ACL | Replace a network ACL's rules |
+| Rules per network ACL | Not readable | Rules in one network ACL | Add a rule to a network ACL, or replace its rules |
 | Rules per security group | Not readable | Ingress and egress rules of one security group, combined | Create a security group with rules, add a rule to one, or replace its rules |
 | Network load balancers | Not readable | Network load balancers, 10 by default | Create a network load balancer |
 | Listeners per network load balancer | Not readable | Listeners of one network load balancer, 10 by default | Add a listener to a network load balancer |
@@ -133,7 +133,7 @@ For volume sizes, see [Volumes](../../storage/volumes/index.md).
 
 For the limits of site-to-site VPN that no quota changes, such as one Floating IP per VPN connection, see [Site-to-site VPN reference](../../network/site-to-site-vpn/reference.md#limits).
 
-The quotas marked "Not readable" apply per organization and aren't returned by `organisationQuota`; the refusal message states the limit. The two rule quotas, the target quota and the listener quota apply to each network ACL, security group, target group or load balancer separately.
+The quotas marked "Not readable" apply per organization and aren't returned by `organisationQuota`; the refusal message states the limit. The two rule quotas, the target quota and the listener quota apply to each network ACL, security group, target group or load balancer separately. Origin Cloud support can set a lower value of these four for a single project; you can't set them as a project budget.
 
 A launch into a subnet that assigns public IPs needs room for one more under the public IP quota. With the quota used up, the launch fails: the instance turns `FAILED` with the quota refusal as its reason, and it gets no network interface and no address. See [Default VPC](../../network/vpcs/default-vpc.md#auto-assigned-public-ips).
 
