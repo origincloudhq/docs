@@ -31,6 +31,7 @@ Object Storage has three endpoints:
 - **The website host**, `<bucket>.website.<region>.origincloud.zone`, serves a public bucket as a static website to browsers. See [Host a static website](website.md).
 
 
+
 ## Reaching the S3 endpoint
 
 The region's S3 endpoint, `objectstorage.<region>.origincloud.zone`, is reachable from the internet over IPv4 and HTTPS, from your computer, a CI job or another cloud. See [S3 API reference](s3-api.md#endpoint).

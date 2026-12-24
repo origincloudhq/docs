@@ -527,6 +527,8 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `objectstorage.bucket.set_website` | Set bucket websites | Serve a public bucket as a static website on its own host, change its index and error documents, or remove the website. |
 | `objectstorage.bucket.get_versioning` | View bucket versioning | View whether a bucket keeps earlier versions of its objects. |
 | `objectstorage.bucket.set_versioning` | Set bucket versioning | Turn on or suspend keeping earlier versions of a bucket's objects. |
+| `objectstorage.bucket.get_default_retention` | View bucket default retention | View how long a bucket with object lock keeps new objects from being deleted. |
+| `objectstorage.bucket.set_default_retention` | Set bucket default retention | Set, change or remove how long a bucket with object lock keeps new objects from being deleted; objects written before keep the retention they have. |
 | `objectstorage.bucket.get_lifecycle` | View bucket lifecycle rules | View a bucket's lifecycle rules: which objects expire, and when. |
 | `objectstorage.bucket.set_lifecycle` | Set bucket lifecycle rules | Replace or remove a bucket's lifecycle rules; a rule deletes the objects it matches once they expire. |
 
