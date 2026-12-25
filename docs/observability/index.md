@@ -53,6 +53,7 @@ The platform collects a value for each metric every 30 seconds, but only while t
 **Built-in metrics**  
 Built-in metrics cover CPU time, a burst instance's CPU credits, the history of your health checks, network traffic, volume reads and writes, in bytes and in operations, and a network load balancer's connections, bytes and targets' health. See [Metrics reference](reference/metrics.md).
 
+
 **Metric queries**  
 One query returns a series of data points per metric for each of up to 20 resources over a time window you choose, billed as one request. See [Query metrics](query-metrics.md).
 
