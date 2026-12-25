@@ -7,7 +7,7 @@ page_type: troubleshooting
 parent: home
 nav_order: 60
 tags: [troubleshooting, compute, instances]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-25
 ---
 
 # Troubleshoot Compute
@@ -48,6 +48,8 @@ A launch from an image that is still `PENDING` is refused with `FAILED_PRECONDIT
 ## Launch refused with INSUFFICIENT_CAPACITY
 
 **Symptom:** The launch or start fails with `INSUFFICIENT_CAPACITY` and a message such as `insufficient capacity for instance type gp1.core.16: no host has 16 vCPU and 65536 MiB memory free right now; retry later, or launch a smaller type`.
+
+A message that names `network and storage bandwidth` means that the machines with room for the type have too little bandwidth left for it.
 
 **Cause:** No machine has room for that instance type right now, or no machine serves its kind. This is a refusal, not a fault. Nothing was created.
 
