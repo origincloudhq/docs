@@ -486,6 +486,23 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `observability.metric.get` | Read metrics | Read the metrics of an instance, a volume or a network interface, such as its CPU or traffic. |
 | `observability.metric.list` | List metrics | List the metrics a project can query, with their units and the resource types they can be queried on. |
 
+### `observability.log_group`
+
+| Permission | Title | Description |
+|---|---|---|
+| `observability.log_group.get` | View log groups | View a log group's details, such as its retention and tags, but not its entries. |
+| `observability.log_group.list` | List log groups | List a project's log groups in a region. |
+| `observability.log_group.create` | Create log groups | Create log groups in a project, with how long each keeps its entries. |
+| `observability.log_group.update` | Update log groups | Change a log group's retention, description and tags; a shorter retention deletes the entries older than it. |
+| `observability.log_group.delete` | Delete log groups | Delete a log group and every entry in it for good. |
+
+### `observability.log_entry`
+
+| Permission | Title | Description |
+|---|---|---|
+| `observability.log_entry.create` | Write log entries | Reserved for writing entries to a log group, without reading any; no operation checks it today. |
+| `observability.log_entry.read` | Read log entries | Reserved for reading and searching the entries in a log group; no operation checks it today. |
+
 ## Secret Manager (`secretmanager`)
 
 ### `secretmanager.secret`
