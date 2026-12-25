@@ -41,6 +41,7 @@ The eight statuses an instance moves through, which ones resolve on their own, a
 **Instance type**  
 The size of an instance: its vCPU count and memory, from a catalog of types. See [Instance types](instance-types.md).
 
+
 **Health checks**  
 What the platform observes about a running instance, separate from its status, and whether a problem is the platform's or yours. See [Instance health checks](health-checks.md).
 

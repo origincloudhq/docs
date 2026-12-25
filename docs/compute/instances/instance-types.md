@@ -46,6 +46,7 @@ Each entry carries these fields:
 | `storageBurstBandwidthMbit` | The rate the cap can burst to, in Mbit/s, or `null` for no burst. |
 | `available` | Whether you can launch or change to this type right now. |
 
+
 ## Available and withdrawn types
 
 The catalog also lists types that are no longer offered, with `available: false`. They stay listed because an instance running as one still reports that type, and you need to be able to look it up. Filter on `available` before you pick a type.
