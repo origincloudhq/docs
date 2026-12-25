@@ -631,7 +631,7 @@ Reads and lists a project's databases and their backups: a database's engine, si
 
 ## roles/database.infrastructure-agent
 
-> **Not yet available.** Managed databases aren't offered yet, so nothing is bound this role.
+> **Not yet available.** Managed databases aren't offered yet.
 
 For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on the platform's own project that databases run in. You never see a binding of it in your organization. The agent launches, reads, lists, starts, stops and deletes the instances databases run on and attaches their volumes; it manages volumes, security groups, and buckets with their versioning and lifecycle rules; and it reads and lists service accounts. It can't create, act as, get a token of or delete a service account, change an instance's settings or user data, read or write an object, make a bucket public, or grant any role.
 
