@@ -14,7 +14,7 @@ last_reviewed: 2026-12-24
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has thirty-two built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
+Origin Cloud has thirty-eight built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
 
 A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own, which you create and change yourself, and bind to members the same way as a built-in role. See [Manage custom roles](custom-roles.md) and [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
@@ -54,6 +54,9 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/kubernetes.viewer`](#roleskubernetesviewer) | Kubernetes Viewer | Reading a project's Kubernetes clusters and node pools |
 | [`roles/kubernetes.node-pool-agent`](#roleskubernetesnode-pool-agent) | Kubernetes Node Pool Agent | The Kubernetes service's agent only: a project's instances, and viewing its service accounts, for node pools; reading the network path of its nodes' egress and its node pools' VPCs |
 | [`roles/kubernetes.node-account-user`](#roleskubernetesnode-account-user) | Kubernetes Node Account User | The Kubernetes service's agent only, narrowed to one of a cluster's service accounts: acting as it |
+| [`roles/observability.log-writer`](#rolesobservabilitylog-writer) | Observability Log Writer | A workload that writes its logs, and nothing else |
+| [`roles/observability.log-viewer`](#rolesobservabilitylog-viewer) | Observability Log Viewer | Reading a project's log groups and their entries |
+| [`roles/observability.log-admin`](#rolesobservabilitylog-admin) | Observability Log Admin | Full control of a project's log groups and their entries |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
 | [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to the organization's billing accounts |
@@ -110,7 +113,9 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.vpn_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `set_hmac_key_access`, `set_public_access`, `set_website`, `get_versioning`, `set_versioning`, `get_default_retention`, `set_default_retention`, `get_lifecycle`, `set_lifecycle` |
 | `objectstorage.object` | `read`, `list`, `create`, `delete`, `set_retention`, `set_legal_hold`, `bypass_governance_retention` |
-| `observability.metric` | `get` |
+| `observability.log_entry` | `create`, `read` |
+| `observability.log_group` | `get`, `list`, `create`, `update`, `delete` |
+| `observability.metric` | `get`, `list` |
 | `pvs.snapshot` | `get`, `list`, `create`, `delete`, `update`, `protect`, `unprotect` |
 | `pvs.volume` | `get`, `list`, `create`, `delete`, `update` |
 | `secretmanager.secret` | `get`, `list`, `create`, `update`, `delete`, `force_delete`, `restore` |
@@ -167,7 +172,8 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `network.vpn_gateway` | `get`, `list` |
 | `objectstorage.bucket` | `get`, `list` |
 | `objectstorage.object` | `list` |
-| `observability.metric` | `get` |
+| `observability.log_group` | `get`, `list` |
+| `observability.metric` | `get`, `list` |
 | `pvs.snapshot` | `get`, `list` |
 | `pvs.volume` | `get`, `list` |
 | `secretmanager.secret` | `get`, `list` |
@@ -532,6 +538,44 @@ It is bound only on a project with a [list of resources](access-model.md#binding
 | Resource | Actions |
 |---|---|
 | `iam.service_account` | `act_as` |
+
+## roles/observability.log-writer
+
+> **Not yet available.** Logs aren't offered yet. The three log roles can be assigned, but nothing uses them until they are.
+
+For a workload that writes its logs: it writes entries to a project's log groups and does nothing else. An Observability Log Writer can't read an entry, not even one it wrote, and can't see, create, change or delete a log group. To let a workload write to some of a project's log groups only, bind the role with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources).
+
+**Scope:** org-wide, one project, or listed log groups.
+
+| Resource | Actions |
+|---|---|
+| `observability.log_entry` | `create` |
+
+## roles/observability.log-viewer
+
+> **Not yet available.** Logs aren't offered yet.
+
+Views and lists a project's log groups and reads the entries in them: unlike [`roles/viewer`](#rolesviewer), an Observability Log Viewer sees what was logged. It can't write an entry, nor create, change or delete a log group.
+
+**Scope:** org-wide, one project, or listed log groups. Listing a project's log groups needs a binding on the project.
+
+| Resource | Actions |
+|---|---|
+| `observability.log_entry` | `read` |
+| `observability.log_group` | `get`, `list` |
+
+## roles/observability.log-admin
+
+> **Not yet available.** Logs aren't offered yet.
+
+Full control of a project's logs: creates, views, lists, changes and deletes log groups, and writes and reads their entries. It holds no permission on metrics.
+
+**Scope:** org-wide, one project, or listed log groups. Creating and listing log groups need a binding on the project.
+
+| Resource | Actions |
+|---|---|
+| `observability.log_entry` | `create`, `read` |
+| `observability.log_group` | `get`, `list`, `create`, `update`, `delete` |
 
 ## roles/billing.administrator
 
