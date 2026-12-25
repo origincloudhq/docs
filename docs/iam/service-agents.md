@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 15
 tags: [iam, roles, security]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # Service agents
@@ -88,7 +88,7 @@ Something you added to such an account yourself, before Origin Cloud managed it,
 
 ## In the audit log
 
-A binding the platform makes for a service agent is recorded as `iam.role.assign` with the platform as the actor, `//iam.origincloudapis.eu/services/<service>` in the REST API. A change you make to it is recorded under your name, as any other. Once compute makes KMS grants as its service agent, the entries of those grants will name the agent as the actor: `//iam.origincloudapis.eu/serviceAgents/compute`. A change the Kubernetes service's agent makes through the network, compute or IAM API, such as launching or deleting an instance or creating a service account, is recorded with the agent as the actor, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, and so is a change it is refused. See [Audit log](audit-log.md).
+A binding the platform makes for a service agent is recorded as `iam.role.assign` with the platform as the actor, `//iam.origincloudapis.eu/services/<service>` in the REST API. A change you make to it is recorded under your name, as any other. Once compute makes KMS grants as its service agent, the entries of those grants will name the agent as the actor: `//iam.origincloudapis.eu/serviceAgents/compute`. A change the Kubernetes service's agent makes through the network, compute or IAM API, such as launching or deleting an instance or creating a service account, is recorded with the agent as the actor, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, and so is a change it is refused. The PVS, Object Storage and Secret Manager APIs record a service agent's changes the same way; no service agent calls them yet. See [Audit log](audit-log.md).
 
 ## Related
 
