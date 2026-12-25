@@ -7,12 +7,12 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, observability, metrics]
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-25
 ---
 
 # What is Origin Cloud Observability?
 
-Origin Cloud Observability gives you usage metrics for your own resources: how much CPU time an instance consumes, how long a health check on it was healthy, how many bytes a network interface sends and receives, and how many bytes an instance reads from and writes to a volume. The platform collects these metrics for you. You query them with the `origin` CLI or the REST API to graph activity, size instances, or find a busy disk.
+Origin Cloud Observability gives you usage metrics for your own resources: how much CPU time an instance consumes, how many CPU credits a burst instance has left, how long a health check on it was healthy, how many bytes a network interface sends and receives, and how many bytes an instance reads from and writes to a volume. The platform collects these metrics for you. You query them with the `origin` CLI or the REST API to graph activity, size instances, or find a busy disk.
 
 ## How metrics flow
 
@@ -20,34 +20,44 @@ The following diagram shows how the platform turns activity on your resources in
 
 ```mermaid
 flowchart LR
-  accTitle: From resource counters to data points
-  accDescr: The platform reads a counter for each compute instance, volume, and network interface every 30 seconds while the instance runs. A metrics query applies RATE or INCREASE to those counters per period and returns one series of data points per metric.
-  inst[Compute instance] -->|every 30 seconds| samples[Collected counter values]
+  accTitle: From collected values to data points
+  accDescr: The platform collects values for each compute instance, volume, and network interface every 30 seconds while the instance runs. A metrics query applies a statistic to those values per period, RATE or INCREASE for a counter and MEAN, MIN or MAX for a gauge, and returns one series of data points per metric.
+  inst[Compute instance] -->|every 30 seconds| samples[Collected values]
   vol[Volume] -->|every 30 seconds| samples
   nic[Network interface] -->|every 30 seconds| samples
-  samples --> query["Metrics query (RATE or INCREASE)"]
+  samples --> query["Metrics query (with a statistic)"]
   query --> series[Series of data points]
 ```
 
-Every metric is a counter: a running total, such as total CPU seconds or total bytes received, that grows while the instance runs. A raw total is rarely useful, so a query never returns it. Instead, you pick a statistic, and the platform computes it for each period of your time window:
+A metric is a counter or a gauge. You pick a statistic its kind answers, and the platform computes it for each period of your time window.
+
+A counter is a running total, such as total CPU seconds or total bytes received, that grows while the instance runs. A raw total is rarely useful, so a query never returns it:
 
 - `RATE` returns the average per-second increase over the period, for example bytes per second.
 - `INCREASE` returns the total increase over the period, for example bytes transferred in the last five minutes.
 
-A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. A name never carries a statistic or a unit: you choose the statistic in the query, and the unit comes back with each series: the unit its values are in for that statistic, such as `bytes/s` for a `RATE` of bytes and `bytes` for an `INCREASE`.
+A gauge is a level that rises and falls, such as a burst instance's CPU credit balance:
 
-The platform collects a value for each counter every 30 seconds, but only while the instance runs. Volumes and network interfaces are measured through the instance they're attached to, so a volume or interface that isn't attached to a running instance has no data points.
+- `MEAN` returns the mean of the values collected in the period.
+- `MIN` returns the lowest value collected in the period, for example whether the balance reached zero.
+- `MAX` returns the highest value collected in the period.
+
+A statistic of the other kind is refused: a gauge has no `RATE` or `INCREASE`.
+
+A metric's name is `{service host}/{resource type}/{measure}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric measures. A name never carries a statistic or a unit: you choose the statistic in the query, and the unit comes back with each series: the unit its values are in for that statistic, such as `bytes/s` for a `RATE` of bytes and `bytes` for an `INCREASE`.
+
+The platform collects a value for each metric every 30 seconds, but only while the instance runs. Volumes and network interfaces are measured through the instance they're attached to, so a volume or interface that isn't attached to a running instance has no data points.
 
 ## Features
 
 **Built-in metrics**  
-Sixteen metrics cover CPU time, the history of your health checks, network traffic, volume reads and writes, in bytes and in operations, and a network load balancer's connections, bytes and targets' health. See [Metrics reference](reference/metrics.md).
+Built-in metrics cover CPU time, a burst instance's CPU credits, the history of your health checks, network traffic, volume reads and writes, in bytes and in operations, and a network load balancer's connections, bytes and targets' health. See [Metrics reference](reference/metrics.md).
 
 **Metric queries**  
 One query returns a series of data points per metric for each of up to 20 resources over a time window you choose, billed as one request. See [Query metrics](query-metrics.md).
 
 **Metric listing**  
-A listing returns the metrics your project can query, with each one's units under `INCREASE` and `RATE`, statistics and the resource types it can be queried on, filtered by a name prefix or a resource type. See [List the metrics for a resource type](query-metrics.md#list-the-metrics-for-a-resource-type).
+A listing returns the metrics your project can query, with each one's kind, units, statistics and the resource types it can be queried on, filtered by a name prefix or a resource type. See [List the metrics for a resource type](query-metrics.md#list-the-metrics-for-a-resource-type).
 
 ## Ways to access Observability
 

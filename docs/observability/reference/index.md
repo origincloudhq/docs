@@ -20,7 +20,7 @@ The reference pages list everything Observability exposes, so you can look up an
 Every `origin observability` command with its options. See [`origin observability` commands](cli.md).
 
 **Metrics**  
-Every metric with its resource type, unit, and what `RATE` and `INCREASE` mean for it, plus the REST API's methods: `QueryTimeSeries`, `QueryTopTimeSeries` for a project's busiest resources, and `ListMetricDescriptors`, with their fields, limits, and errors. See [Metrics reference](metrics.md).
+Every metric with its resource type, unit, and what each statistic means for it, plus the REST API's methods: `QueryTimeSeries`, `QueryTopTimeSeries` for a project's busiest resources, and `ListMetricDescriptors`, with their fields, limits, and errors. See [Metrics reference](metrics.md).
 
 ## Related references
 
