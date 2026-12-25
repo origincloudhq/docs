@@ -265,6 +265,16 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `network.vpc_endpoint.create` | Create gateway endpoints | Create a gateway endpoint in a VPC, which gives the subnets of its route tables a private way to a platform service such as object storage. |
 | `network.vpc_endpoint.delete` | Delete gateway endpoints | Delete a gateway endpoint, cutting off its route tables' subnets' private way to the service. |
 
+### `network.private_endpoint`
+
+| Permission | Title | Description |
+|---|---|---|
+| `network.private_endpoint.get` | View private endpoints | View a private endpoint's details, such as its address, its security groups and the resource it belongs to. |
+| `network.private_endpoint.update` | Update private endpoints | Change a private endpoint's security groups and target, which only the platform service that manages the endpoint can do. |
+| `network.private_endpoint.list` | List private endpoints | List a project's private endpoints. |
+| `network.private_endpoint.create` | Create private endpoints | Create a private endpoint in a subnet, behind which a platform service answers, which only a platform service can do. |
+| `network.private_endpoint.delete` | Delete private endpoints | Delete a private endpoint, which only the platform service that manages it can do. |
+
 ### `network.route_table`
 
 | Permission | Title | Description |

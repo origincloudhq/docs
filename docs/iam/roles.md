@@ -97,6 +97,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `kubernetes.node_pool` | `get`, `list`, `create`, `update`, `delete` |
 | `network.acl` | `get`, `list`, `create`, `update`, `delete` |
 | `network.customer_gateway` | `get`, `list`, `create`, `update`, `delete` |
+| `network.private_endpoint` | `get`, `list`, `create`, `update`, `delete` |
 | `network.resolver_policy` | `get`, `list`, `create`, `update`, `set_default`, `delete`, `attach` |
 | `network.floating_ip` | `get`, `list`, `create`, `attach`, `detach`, `delete` |
 | `network.interface` | `get`, `list`, `create`, `delete`, `attach` |
@@ -156,6 +157,7 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `kubernetes.node_pool` | `get`, `list` |
 | `network.acl` | `get`, `list` |
 | `network.customer_gateway` | `get`, `list` |
+| `network.private_endpoint` | `get`, `list` |
 | `network.resolver_policy` | `get`, `list` |
 | `network.floating_ip` | `get`, `list` |
 | `network.interface` | `get`, `list` |
