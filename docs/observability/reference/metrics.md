@@ -67,6 +67,7 @@ The lowest balance collected during the period. `0` means the instance ran out o
 **MAX**  
 The highest balance collected during the period.
 
+
 ## compute.origincloudapis.eu/health_check/healthy_seconds
 
 **Resource type**  
