@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # Built-in roles
@@ -14,7 +14,7 @@ last_reviewed: 2026-12-24
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has thirty-eight built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
+Origin Cloud has forty-one built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
 
 A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own, which you create and change yourself, and bind to members the same way as a built-in role. See [Manage custom roles](custom-roles.md) and [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
@@ -57,6 +57,9 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/observability.log-writer`](#rolesobservabilitylog-writer) | Observability Log Writer | A workload that writes its logs, and nothing else |
 | [`roles/observability.log-viewer`](#rolesobservabilitylog-viewer) | Observability Log Viewer | Reading a project's log groups and their entries |
 | [`roles/observability.log-admin`](#rolesobservabilitylog-admin) | Observability Log Admin | Full control of a project's log groups and their entries |
+| [`roles/database.admin`](#rolesdatabaseadmin) | Database Admin | Full control of a project's databases and their backups, without reading passwords |
+| [`roles/database.developer`](#rolesdatabasedeveloper) | Database Developer | Reading a project's databases and backups, and taking backups |
+| [`roles/database.viewer`](#rolesdatabaseviewer) | Database Viewer | Reading a project's databases and backups |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
 | [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to the organization's billing accounts |
@@ -81,6 +84,8 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `compute.key_pair` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.launch_template` | `get`, `list`, `create`, `update`, `delete` |
 | `compute.placement_group` | `get`, `list`, `create`, `update`, `delete` |
+| `database.backup` | `get`, `list`, `create`, `delete` |
+| `database.database` | `get`, `list`, `create`, `update`, `delete`, `rotate_password`, `fail_over` |
 | `dns.hosted_zone` | `get`, `list`, `create`, `update`, `delete`, `verify` |
 | `dns.record_set` | `get`, `list`, `create`, `update`, `delete` |
 | `dns.vpc_attachment` | `get`, `list`, `create`, `delete` |
@@ -142,6 +147,8 @@ Read-only access: every `get` and `list` permission that Owner holds. A Viewer c
 | `compute.key_pair` | `get`, `list` |
 | `compute.launch_template` | `get`, `list` |
 | `compute.placement_group` | `get`, `list` |
+| `database.backup` | `get`, `list` |
+| `database.database` | `get`, `list` |
 | `dns.hosted_zone` | `get`, `list` |
 | `dns.record_set` | `get`, `list` |
 | `dns.vpc_attachment` | `get`, `list` |
@@ -578,6 +585,45 @@ Full control of a project's logs: creates, views, lists, changes and deletes log
 |---|---|
 | `observability.log_entry` | `create`, `read` |
 | `observability.log_group` | `get`, `list`, `create`, `update`, `delete` |
+
+## roles/database.admin
+
+> **Not yet available.** Managed databases aren't offered yet. The three database roles can be assigned, but grant nothing until they are.
+
+Full control of a project's databases and their backups: creates, reads, lists, changes, restores and deletes databases, replaces a database's password, fails a database over to its standby, and takes and deletes backups. A Database Admin can't read a password, not even one it has just replaced: passwords are in Secret Manager, and reading one needs [`roles/secretmanager.secretAccessor`](#rolessecretmanagersecretaccessor) on the database's secret.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `database.backup` | `get`, `list`, `create`, `delete` |
+| `database.database` | `get`, `list`, `create`, `update`, `delete`, `rotate_password`, `fail_over` |
+
+## roles/database.developer
+
+> **Not yet available.** Managed databases aren't offered yet.
+
+Reads and lists a project's databases and their backups, and takes backups, for example before changing a schema. A Database Developer can't create, restore, change or delete a database, replace its password, fail it over or delete a backup. It can't read a password either: an application or a person that connects needs [`roles/secretmanager.secretAccessor`](#rolessecretmanagersecretaccessor) on the database's secret.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `database.backup` | `get`, `list`, `create` |
+| `database.database` | `get`, `list` |
+
+## roles/database.viewer
+
+> **Not yet available.** Managed databases aren't offered yet.
+
+Reads and lists a project's databases and their backups: a database's engine, size, settings, endpoint, state and health, and the name of the secret with its password. A Database Viewer can't change anything, read a password, or see what is stored in a database.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `database.backup` | `get`, `list` |
+| `database.database` | `get`, `list` |
 
 ## roles/billing.administrator
 

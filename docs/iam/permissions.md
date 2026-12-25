@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 25
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-25
 ---
 
 # Permissions
@@ -596,6 +596,29 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `kubernetes.node_pool.create` | Create node pools | Create node pools in a cluster, each launching instances in the cluster's project. |
 | `kubernetes.node_pool.update` | Update node pools | Change a node pool's node count, which launches or deletes its instances, its nodes' labels and its tags. |
 | `kubernetes.node_pool.delete` | Delete node pools | Delete a node pool and its nodes' instances. |
+
+## Databases (`database`)
+
+### `database.database`
+
+| Permission | Title | Description |
+|---|---|---|
+| `database.database.get` | View databases | View a database's details: its engine, size, settings, endpoint, state and health, and the name of the secret with its password, never the password. |
+| `database.database.list` | List databases | List a project's databases in a region. |
+| `database.database.create` | Create databases | Create databases in a project, empty or restored from a backup. |
+| `database.database.update` | Update databases | Change a database's version, size, settings, tags, deletion protection, the security groups that decide who reaches it, and its backup retention, which deletes scheduled backups when it is shortened. |
+| `database.database.delete` | Delete databases | Delete a database and its storage, for good. |
+| `database.database.rotate_password` | Rotate database passwords | Replace the password of a database's administrator with a new one, without seeing it. |
+| `database.database.fail_over` | Fail over databases | Make a database's standby its primary, which drops its connections once. |
+
+### `database.backup`
+
+| Permission | Title | Description |
+|---|---|---|
+| `database.backup.get` | View database backups | View a backup's details: its state, engine version, size and times. |
+| `database.backup.list` | List database backups | List a database's backups. |
+| `database.backup.create` | Create database backups | Take a backup of a database, which is kept until it is deleted. |
+| `database.backup.delete` | Delete database backups | Delete a backup of a database, for good. |
 
 <!-- END permission catalog -->
 
