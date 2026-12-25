@@ -176,6 +176,7 @@ curl -sS -G \
 
 One query has one statistic, so ask for counters, such as the instance's CPU time, in a query of their own. An instance that isn't a burst instance has an empty series.
 
+
 ## Find the busiest resources in a project
 
 To see which of a project's instances, network interfaces, or volumes are busiest, such as the five instances that used the most CPU time, and the project's total, use the REST API's `QueryTopTimeSeries` method. One query ranks every resource of the metric's kind in the project, however many there are, and counts as one query against the limits.
