@@ -70,6 +70,7 @@ After a shorter pause the allowance is only partly refilled, and the burst ends 
 
 The cap is set when the instance starts. A running instance keeps the cap it started with.
 
+
 ## Capacity
 
 A type in the catalog with `available: true` can still be refused at launch when no machine has room for it. The launch fails with [`INSUFFICIENT_CAPACITY`](../../platform/reference/errors.md#insufficient_capacity), naming the type and what was short. Nothing is created. Retry later or choose a smaller type.
