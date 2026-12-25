@@ -14,7 +14,7 @@ last_reviewed: 2026-12-25
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has forty-six built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
+Origin Cloud has forty-seven built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
 
 A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own, which you create and change yourself, and bind to members the same way as a built-in role. See [Manage custom roles](custom-roles.md) and [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
@@ -58,6 +58,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/observability.log-writer`](#rolesobservabilitylog-writer) | Observability Log Writer | A workload that writes its logs, and nothing else |
 | [`roles/observability.log-viewer`](#rolesobservabilitylog-viewer) | Observability Log Viewer | Reading a project's log groups and their entries |
 | [`roles/observability.log-admin`](#rolesobservabilitylog-admin) | Observability Log Admin | Full control of a project's log groups and their entries |
+| [`roles/observability.log-store-agent`](#rolesobservabilitylog-store-agent) | Observability Log Store Agent | Observability's service agent only: the objects of the bucket Origin Cloud stores log entries in |
 | [`roles/database.admin`](#rolesdatabaseadmin) | Database Admin | Full control of a project's databases and their backups, without reading passwords |
 | [`roles/database.developer`](#rolesdatabasedeveloper) | Database Developer | Reading a project's databases and backups, and taking backups |
 | [`roles/database.viewer`](#rolesdatabaseviewer) | Database Viewer | Reading a project's databases and backups |
@@ -600,6 +601,20 @@ Full control of a project's logs: creates, views, lists, changes and deletes log
 |---|---|
 | `observability.log_entry` | `create`, `read` |
 | `observability.log_group` | `get`, `list`, `create`, `update`, `delete` |
+
+## roles/observability.log-store-agent
+
+> **Not yet available.** Logs aren't offered yet, so nothing is bound this role.
+
+For observability's service agent, `//iam.origincloudapis.eu/serviceAgents/observability`, only, and meant for the bucket in Origin Cloud's own project that log entries are stored in: on a bucket it is bound on, it reads, writes, lists and deletes the objects. It can't see, change or delete the bucket, or set an object's retention or legal hold. You never need to bind it in your organization, and a binding there would only let the agent at your own bucket.
+
+It is bound only with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the buckets: a binding on a whole project or organization is refused with `BAD_REQUEST` on its `resources`, since it would reach every bucket there. A binding of it to anyone but observability's service agent, or an invitation to it, is refused with `BAD_REQUEST`.
+
+**Scope:** named buckets.
+
+| Resource | Actions |
+|---|---|
+| `objectstorage.object` | `read`, `list`, `create`, `delete` |
 
 ## roles/database.admin
 
