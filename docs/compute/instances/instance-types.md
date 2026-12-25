@@ -7,7 +7,7 @@ parent: instances
 nav_order: 20
 tags: [compute, instances]
 related: [instances-launch, instances-change-type]
-last_reviewed: 2026-11-15
+last_reviewed: 2026-12-25
 ---
 
 # Instance types
@@ -39,7 +39,7 @@ Each entry carries these fields:
 |---|---|
 | `instanceType` | The type's id, for example `gp1.core.2`. `origin compute list-instance-types` prints its `name`, `instanceTypes/gp1.core.2`; a launch takes its full name, `//compute.origincloudapis.eu/instanceTypes/gp1.core.2`, as `--instance-type`, and an instance shows it the same way. |
 | `kind` | The hardware family, for example `gp1`. |
-| `cpuAllocationMode` | The middle part of the name, for example `core`. |
+| `cpuAllocationMode` | How the type's vCPUs are allocated. `DEDICATED`: every vCPU is the instance's own, and it can use all of them fully, all the time. `BURST`: the instance is guaranteed a baseline share of each vCPU and uses more while it has CPU credits. |
 | `vcpu` | Number of vCPUs. |
 | `memoryMib` | Memory in MiB. |
 | `storageBandwidthMbit` | The type's storage bandwidth cap in Mbit/s, or `null` for no cap. See [Storage bandwidth](#storage-bandwidth). |
