@@ -60,6 +60,10 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/database.admin`](#rolesdatabaseadmin) | Database Admin | Full control of a project's databases and their backups, without reading passwords |
 | [`roles/database.developer`](#rolesdatabasedeveloper) | Database Developer | Reading a project's databases and backups, and taking backups |
 | [`roles/database.viewer`](#rolesdatabaseviewer) | Database Viewer | Reading a project's databases and backups |
+| [`roles/database.infrastructure-agent`](#rolesdatabaseinfrastructure-agent) | Database Infrastructure Agent | The database service's agent only, on the platform's own project: the instances, volumes, security groups and buckets databases are made of |
+| [`roles/database.node-account-user`](#rolesdatabasenode-account-user) | Database Node Account User | The database service's agent only, narrowed to a database's service account in the platform's own project: acting as it |
+| [`roles/database.endpoint-agent`](#rolesdatabaseendpoint-agent) | Database Endpoint Agent | The database service's agent only: a project's private endpoints, and creating secrets |
+| [`roles/database.admin-secret-agent`](#rolesdatabaseadmin-secret-agent) | Database Admin Secret Agent | The database service's agent only, narrowed to a database's admin secret: adding a version with a new password, without reading any |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
 | [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to the organization's billing accounts |
@@ -624,6 +628,69 @@ Reads and lists a project's databases and their backups: a database's engine, si
 |---|---|
 | `database.backup` | `get`, `list` |
 | `database.database` | `get`, `list` |
+
+## roles/database.infrastructure-agent
+
+> **Not yet available.** Managed databases aren't offered yet, so nothing is bound this role.
+
+For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on the platform's own project that databases run in. You never see a binding of it in your organization. The agent launches, reads, lists, starts, stops and deletes the instances databases run on and attaches their volumes; it manages volumes, security groups, and buckets with their versioning and lifecycle rules; and it reads and lists service accounts. It can't create, act as, get a token of or delete a service account, change an instance's settings or user data, read or write an object, make a bucket public, or grant any role.
+
+A binding of it to anyone but the database service's agent, or an invitation to it, is refused with `BAD_REQUEST`, and so is a binding of it on an organization.
+
+**Scope:** one project.
+
+| Resource | Actions |
+|---|---|
+| `compute.instance` | `get`, `list`, `launch`, `terminate`, `start`, `stop`, `attach`, `detach` |
+| `iam.service_account` | `get`, `list` |
+| `network.security_group` | `get`, `list`, `create`, `update`, `delete` |
+| `objectstorage.bucket` | `get`, `list`, `create`, `delete`, `get_versioning`, `set_versioning`, `get_lifecycle`, `set_lifecycle` |
+| `pvs.snapshot` | `get` |
+| `pvs.volume` | `get`, `list`, `create`, `update`, `delete` |
+
+## roles/database.node-account-user
+
+> **Not yet available.** Managed databases aren't offered yet, so nothing is bound this role.
+
+For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on the service account of one database in the platform's own project: it launches instances that run as that account. It can't delete the account, or get its tokens, keys or HMAC keys.
+
+It is bound only with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the databases' service accounts: a binding on a whole project or organization is refused with `BAD_REQUEST` on its `resources`. A binding of it to anyone but the database service's agent, or an invitation to it, is refused with `BAD_REQUEST`.
+
+**Scope:** named service accounts.
+
+| Resource | Actions |
+|---|---|
+| `iam.service_account` | `act_as` |
+
+## roles/database.endpoint-agent
+
+> **Not yet available.** Managed databases aren't offered yet, so nothing is bound this role.
+
+For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, in a project with databases: it reads, lists, creates, changes and deletes private endpoints, the addresses in your subnets that databases are reached at, and creates secrets, for the databases' passwords. It can't read, change or delete a secret, change any other network resource, or grant any role.
+
+A binding of it to anyone but the database service's agent, or an invitation to it, is refused with `BAD_REQUEST`, and so is a binding of it on an organization: it is bound only on a project, so the agent never reaches a project without databases.
+
+**Scope:** one project.
+
+| Resource | Actions |
+|---|---|
+| `network.private_endpoint` | `get`, `list`, `create`, `update`, `delete` |
+| `secretmanager.secret` | `create` |
+
+## roles/database.admin-secret-agent
+
+> **Not yet available.** Managed databases aren't offered yet, so nothing is bound this role.
+
+For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on the secret that holds a database's administrator password: it adds a version with a new password, and sees the secret and which versions it has. It can't read a password, not even one it added, and can't change or delete the secret, or disable or destroy a version.
+
+It is bound only with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the databases' secrets: a binding on a whole project or organization is refused with `BAD_REQUEST` on its `resources`, since it would reach every secret there, your own included. A binding of it to anyone but the database service's agent, or an invitation to it, is refused with `BAD_REQUEST`.
+
+**Scope:** named secrets.
+
+| Resource | Actions |
+|---|---|
+| `secretmanager.secret` | `get` |
+| `secretmanager.secret_version` | `get`, `list`, `add` |
 
 ## roles/billing.administrator
 
