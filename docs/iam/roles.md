@@ -14,7 +14,7 @@ last_reviewed: 2026-12-25
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has forty-one built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
+Origin Cloud has forty-six built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
 
 A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own, which you create and change yourself, and bind to members the same way as a built-in role. See [Manage custom roles](custom-roles.md) and [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
@@ -42,6 +42,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/kms.secret-keys-agent`](#roleskmssecret-keys-agent) | KMS Secret Keys Agent | Secret Manager's service agent: each project's default Secret Manager key and the data keys of secret versions |
 | [`roles/kms.vpn-keys-agent`](#roleskmsvpn-keys-agent) | KMS VPN Keys Agent | Network's service agent: each project's VPN keys key and the data keys of VPN connections' key material |
 | [`roles/kms.objectstorage-keys-agent`](#roleskmsobjectstorage-keys-agent) | KMS Object Storage Keys Agent | Object storage's service agent: each project's object-storage key and the data keys of buckets |
+| [`roles/kms.log-keys-agent`](#roleskmslog-keys-agent) | KMS Log Keys Agent | Observability's service agent only: each project's logs key and the data keys of log groups |
 | [`roles/secretmanager.admin`](#rolessecretmanageradmin) | Secret Manager Admin | Full control of a project's secrets, including reading their values and deleting them for good |
 | [`roles/secretmanager.editor`](#rolessecretmanagereditor) | Secret Manager Editor | Managing a project's secrets and versions, without reading their values |
 | [`roles/secretmanager.secretAccessor`](#rolessecretmanagersecretaccessor) | Secret Manager Secret Accessor | A workload that reads its secrets' values, and nothing else |
@@ -403,6 +404,16 @@ For the platform's service that keeps your VPN connections' keys. Every organiza
 ## roles/kms.objectstorage-keys-agent
 
 For the platform's service that will encrypt your buckets' objects. Every organization binds it org-wide to object storage's service agent, `//iam.origincloudapis.eu/serviceAgents/objectstorage`; see [Service agents](service-agents.md). It creates a key, reads it, enables it, undeletes it, generates data keys with it, decrypts those data keys and retires an encryption context on it, and nothing else: it can't list, rotate or delete a key, encrypt with one, nor touch its grants. Object storage uses it to create each project's object-storage key in a region, generate a data key for each bucket with it, and retire a deleted bucket's encryption context; once object encryption is available, also to decrypt that data key to encrypt and decrypt the bucket's objects. Retiring an encryption context makes any ciphertext made under it unopenable for good; see [Retired encryption contexts](../kms/reference/index.md#retired-encryption-contexts). The KMS lets a service agent read, use and change only the keys the platform manages for your projects, and refuses it on your own keys.
+
+**Scope:** org-wide or one project.
+
+| Resource | Actions |
+|---|---|
+| `kms.key` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `decrypt`, `retire_context` |
+
+## roles/kms.log-keys-agent
+
+For the platform's service that will encrypt your log entries, which aren't available yet. Every organization binds it org-wide to observability's service agent, `//iam.origincloudapis.eu/serviceAgents/observability`, and it can be bound to no one else: a binding to a user, a service account or another service agent, or an invitation to it, is refused with `BAD_REQUEST`; see [Service agents](service-agents.md). It creates a key, reads it, enables it, undeletes it, generates data keys with it, decrypts those data keys and retires an encryption context on it, and nothing else: it can't list, rotate or delete a key, encrypt with one, nor touch its grants. Observability will use it to create each project's logs key in a region, generate a data key for each log group with it, decrypt that data key to encrypt and decrypt the log group's entries, and retire a deleted log group's encryption context. Retiring an encryption context makes any ciphertext made under it unopenable for good; see [Retired encryption contexts](../kms/reference/index.md#retired-encryption-contexts). The KMS lets a service agent read, use and change only the keys the platform manages for your projects, and refuses it on your own keys.
 
 **Scope:** org-wide or one project.
 

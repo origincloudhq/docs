@@ -101,8 +101,9 @@ Every response of an operation on data names the key version it used in `keyVers
 | `roles/kms.secret-keys-agent` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `decrypt` | Secret Manager's service agent, on the keys the platform manages |
 | `roles/kms.vpn-keys-agent` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `decrypt`, `retire_context` | Network's service agent, on the keys the platform manages |
 | `roles/kms.objectstorage-keys-agent` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `decrypt`, `retire_context` | Object storage's service agent, on the keys the platform manages |
+| `roles/kms.log-keys-agent` | `get`, `create`, `update`, `undelete`, `generate_data_key`, `decrypt`, `retire_context` | Observability's service agent only, on the keys the platform manages |
 
-The permissions are `kms.key.<action>` and `kms.grant.<action>`. Owner holds `kms.key.retire_context` too, so an owner can bind `roles/kms.volume-keys-agent`, `roles/kms.vpn-keys-agent` or `roles/kms.objectstorage-keys-agent` again, but the KMS refuses a retire from anyone but a platform service agent. See [Built-in roles](../../iam/roles.md) and [Assign roles](../../iam/assign-roles.md).
+The permissions are `kms.key.<action>` and `kms.grant.<action>`. Owner holds `kms.key.retire_context` too, so an owner can bind `roles/kms.volume-keys-agent`, `roles/kms.vpn-keys-agent`, `roles/kms.objectstorage-keys-agent` or `roles/kms.log-keys-agent` again, but the KMS refuses a retire from anyone but a platform service agent. See [Built-in roles](../../iam/roles.md) and [Assign roles](../../iam/assign-roles.md).
 
 ## Retired encryption contexts
 
