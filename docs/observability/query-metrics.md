@@ -6,12 +6,12 @@ page_type: task
 parent: home
 nav_order: 20
 tags: [observability, metrics, cli, api]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # Query metrics
 
-Get a series of data points for compute instances, health checks, volumes, network interfaces, network load balancers, and buckets with the `origin observability query-time-series` command or the REST API's `QueryTimeSeries` method. The command queries one resource at a time; one REST query reads up to 20 resources, such as an instance together with its volumes and network interfaces. You choose the metrics, the time window, the length of each period, and whether each data point is a per-second rate or a total increase. The limits are in the [Metrics reference](reference/metrics.md#limits).
+Get a series of data points for compute instances, health checks, volumes, network interfaces, network load balancers, and buckets with the `origin observability query-time-series` command or the REST API's `QueryTimeSeries` method. The command queries one resource at a time; one REST query reads up to 20 resources, such as an instance together with its volumes and network interfaces. You choose the metrics, the time window, the length of each period, and whether each data point is a counter's per-second rate or total increase, or a gauge's mean, lowest or highest value. The limits are in the [Metrics reference](reference/metrics.md#limits).
 
 ## Before you begin
 
@@ -25,12 +25,12 @@ The query returns one series for each resource and each metric that applies to i
 
 - Make the window at least one period long. A window shorter than the period has no data point, and the query is refused with `INVALID_ARGUMENT` on `period`.
 - Make the window a multiple of the period. Otherwise its last, partial period has no data point: the last data point ends at or before the end of the window, never after it. For example, 10:00 to 10:14 at a 300-second period returns data points ending at 10:05 and 10:10.
-- Use a period of at least 60 seconds. The platform collects a value every 30 seconds, so a period of 60 seconds or more holds at least two collected values, and a shorter one often holds none and has no data point. Any period loses nothing: a data point's `INCREASE` is the counter's exact change from the last value collected at or before the start of its period to the last one collected at or before its end, and its `RATE` is that change divided by the period's seconds. Every increase between two collected values lands in exactly one period, so the data points of consecutive periods add up to the increase over the whole window, at any period. A period in which no value was collected has no data point. A metric collected less often has a longer minimum: a bucket's `stored_byte_seconds` is collected every 5 minutes and needs a period of at least 600 seconds, since a shorter one has periods without a data point and data points that hold more than their period's stored data. A query with a shorter period than a metric it asks for needs is refused with `INVALID_ARGUMENT` on `period`, naming the metric and its minimum.
+- Use a period of at least 60 seconds. The platform collects a value every 30 seconds, so a period of 60 seconds or more holds at least two collected values, and a shorter one often holds none and has no data point. For a counter, any period loses nothing: a data point's `INCREASE` is the counter's exact change from the last value collected at or before the start of its period to the last one collected at or before its end, and its `RATE` is that change divided by the period's seconds. Every increase between two collected values lands in exactly one period, so the data points of consecutive periods add up to the increase over the whole window, at any period. A period in which no value was collected has no data point. A metric collected less often has a longer minimum: a bucket's `stored_byte_seconds` is collected every 5 minutes and needs a period of at least 600 seconds, since a shorter one has periods without a data point and data points that hold more than their period's stored data. A query with a shorter period than a metric it asks for needs is refused with `INVALID_ARGUMENT` on `period`, naming the metric and its minimum.
 - Keep the total number of data points, across all series in the query, at or below 11,000. For example, one series over 7 days at a 300-second period is 2,016 data points, so a query of five series over that window is 10,080. A metric that doesn't apply to a resource adds no series for it and costs nothing. A query over the limit is refused with `400 INVALID_ARGUMENT`, naming its data points and the limit, and fails the same way whenever it's sent: use a longer period, a shorter window, or fewer metrics or resources.
 - Keep the values the query reads at or below 1,000,000. Each series reads every value collected in its window and the minute before it: the window's length divided by 30 seconds, plus three, whatever the period. For example, one series over 30 days reads 86,403 values, so a query can read about 11 series over 30 days, such as a load balancer's listener with its target group, or an instance's CPU with its network interfaces' traffic. One series over the 90 days the metrics are kept reads 259,203 values, so three series fit, and four are over the limit even at a period of a day. A query over the limit is refused with `400 INVALID_ARGUMENT`, naming the values it reads and the limit: use a shorter window, or fewer metrics or resources.
 - Start the window at a multiple of the period (for example, a full hour) so data points line up with clock times.
 
-A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. Pick the metric names for the resources' types: an instance has `compute.origincloudapis.eu/instance/cpu_seconds`; a health check has two metrics, a volume four, a network interface two and a bucket four. To get them from the API, see [List the metrics for a resource type](#list-the-metrics-for-a-resource-type); each is described in the [Metrics reference](reference/metrics.md). Each metric is answered for the resources of a type it applies to and left out for the others, so one query can mix types. A metric that applies to none of the resources is refused with `INVALID_ARGUMENT`, naming the metric.
+A metric's name is `{service host}/{resource type}/{measure}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric measures. Pick the metric names for the resources' types: an instance has `compute.origincloudapis.eu/instance/cpu_seconds`, and a burst instance also `compute.origincloudapis.eu/instance/cpu_credit_balance`; a health check has two metrics, a volume four, a network interface two and a bucket four. To get them from the API, see [List the metrics for a resource type](#list-the-metrics-for-a-resource-type); each is described in the [Metrics reference](reference/metrics.md). Each metric is answered for the resources of a type it applies to and left out for the others, so one query can mix types. A metric that applies to none of the resources is refused with `INVALID_ARGUMENT`, naming the metric.
 
 ## List the metrics for a resource type
 
@@ -47,7 +47,7 @@ Ask the API which metrics a resource type can be queried on, instead of copying 
 
    To list a service's metrics instead, pass the start of their names in `prefix`, such as `prefix=pvs.origincloudapis.eu/`. Leave both out to list every metric.
 
-2. Check the response. Each entry's `name` is what a query's `metrics` takes, and its `statistics` the values a query's `statistic` accepts for it. Its `unit` is what an `INCREASE` of it is in, and its `rateUnit` what a `RATE` is in.
+2. Check the response. Each entry's `name` is what a query's `metrics` takes, and its `statistics` the values a query's `statistic` accepts for it. Its `unit` is what its values are in under every statistic but `RATE`, and its `rateUnit` what a `RATE` is in, empty for a gauge.
 
    Example output (illustrative):
 
@@ -158,6 +158,24 @@ For one query over several resources, such as an instance together with its volu
 
 If you lack `observability.metric.get` on any of the resources, the whole query is refused with `PERMISSION_DENIED`, naming the first such resource; no query answers only part of its resources. If the request fails, look up its HTTP status and `error.status` in [REST errors](reference/metrics.md#rest-errors). A `429` with the code [`RATE_LIMITED`](../platform/reference/errors.md#rate_limited) means your organization is running more queries than it may, 60 a minute or 4 at once: wait the delay the error gives, in its `Retry-After` header, then send the same query again. Every field is described in [REST request fields](reference/metrics.md#rest-request-fields).
 
+## Query a burst instance's CPU credit balance
+
+The CPU credit balance is a gauge, so query it with `MEAN`, `MIN` or `MAX`. The `origin observability query-time-series` command reads counters only: use the REST API. This example asks for the lowest balance in each 5-minute period of an hour. A value of `0` means the instance ran out of credits in that period and was held to its baseline:
+
+```sh
+curl -sS -G \
+  "https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query" \
+  -H "$(origin id token --as-header --raw)" \
+  --data-urlencode "resources=//compute.origincloudapis.eu/projects/<project-id>/zones/eu-central1-az1/instances/<instance-id>" \
+  --data-urlencode "metrics=compute.origincloudapis.eu/instance/cpu_credit_balance" \
+  --data-urlencode "startTime=2026-12-20T10:00:00Z" \
+  --data-urlencode "endTime=2026-12-20T11:00:00Z" \
+  --data-urlencode "period=300s" \
+  --data-urlencode "statistic=MIN"
+```
+
+One query has one statistic, so ask for counters, such as the instance's CPU time, in a query of their own. An instance that isn't a burst instance has an empty series.
+
 ## Find the busiest resources in a project
 
 To see which of a project's instances, network interfaces, or volumes are busiest, such as the five instances that used the most CPU time, and the project's total, use the REST API's `QueryTopTimeSeries` method. One query ranks every resource of the metric's kind in the project, however many there are, and counts as one query against the limits.
@@ -178,7 +196,7 @@ To see which of a project's instances, network interfaces, or volumes are busies
 
    `limit` is 1 to 10, and 5 when you leave it out. The query's data points are counted for each ranked resource and for the total, `limit` + 1 series: here 4 × 12 = 48.
 
-2. Check the response. `ranked` lists the busiest resources, highest first, each with its series and its `windowValue`: the metric over the whole window, which they're ranked by. Under `RATE` it's the average per-second increase over the window, and under `INCREASE` the total increase. `total` is the sum over all of the project's resources of that kind, not only the ranked ones, and names the project as its `resource`.
+2. Check the response. `ranked` lists the busiest resources, highest first, each with its series and its `windowValue`: the metric over the whole window, which they're ranked by. Under `RATE` it's the average per-second increase over the window, and under `INCREASE` the total increase. A gauge is ranked by the statistic you ask for over the window. `total` is the sum over all of the project's resources of that kind, not only the ranked ones, and names the project as its `resource`.
 
    Example output (illustrative, shortened to one ranked resource and two points per series):
 
@@ -235,12 +253,12 @@ The answer is still one series per resource and metric, summed over the labels y
 
 ## Empty series and billing
 
-A series with no data points means the platform has no values for that resource and metric in the window. Common reasons are an instance that was stopped (a stopped instance's health checks have no data points either), a volume or network interface that wasn't attached to a running instance, or a window older than the 90 days the platform keeps metrics.
+A series with no data points means the platform has no values for that resource and metric in the window. Common reasons are a CPU credit balance asked of an instance that isn't a burst instance, an instance that was stopped (a stopped instance's health checks have no data points either), a volume or network interface that wasn't attached to a running instance, or a window older than the 90 days the platform keeps metrics.
 
 > **Note:** Each successful query is billed as one request, however many resources, metrics, or data points it returns, and counts as one query against the per-minute and concurrency limits. A rejected query isn't billed. See [observability_api_request](../pricing/reference/price-list-api.md#observability_api_request).
 
 ## Related
 
 - [Metrics reference](reference/metrics.md) – every metric, field, limit, and error.
-- [What is Origin Cloud Observability?](index.md) – how counters, `RATE`, and `INCREASE` work.
+- [What is Origin Cloud Observability?](index.md) – how counters, gauges, and statistics work.
 - [Use the REST APIs](../platform/access/api.md) – authenticating against the API.

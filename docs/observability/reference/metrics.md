@@ -7,18 +7,22 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [reference, observability, metrics, api, errors]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-25
 ---
 
 # Metrics reference
 
-The platform provides the metrics below, listed by resource type. Every metric is a counter. The platform reads an instance's counters every 30 seconds while the instance runs; a bucket's counters are collected as described in [Object Storage bucket metrics](#object-storage-bucket-metrics). A metric can be queried only on the resource types listed for it; any other is refused with `INVALID_ARGUMENT`. To query them, see [Query metrics](../query-metrics.md); to list them from the API, see [List metric descriptors](#list-metric-descriptors); for how counters and statistics work, see [What is Origin Cloud Observability?](../index.md).
+The platform provides the metrics below, listed by resource type. A metric is a counter unless its section says it's a gauge. The platform collects an instance's metrics every 30 seconds while the instance runs; a bucket's counters are collected as described in [Object Storage bucket metrics](#object-storage-bucket-metrics). A metric can be queried only on the resource types listed for it; any other is refused with `INVALID_ARGUMENT`. To query them, see [Query metrics](../query-metrics.md); to list them from the API, see [List metric descriptors](#list-metric-descriptors); for how counters, gauges, and statistics work, see [What is Origin Cloud Observability?](../index.md).
 
-A metric's name is `{service host}/{resource type}/{counter}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric counts. Each section below is headed by a metric's name, which is what a query's `metrics` takes and what each series' `metric` returns.
+A metric's name is `{service host}/{resource type}/{measure}`, such as `network.origincloudapis.eu/network_load_balancer/new_connections`: the host of the service that owns the resource the metric describes, that resource's type in snake_case, and what the metric measures. Each section below is headed by a metric's name, which is what a query's `metrics` takes and what each series' `metric` returns.
 
 All counters start again from zero when an instance is stopped and started. `RATE` and `INCREASE` account for such a restart: a counter that drops started again from zero, so its new value counts in full, and a data point never turns negative. `INCREASE` is the counter's exact change over the period, from the last value collected at or before the period's start to the last one collected at or before its end, never extrapolated, so a counter of whole bytes, connections or requests has a whole-number `INCREASE`. A series that starts within the window starts from its first collected value, which isn't counted: it holds what was counted before the series existed. `RATE` is the `INCREASE` divided by the period's seconds.
 
-Each metric lists two units. **Unit** is the counter's, which an `INCREASE` is in. **Unit under RATE** is what a `RATE` is in: a count per second, such as `bytes/s`, or for a counter of seconds or byte-seconds what its rate measures, such as `vcpus`. Each series a query returns names the one for the statistic it asked in its `unit`.
+A gauge is a level, read with `MEAN`, `MIN` or `MAX`: the mean, the lowest, or the highest of the values collected after the period's start and up to its end. A period in which no value was collected has no data point.
+
+A query's statistic must be one that every metric in it answers. `RATE` or `INCREASE` on a gauge, and `MEAN`, `MIN` or `MAX` on a counter, is refused with `INVALID_ARGUMENT` on `statistic`, naming the metric.
+
+Each counter lists two units. **Unit** is the counter's own, which an `INCREASE` is in. **Unit under RATE** is what a `RATE` is in: a count per second, such as `bytes/s`, or for a counter of seconds or byte-seconds what its rate measures, such as `vcpus`. A gauge has one unit, whatever the statistic. Each series a query returns names the one for the statistic it asked in its `unit`.
 
 ## compute.origincloudapis.eu/instance/cpu_seconds
 
@@ -39,6 +43,29 @@ The average number of busy vCPUs during the period, in CPU seconds per second. `
 
 **INCREASE**  
 The CPU seconds the instance consumed during the period.
+
+## compute.origincloudapis.eu/instance/cpu_credit_balance
+
+**Kind**  
+Gauge
+
+**Resource type**  
+Compute instance. Only burst instances have values.
+
+**Unit**  
+`credits`
+
+**Measures**  
+The CPU credits the instance holds. One credit is one vCPU used fully for one minute. At `0` the instance is held to its baseline until it has earned credits again.
+
+**MEAN**  
+The average balance during the period.
+
+**MIN**  
+The lowest balance collected during the period. `0` means the instance ran out of credits.
+
+**MAX**  
+The highest balance collected during the period.
 
 ## compute.origincloudapis.eu/health_check/healthy_seconds
 
@@ -463,8 +490,8 @@ The byte-seconds stored during the period. Divide by 2^30 and by the period's le
 | `metrics` | string, repeated | yes | One or more metric names from this page. Each is answered for every resource of a type it's listed for, and left out for the others; a metric listed for none of the resources' types is refused. Repeat the parameter for several. |
 | `startTime` | RFC 3339 timestamp | yes | Start of the time window. The first data point covers the first period after `startTime` and ends one `period` after it; no data point covers time before `startTime`. Fractions of a second are ignored. |
 | `endTime` | RFC 3339 timestamp | yes | End of the time window. Must not be earlier than `startTime`. The last data point ends at or before `endTime`: a window that isn't a multiple of `period` has no data point for its last, partial period. |
-| `period` | duration, such as `300s` | yes | Length of each period and spacing of the data points, in whole seconds, at least `1s` and not longer than the window from `startTime` to `endTime`; a longer one is refused with `INVALID_ARGUMENT` on `period`. Use at least `60s`, because each data point needs two values collected 30 seconds apart. `objectstorage.origincloudapis.eu/bucket/stored_byte_seconds` is collected every 5 minutes and needs at least `600s`: a shorter period is refused with `INVALID_ARGUMENT` on `period` when the query asks for it. |
-| `statistic` | `RATE` or `INCREASE` | yes | `RATE` (average per-second increase over the period) or `INCREASE` (total increase over the period). |
+| `period` | duration, such as `300s` | yes | Length of each period and spacing of the data points, in whole seconds, at least `1s` and not longer than the window from `startTime` to `endTime`; a longer one is refused with `INVALID_ARGUMENT` on `period`. Use at least `60s`, because values are collected 30 seconds apart. `objectstorage.origincloudapis.eu/bucket/stored_byte_seconds` is collected every 5 minutes and needs at least `600s`: a shorter period is refused with `INVALID_ARGUMENT` on `period` when the query asks for it. |
+| `statistic` | `RATE`, `INCREASE`, `MEAN`, `MIN` or `MAX` | yes | For counters, `RATE` (average per-second increase over the period) or `INCREASE` (total increase over the period). For gauges, `MEAN`, `MIN` or `MAX` (mean, lowest or highest value collected in the period). Every metric in `metrics` must answer it; otherwise the query is refused with `INVALID_ARGUMENT` on `statistic`, naming the metric. |
 | `labelFilters` | string, repeated | no | Label values to select, each `<label>=<value>`, such as `network=internet`. Only the series carrying every one of them are read; each series returned is still the sum over the labels not selected. The label must be one that every metric in `metrics` has, as listed under its **Labels** on this page, given once, with one of the values listed there. Only bucket metrics have labels: `operation_class` and `status_class` on `objectstorage.origincloudapis.eu/bucket/requests`, `network` on `objectstorage.origincloudapis.eu/bucket/received_bytes` and `objectstorage.origincloudapis.eu/bucket/sent_bytes`. Anything else is refused with `INVALID_ARGUMENT` on `labelFilters`, naming the label and the metric. Repeat the parameter for several labels. |
 
 A resource in `resources` can also be a network load balancer's resource, each in a region:
@@ -486,10 +513,10 @@ The response holds `timeSeries`: one series for each resource in `resources` and
 |---|---|---|
 | `timeSeries.metric` | string | The metric name, as requested. |
 | `timeSeries.resource` | string | The resource's full name, as requested. |
-| `timeSeries.unit` | string | The unit the series' values are in, which follows `statistic`. For `INCREASE`, the counter's unit, the metric's **Unit** on this page: `seconds`, `bytes`, `operations`, `connections`, `requests`, or `byte_seconds`. For `RATE`, the metric's **Unit under RATE**: `bytes/s`, `operations/s`, `connections/s`, `requests/s`, `bytes`, `vcpus`, `connections`, `targets`, or `ratio`. |
+| `timeSeries.unit` | string | The unit the series' values are in, which follows `statistic`. For `INCREASE`, the counter's unit, the metric's **Unit** on this page: `seconds`, `bytes`, `operations`, `connections`, `requests`, or `byte_seconds`. For `RATE`, the metric's **Unit under RATE**: `bytes/s`, `operations/s`, `connections/s`, `requests/s`, `bytes`, `vcpus`, `connections`, `targets`, or `ratio`. For `MEAN`, `MIN` and `MAX`, the gauge's **Unit**: `credits`. |
 | `timeSeries.points` | list | The data points in time order. Empty when the platform has no values for the window. |
 | `timeSeries.points.endTime` | RFC 3339 timestamp | End of the period the data point covers. |
-| `timeSeries.points.value` | number | The `RATE` or `INCREASE` for that period, in the series' `unit`. |
+| `timeSeries.points.value` | number | The statistic for that period, in the series' `unit`. |
 
 ## Limits
 
@@ -510,7 +537,7 @@ A REST error is a JSON body `{"error": {...}}` with the HTTP status, its `status
 
 | HTTP status | `status` | Cause | What to do |
 |---|---|---|---|
-| 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page or isn't listed for any of the resources' types; in `resources`, a name that isn't a resource this page lists metrics for, one of another project than the path's, one given twice, or more than 20; an `endTime` before `startTime`, a `period` that isn't whole seconds or is longer than the window from `startTime` to `endTime`; in `labelFilters`, an entry without `=`, a label given twice, or a label or value not listed for every metric in `metrics`. | Correct the field the error names. |
+| 400 | `INVALID_ARGUMENT` | A field is missing or invalid: a name in `metrics` that isn't on this page or isn't listed for any of the resources' types; in `resources`, a name that isn't a resource this page lists metrics for, one of another project than the path's, one given twice, or more than 20; an `endTime` before `startTime`, a `period` that isn't whole seconds or is longer than the window from `startTime` to `endTime`; in `labelFilters`, an entry without `=`, a label given twice, or a label or value not listed for every metric in `metrics`; a `statistic` that a metric in `metrics` doesn't answer. | Correct the field the error names. |
 | 400 | `INVALID_ARGUMENT` | The query asks for more than 11,000 data points. The message gives the query's data points and the limit, such as `the query asks for 12,960 points, at most 11,000 are allowed`. | Use a longer period, a shorter window, or fewer metrics or resources. Sending the same query again fails the same way. |
 | 400 | `INVALID_ARGUMENT` | The query reads more than 1,000,000 collected values. The message gives the values it reads and the limit, such as `the query reads 1,036,812 collected values, at most 1,000,000 are allowed`. | Use a shorter window, or fewer metrics or resources. A longer period reads as many values. Sending the same query again fails the same way. |
 | 401 | `UNAUTHENTICATED` | No access token, or an expired or invalid one. | Get a new token. See [Use the REST APIs](../../platform/access/api.md#authenticate). |
@@ -523,7 +550,7 @@ A query that fails isn't billed.
 
 ## Query top time series
 
-`QueryTopTimeSeries` is `GET https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:queryTop`, with its fields as query parameters. It ranks the project's resources of one kind by a metric's increase over the window, and returns the busiest with their series and the project's total. It needs the permission `observability.metric.get` on the project; the built-in Owner and Viewer roles include it. For an example, see [Find the busiest resources in a project](../query-metrics.md#find-the-busiest-resources-in-a-project).
+`QueryTopTimeSeries` is `GET https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:queryTop`, with its fields as query parameters. It ranks the project's resources of one kind by a metric over the window, a counter by its increase and a gauge by the statistic asked, and returns the busiest with their series and the project's total. It needs the permission `observability.metric.get` on the project; the built-in Owner and Viewer roles include it. For an example, see [Find the busiest resources in a project](../query-metrics.md#find-the-busiest-resources-in-a-project).
 
 ### Request fields
 
@@ -533,7 +560,7 @@ A query that fails isn't billed.
 | `startTime` | RFC 3339 timestamp | yes | As in [REST request fields](#rest-request-fields). |
 | `endTime` | RFC 3339 timestamp | yes | As in [REST request fields](#rest-request-fields). The resources are ranked by their values up to it. |
 | `period` | duration, such as `300s` | yes | As in [REST request fields](#rest-request-fields). |
-| `statistic` | `RATE` or `INCREASE` | yes | How each data point and each `windowValue` is computed. |
+| `statistic` | `RATE`, `INCREASE`, `MEAN`, `MIN` or `MAX` | yes | How each data point and each `windowValue` is computed. As in [REST request fields](#rest-request-fields), the metric must answer it. |
 | `limit` | integer | no | How many resources to return, 1 to 10. `0` or leaving it out returns up to 5. |
 
 ### Response fields
@@ -542,7 +569,7 @@ A query that fails isn't billed.
 |---|---|---|
 | `ranked` | list | The busiest resources, at most `limit`, highest `windowValue` first. Empty when none of the project's resources of the metric's kind has values in the window. |
 | `ranked.series` | object | The resource's series, with the fields of `timeSeries` in [REST response fields](#rest-response-fields). Its `resource` is the resource's full name. |
-| `ranked.windowValue` | number | The metric over the whole window: the average per-second increase under `RATE`, the total increase under `INCREASE`. |
+| `ranked.windowValue` | number | The metric over the whole window: the average per-second increase under `RATE`, the total increase under `INCREASE`, and the mean, lowest or highest value collected under `MEAN`, `MIN` or `MAX`. |
 | `total` | object | The sum over all of the project's resources of the metric's kind, with the fields of `timeSeries`. Its `resource` is the project's full name, `//resourcemanager.origincloudapis.eu/projects/<project-id>`. No points when none of them has values in the window. |
 
 Only values that name their resource by its full name are read: values collected before the platform named resources that way aren't ranked or summed.
@@ -555,7 +582,7 @@ A top query counts against the [Limits](#limits) as one query. Its data points a
 
 | HTTP status | `status` | Cause | What to do |
 |---|---|---|---|
-| 400 | `INVALID_ARGUMENT` | `metric` is missing, isn't on this page, or isn't a compute instance's, network interface's, or volume's metric; `limit` is outside 0 to 10; the window or `period` is invalid as for `QueryTimeSeries`; or the query asks for more than 11,000 data points. | Correct the field the error names, or use a longer period, a shorter window, or a lower `limit`. |
+| 400 | `INVALID_ARGUMENT` | `metric` is missing, isn't on this page, or isn't a compute instance's, network interface's, or volume's metric; `metric` doesn't answer `statistic`; `limit` is outside 0 to 10; the window or `period` is invalid as for `QueryTimeSeries`; or the query asks for more than 11,000 data points. | Correct the field the error names, or use a longer period, a shorter window, or a lower `limit`. |
 | 401 | `UNAUTHENTICATED` | No access token, or an expired or invalid one. | Get a new token. See [Use the REST APIs](../../platform/access/api.md#authenticate). |
 | 403 | `PERMISSION_DENIED` | You don't have `observability.metric.get` on the project. Having it on some of its resources isn't enough. | Ask for a role on the project that includes it, such as Viewer. See [Roles](../../iam/roles.md). |
 | 404 | `NOT_FOUND` | The project of the path doesn't exist. | Correct the project ID. |
@@ -587,12 +614,12 @@ The response holds `metricDescriptors`, one per metric, and `nextPageToken`.
 |---|---|---|
 | `metricDescriptors.name` | string | The metric's name, as a query's `metrics` takes it. |
 | `metricDescriptors.displayName` | string | A short name for the metric, such as `CPU time`. |
-| `metricDescriptors.description` | string | What the metric counts, and how to read it. |
-| `metricDescriptors.unit` | string | Unit of the counter, which an `INCREASE` is in: `seconds`, `bytes`, `operations`, `connections`, `requests`, or `byte_seconds`. |
-| `metricDescriptors.rateUnit` | string | The unit a `RATE` is in: `bytes/s`, `operations/s`, `connections/s` or `requests/s` for a count per second; `bytes` for the average bytes stored; `vcpus` for the average busy vCPUs; `connections` for the average connections open at once; `targets` for the average healthy or unhealthy targets; `ratio` for a share of the period, from `0` to `1`. A series queried with `RATE` returns it as its `unit`. |
-| `metricDescriptors.kind` | string | How the values behave over time. `COUNTER` for every metric today. |
+| `metricDescriptors.description` | string | What the metric measures, and how to read it. |
+| `metricDescriptors.unit` | string | Unit of the metric's values, which every statistic but `RATE` is in: `seconds`, `bytes`, `operations`, `connections`, `requests`, or `byte_seconds` for a counter, `credits` for a gauge. |
+| `metricDescriptors.rateUnit` | string | The unit a `RATE` is in: `bytes/s`, `operations/s`, `connections/s` or `requests/s` for a count per second; `bytes` for the average bytes stored; `vcpus` for the average busy vCPUs; `connections` for the average connections open at once; `targets` for the average healthy or unhealthy targets; `ratio` for a share of the period, from `0` to `1`. A series queried with `RATE` returns it as its `unit`. Empty for a gauge, which has no rate. |
+| `metricDescriptors.kind` | string | How the values behave over time. `COUNTER` for a running total, `GAUGE` for a level that rises and falls. |
 | `metricDescriptors.resourceTypes` | list of strings | The resource types the metric can be queried on. |
-| `metricDescriptors.statistics` | list of strings | The values a query's `statistic` accepts for the metric: `RATE` and `INCREASE`. |
+| `metricDescriptors.statistics` | list of strings | The values a query's `statistic` accepts for the metric: `RATE` and `INCREASE` for a counter, `MEAN`, `MIN` and `MAX` for a gauge. |
 | `metricDescriptors.billedPerSample` | boolean | Whether each collected value is billed as an ingested sample. `false` when the values are included in the resource's own price. |
 | `nextPageToken` | string | The token of the next page. Empty on the last page. |
 
