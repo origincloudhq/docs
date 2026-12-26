@@ -7,7 +7,7 @@ parent: placement-groups
 nav_order: 10
 tags: [compute, placement-groups, api]
 related: [placement-groups]
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-26
 ---
 
 # Create and manage placement groups
@@ -34,6 +34,8 @@ Create a placement group in the zone where its instances will run. A group is ma
        "tags": {"origin:name": "web"}
      }'
    ```
+
+   `SPREAD_HOSTS` keeps the group's instances on different hosts wherever one has room. See [When instances of a group share a host](launch.md#when-instances-of-a-group-share-a-host).
 
    The response is the group, with its `name`, `strategy`, `creator`, `createTime`, `tags` and `etag`. A request without a `strategy` is refused with `BAD_REQUEST` naming `placementGroup.strategy`, and nothing is created.
 

@@ -239,7 +239,7 @@ The image's software on the instance reads the block, with the schema version it
 
 A refused launch creates nothing and costs nothing.
 
-- **`INSUFFICIENT_CAPACITY`**: no machine has room for this type right now. The message names the type and what was short. Retry later or launch a smaller type. See [`INSUFFICIENT_CAPACITY`](../../platform/reference/errors.md#insufficient_capacity). A launch into a placement group is refused this way, naming the group, when every host with room already runs an instance of the group. See [Launch instances into a placement group](../placement-groups/launch.md#if-the-launch-is-refused).
+- **`INSUFFICIENT_CAPACITY`**: no machine has room for this type right now. The message names the type and what was short. Retry later or launch a smaller type. See [`INSUFFICIENT_CAPACITY`](../../platform/reference/errors.md#insufficient_capacity).
 - **`PRODUCT_UNAVAILABLE`**: the instance type or storage class isn't offered. Pick one whose `available` is `true`. See [`PRODUCT_UNAVAILABLE`](../../platform/reference/errors.md#product_unavailable).
 - **Quota**: the launch would take the organization or project past an instance, vCPU or storage limit. The error names the quota. See [Limits](../../platform/reference/limits.md#compute).
 - **Root disk too small**: the boot volume's `size_gib` is smaller than the image. The error names the smallest size that works.

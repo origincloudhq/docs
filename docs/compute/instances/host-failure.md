@@ -8,7 +8,7 @@ parent: instances
 nav_order: 40
 tags: [compute, instances]
 related: [instances-health-checks, instances-stop-start]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-26
 ---
 
 # When the machine under an instance fails
@@ -62,7 +62,7 @@ When a machine needs maintenance, the platform can move the instances on it to a
 
 Otherwise, moving an instance means stopping it and starting it again elsewhere. That happens when its boot volume is a local disk, when the machines involved can't take part in a live migration, and when a live migration fails or doesn't finish in time. From inside the guest, that looks like a reboot you didn't ask for. In the API, the instance passes through `STOPPING`, `STOPPED` and `PENDING` back to `RUNNING`, with the same volumes, interface and addresses. Its `stateReason` stays empty throughout. If the move is called off part-way, the instance stays `STOPPED`; start it yourself.
 
-If your workload can't tolerate an unannounced restart, run more than one instance and spread the load across them. A move affects the instances on one machine, so an instance on another machine keeps serving.
+If your workload can't tolerate an unannounced restart, run more than one instance and spread the load across them. A move affects the instances on one machine, so an instance on another machine keeps serving. To keep instances on different machines wherever there is room, launch them into a [placement group](../placement-groups/launch.md).
 
 ## Related
 
