@@ -220,7 +220,7 @@ For what each part does, see [Create a VPC and subnets](../../network/vpcs/creat
 
 ## Step 8: Launch an instance
 
-1. Choose an instance type. Pick one whose `available` is `true`, for example a small one such as `gp1.core.2`:
+1. Choose an instance type, for example a small one such as `gp1.core.2`. The list holds only the types you can launch now:
 
    ```sh
    origin compute list-instance-types

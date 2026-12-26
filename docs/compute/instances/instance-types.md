@@ -1,13 +1,13 @@
 ---
 id: instances-instance-types
 title: Instance types
-description: How instance types set an instance's vCPU, memory and storage bandwidth, how type names are built, and how to read the live catalog and its available flag.
+description: How instance types set an instance's vCPU, memory and storage bandwidth, how type names are built, and how to read the live catalog and look up a retired type.
 page_type: concept
 parent: instances
 nav_order: 20
 tags: [compute, instances]
 related: [instances-launch, instances-change-type]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Instance types
@@ -31,7 +31,7 @@ Don't derive vCPU or memory from the name. Each type in the catalog states both.
 
 ## The catalog
 
-The catalog lists every instance type the platform has. Read it with the `instanceTypes` query or with `origin compute list-instance-types`. No permission is needed, and the catalog is the same for every organization.
+The catalog lists the instance types you can launch now. Read it with `origin compute list-instance-types`, and one type by name with `origin compute get-instance-type`. No permission is needed, and the catalog is the same for every organization.
 
 Each entry carries these fields:
 
@@ -44,12 +44,12 @@ Each entry carries these fields:
 | `memoryMib` | Memory in MiB. |
 | `storageBandwidthMbit` | The type's storage bandwidth cap in Mbit/s, or `null` for no cap. See [Storage bandwidth](#storage-bandwidth). |
 | `storageBurstBandwidthMbit` | The rate the cap can burst to, in Mbit/s, or `null` for no burst. |
-| `available` | Whether you can launch or change to this type right now. |
+| `available` | Whether you can launch or change to this type right now. Always `true` in the list; `false` for a retired type, which you can only look up by name. |
 
 
 ## Available and withdrawn types
 
-The catalog also lists types that are no longer offered, with `available: false`. They stay listed because an instance running as one still reports that type, and you need to be able to look it up. Filter on `available` before you pick a type.
+A type that is no longer offered is withdrawn: it leaves the list, and its name is never used for another type. An instance launched as it still reports it, so you can still look it up by name with `origin compute get-instance-type`, which returns it with `available: false`.
 
 A withdrawn type affects instances like this:
 

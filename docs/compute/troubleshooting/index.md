@@ -66,7 +66,7 @@ A message that names `network and storage bandwidth` means that the machines wit
 
 **Resolution:**
 
-1. List the types and pick one whose `available` is `true`:
+1. List the types on sale and pick one:
 
    ```sh
    origin compute list-instance-types

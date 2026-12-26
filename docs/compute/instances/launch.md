@@ -42,7 +42,7 @@ flowchart LR
 
 ## Choose what to launch
 
-1. Choose an instance type whose `available` is `true`:
+1. Choose an instance type. The list holds only the types you can launch now:
 
    ```sh
    origin compute list-instance-types
