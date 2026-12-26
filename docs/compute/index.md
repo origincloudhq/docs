@@ -36,7 +36,7 @@ The image provides the operating system. The instance type sets vCPU and memory.
 Virtual machines with a lifecycle you control, health checks that report what the platform observes, and defined behavior when a machine fails. See [Instances](instances/index.md).
 
 **Container instances**  
-Instances that run one container from an image you name, on an operating system you don't manage. See [Container instances](container-instances/index.md).
+Instances that run a container from an image you name, on an operating system you don't manage. See [Container instances](container-instances/index.md).
 
 **Instance storage**  
 Every instance boots from a durable root disk you can size at launch. You can attach and detach more volumes while the instance runs. See [Instance storage](instance-storage/index.md).
@@ -65,7 +65,7 @@ Instances, images, image families, instance types, key pairs, launch templates, 
 
 Use Compute when you need a general-purpose Linux machine you administer yourself: a web server, a build agent, a database you operate, or the nodes of your own Kubernetes cluster. You get full root access through `sudo`, a durable root disk and a private network.
 
-To run a single container without administering a machine for it, use a [container instance](container-instances/index.md).
+To run a container without administering a machine for it, use a [container instance](container-instances/index.md).
 
 Compute doesn't restart an instance for you after a machine failure. If a workload must keep serving through the loss of one machine, run more than one instance. For more information, see [When the machine under an instance fails](instances/host-failure.md).
 
