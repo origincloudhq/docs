@@ -506,6 +506,7 @@ Full control of a project's Kubernetes clusters and their node pools: creates, r
 
 **Scope:** org-wide or one project.
 
+
 | Resource | Actions |
 |---|---|
 | `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete`, `access_admin`, `access_edit`, `access_view`, `get_break_glass_credentials` |
@@ -517,6 +518,7 @@ Reads and lists a project's Kubernetes clusters and their node pools, to deploy 
 
 **Scope:** org-wide or one project.
 
+
 | Resource | Actions |
 |---|---|
 | `kubernetes.cluster` | `get`, `list`, `access_edit`, `access_view` |
@@ -527,6 +529,7 @@ Reads and lists a project's Kubernetes clusters and their node pools, to deploy 
 Reads and lists a project's Kubernetes clusters and their node pools: a cluster's Kubernetes version, state, endpoint and tags, and a node pool's zone, instance type, node count and state. A Kubernetes Viewer can't create, change or delete a cluster or a node pool. Inside a cluster, its holder will read workloads (`access_view`).
 
 **Scope:** org-wide or one project.
+
 
 | Resource | Actions |
 |---|---|
