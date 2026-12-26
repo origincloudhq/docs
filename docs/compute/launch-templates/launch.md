@@ -77,6 +77,8 @@ Most fields replace the version's one by one. These replace more than themselves
 
 A `shutdownBehavior` left unspecified keeps the version's; `STOP` or `TERMINATE` replaces it. See [Choose what a guest shutdown does](../instances/shutdown-behavior.md).
 
+A `serialConsoleEnabled` left unset keeps the version's; `true` or `false` replaces it, so it is the one field a launch can switch off. Interactive access to the serial console isn't available yet. See [Serial console switch](../reference/index.md#serial-console-switch).
+
 The template's version doesn't change: reading it afterwards shows the recipe it had. To keep a change for later launches, [create a version](versions-create.md) with it.
 
 ## See which template an instance came from

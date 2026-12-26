@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 15
 tags: [iam, roles, security]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Service agents
@@ -83,7 +83,7 @@ The platform makes these bindings: the first with the project's first database, 
 
 The secret is named after the database: `db-`, 16 hexadecimal digits that stand for the database's id, and `-admin`. The binding is on that name, not on who created the secret. If you delete the secret and create your own under the same name, the agent can still add a version to yours, which becomes `latest`, and view its versions. It can't read what you stored there, or change or delete it. Don't keep anything else in a secret of that name.
 
-Two more, [`roles/database.infrastructure-agent`](roles.md#rolesdatabaseinfrastructure-agent) and [`roles/database.node-account-user`](roles.md#rolesdatabasenode-account-user), are for the platform's own project, where the databases run.
+Two more, [`roles/database.infrastructure-agent`](roles.md#rolesdatabaseinfrastructure-agent) and [`roles/database.node-account-user`](roles.md#rolesdatabasenode-account-user), are for the platform's own project, where the databases run. There each database runs as a service account of its own, which holds only [`roles/database.backup-writer`](roles.md#rolesdatabasebackup-writer) on that database's backup bucket.
 
 All four are bound to `//iam.origincloudapis.eu/serviceAgents/database` only: a binding of one to a user, a service account or another service agent, or an invitation to it, is refused with `BAD_REQUEST`.
 

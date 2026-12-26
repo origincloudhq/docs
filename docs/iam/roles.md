@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Built-in roles
@@ -66,6 +66,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/database.node-account-user`](#rolesdatabasenode-account-user) | Database Node Account User | The database service's agent only, narrowed to a database's service account in the platform's own project: acting as it |
 | [`roles/database.endpoint-agent`](#rolesdatabaseendpoint-agent) | Database Endpoint Agent | The database service's agent only: a project's private endpoints, and creating secrets |
 | [`roles/database.admin-secret-agent`](#rolesdatabaseadmin-secret-agent) | Database Admin Secret Agent | The database service's agent only, narrowed to a database's admin secret: adding a version with a new password, without reading any |
+| [`roles/database.backup-writer`](#rolesdatabasebackup-writer) | Database Backup Writer | A managed database's own service account, on its backup bucket in the platform's own project: writing and reading objects without deleting any |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
 | [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to the organization's billing accounts |
@@ -720,6 +721,20 @@ It is bound only with a [list of resources](access-model.md#bindings-limited-to-
 |---|---|
 | `secretmanager.secret` | `get` |
 | `secretmanager.secret_version` | `get`, `list`, `add` |
+
+## roles/database.backup-writer
+
+> **Not yet available.** Managed databases aren't offered yet, so nothing is bound this role.
+
+For the service account a managed database runs as, in the platform's own project, on that database's backup bucket: it writes, reads and lists the backups. It can't delete an object or abort a multipart upload, change an object's lock, or view, change or delete the bucket, so nobody who takes over a database can delete its backups.
+
+You never see the platform's binding of it in your organization. Unlike the roles of the database service's agent, you can assign it yourself, for example to a workload that writes backups into a bucket of yours. Bind it with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming that bucket: a binding on a whole project reaches every bucket there. Writing an object under a name that exists replaces it, so turn on versioning for the bucket to keep the earlier one.
+
+**Scope:** org-wide, one project or named buckets.
+
+| Resource | Actions |
+|---|---|
+| `objectstorage.object` | `read`, `list`, `create` |
 
 ## roles/billing.administrator
 
