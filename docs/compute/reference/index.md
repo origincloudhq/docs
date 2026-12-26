@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 50
 tags: [reference, compute]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-26
 ---
 
 # Compute reference
@@ -34,6 +34,16 @@ Every field of the configuration a container instance is launched with, its limi
 ## REST API
 
 The Compute API answers at `https://compute.origincloudapis.eu`. It's a preview (`v1beta1`): names and fields may still change. Requests and responses are JSON with lower camel case field names, such as `instanceType`. Every request carries an access token; see [Use the REST APIs](../../platform/access/api.md). A method that changes a resource returns a long-running operation. Instances, volume attachments and images are zonal, such as `/v1beta1/projects/<project-id>/zones/<zone>/instances`; key pairs and launch templates belong to a project, such as `/v1beta1/projects/<project-id>/keyPairs`.
+
+## Serial console switch
+
+An instance's `serialConsoleEnabled` is the switch for interactive access to its serial console. Interactive access isn't available yet: until it is, the switch changes nothing but the instance's record, and you can set it ahead of time. It is `false` unless you set it to `true`:
+
+- at launch, in the instance or in `launchTemplateData`;
+- in a launch template's recipe, which a launch from the template takes unless the launch sets it itself, `true` or `false`;
+- with `UpdateInstance` and `updateMask=serialConsoleEnabled`, also while the instance runs. The change takes no restart. A terminating or terminated instance's switch can't be changed.
+
+Every read of the instance shows it, and a change of it changes the instance's `etag`. Like any update, the change is recorded in the audit log as `compute.instance.update`.
 
 ## Names
 
