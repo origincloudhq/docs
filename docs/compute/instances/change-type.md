@@ -25,7 +25,7 @@ Change an instance's type to resize it, or to move it off a type that is no long
 
 1. Stop the instance if it's running. See [Stop and start an instance](stop-start.md).
 
-2. Pick a type whose `available` is `true`:
+2. Pick a type from the list, which holds only the types you can change to now:
 
    ```sh
    origin compute list-instance-types
@@ -60,7 +60,7 @@ curl -sS -X PATCH \
 
 ## If this fails
 
-- **`PRODUCT_UNAVAILABLE`**: the type you named is no longer offered. Pick one whose `available` is `true`. See [Instance types](instance-types.md#available-and-withdrawn-types).
+- **`PRODUCT_UNAVAILABLE`**: the type you named is no longer offered. Pick one from `origin compute list-instance-types`. See [Instance types](instance-types.md#available-and-withdrawn-types).
 - **Quota exceeded**: the larger type would take the organization or project past its vCPU limit. Choose a smaller type or request a higher limit.
 - **`FAILED_PRECONDITION`**: the instance isn't `STOPPED`. Stop it first. A `FAILED` instance still holds capacity on its host and can't be stopped: start it and stop it again, or terminate it.
 - **[`CONFLICT`](../../platform/reference/errors.md#conflict)**: another change of the instance's type landed while yours was being checked. Look at its type now, and send yours again if it is still not the one you want.
