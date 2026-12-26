@@ -87,7 +87,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `admin.usage` | `list` |
 | `compute.health_check` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.image` | `get`, `list`, `create`, `delete`, `update` |
-| `compute.instance` | `get`, `list`, `update`, `launch`, `terminate`, `start`, `stop`, `attach`, `detach`, `get_user_data`, `set_user_data` |
+| `compute.instance` | `get`, `list`, `update`, `launch`, `terminate`, `start`, `stop`, `attach`, `detach`, `get_user_data`, `set_user_data`, `connect_serial_console` |
 | `compute.key_pair` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.launch_template` | `get`, `list`, `create`, `update`, `delete` |
 | `compute.placement_group` | `get`, `list`, `create`, `update`, `delete` |
