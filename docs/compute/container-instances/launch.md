@@ -216,6 +216,23 @@ For a job that ends, set `restartPolicy` to `NEVER` in `imageConfig`, and `shutd
 
 The instance is terminated when the container exits, whatever its exit code. Have the job report its result itself, for example by writing it to a bucket.
 
+## Run a helper beside the container
+
+A program that needs a helper for as long as it runs, such as a proxy that adds credentials to its requests, names it in `sidecars`:
+
+```json
+"imageConfig": {
+  "image": "registry.example.com/shop/web:1.4",
+  "env": {"API_URL": "http://localhost:8081"},
+  "sidecars": [{
+    "name": "proxy",
+    "image": "registry.example.com/shop/api-proxy:2.0",
+    "env": {"LISTEN": "127.0.0.1:8081"}
+  }]
+}
+```
+
+The proxy starts before the main container and stops after it. A sidecar shares the instance's network, so give it a port the main container doesn't use, and have it listen on `127.0.0.1` if only the main container needs it. See [Sidecar containers](how-it-works.md#sidecar-containers).
 
 ## Next steps
 

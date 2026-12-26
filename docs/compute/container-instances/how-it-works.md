@@ -80,6 +80,46 @@ When the instance powers itself off, its `shutdownBehavior` decides whether it i
 
 When you stop or terminate a running instance, the container's program gets `SIGTERM` and has 30 seconds to end before it's killed.
 
+## Sidecar containers
+
+A sidecar is a helper that the main container needs for as long as it runs: a proxy that adds credentials to its requests, or an exporter for its metrics. The configuration names up to four in [`sidecars`](../reference/container-configuration.md#sidecars), each with an image and settings of its own. The list is fixed at launch, like the rest of the configuration.
+
+The following diagram shows the order in which an instance with two sidecars starts and stops its containers.
+
+```mermaid
+flowchart LR
+  accTitle: Start and stop order of sidecars
+  accDescr: The first sidecar starts, then the second, then the main container. When the instance stops, the main container stops first, then the second sidecar, then the first.
+  subgraph start [Start]
+    a1[Sidecar 1] --> b1[Sidecar 2] --> m1[Main container]
+  end
+  subgraph stop [Stop]
+    m2[Main container] --> b2[Sidecar 2] --> a2[Sidecar 1]
+  end
+  start --> stop
+```
+
+- **Start.** Sidecars start in the list's order, each once the one before it runs, and the main container after the last one. A container counts as running once its program was started, not once it answers, so let the main program retry its first requests to a sidecar. A sidecar that can't start, for example because its image can't be pulled, is tried again with the delays of a [restart](#restarts), and holds back the containers after it.
+- **Restart.** A sidecar is restarted whenever it exits, whatever its exit code and the `restartPolicy`, with the same delays. No container's restart affects another. Once the main container has started, a sidecar that fails doesn't stop it.
+- **Stop.** The main container ends first, with its 30 seconds, while the sidecars still run. Then the sidecars get `SIGTERM` in reverse order. All of them together have 15 seconds before they're killed. The same happens when the main container ends for good, before the instance powers off.
+- **Shared.** All containers use the instance's network and reach each other on `localhost`, so each needs ports of its own. They also share the instance's service account and its processors and memory.
+- **Not shared.** Each container has its own files and processes. A sidecar can't mount a volume.
+
+### Coming from a Kubernetes pod
+
+Sidecars behave as Kubernetes' [sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) do. The parts of a pod map as follows:
+
+| In the pod | In the container configuration |
+|---|---|
+| The main entry of `containers` | The configuration's own fields: `image`, `command`, `args`, `env` and so on |
+| An entry of `initContainers` with `restartPolicy: Always` | An entry of `sidecars`, in the same order |
+| Another entry of `containers` that helps the main one | An entry of `sidecars`. It then starts before the main container and stops after it |
+| An entry of `initContainers` that runs once | No equivalent. Do its work in the main container's image |
+| A Secret or ConfigMap as variables or files | `env` and `files`, for each container |
+| A persistent volume | `volumeMounts`, for the main container only |
+| An `emptyDir` shared between containers | No equivalent. Let the containers talk over `localhost` |
+| `ports` | Nothing to set. See [Network](#network) |
+| Probes, and `resources` for each container | No equivalent. Define a [health check](../instances/service-health-checks.md) for the service, and choose an instance type with room for all containers |
 
 ## Tags and digests
 
