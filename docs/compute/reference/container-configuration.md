@@ -14,7 +14,7 @@ last_reviewed: 2026-12-26
 
 This page lists the fields of `imageConfig` for the image family `origin-linux-13-container`, whose instances run a container. For what they do together, see [How container instances work](../container-instances/how-it-works.md).
 
-It describes version 1 of the family's configuration schema. To read the schema itself, also as a JSON Schema for your editor, use `GetImageFamily`:
+It describes version 2 of the family's configuration schema. To read the schema itself, also as a JSON Schema for your editor, use `GetImageFamily`:
 
 ```sh
 curl -sS https://compute.origincloudapis.eu/v1beta1/imageFamilies/origin-linux-13-container \
@@ -23,6 +23,7 @@ curl -sS https://compute.origincloudapis.eu/v1beta1/imageFamilies/origin-linux-1
 
 See [Configuration schemas](../images/image-families.md#configuration-schemas).
 
+Version 2 is version 1 and one optional field, [`sidecars`](#sidecars). A launch from an older image, which implements version 1, refuses it.
 
 ## Example
 
@@ -136,6 +137,35 @@ What happens when the container exits: `ALWAYS`, `ON_FAILURE` or `NEVER`. See [R
 
 The full name of the [secret version](#references) that holds the login for a private registry, a Docker config in JSON with `auths`. It's used to pull the image only. See [Pull from a private registry](../container-instances/private-registry.md).
 
+## sidecars
+
+Containers that run beside the main one, at most 4, each with a different `name`. They start in the list's order before the main container and stop after it in reverse order. See [Sidecar containers](../container-instances/how-it-works.md#sidecar-containers).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | The sidecar's name: at most 63 characters, without `/`, and not `.` or `..`. |
+| `image` | string | yes | As [`image`](#image). |
+| `command`, `args`, `env`, `files`, `workingDir`, `user` | | no | As the main container's fields of the same name, with the same limits for each sidecar. |
+| `registryCredentials` | string | no | As [`registryCredentials`](#registrycredentials), for this sidecar's image. The main container's credentials aren't used for it. |
+
+```json
+{
+  "image": "registry.example.com/shop/web:1.4",
+  "sidecars": [
+    {
+      "name": "proxy",
+      "image": "registry.example.com/shop/api-proxy:2.0",
+      "env": {
+        "TOKEN": {"secret": "//secretmanager.origincloudapis.eu/projects/<project-id>/regions/eu-central1/secrets/api-token/versions/latest"}
+      }
+    }
+  ]
+}
+```
+
+A sidecar has no `volumeMounts` and no `restartPolicy`: it can't mount a volume, and it's always restarted. Both are refused.
+
+> **Important:** The launch doesn't check two rules for `name`: `main` is the main container's name, and control characters aren't allowed. With such a name, the instance is launched, and no container starts.
 
 ## References
 
@@ -173,11 +203,17 @@ Every other field, such as `bootVolume` or `shutdownBehavior`, works as for any 
 | One file from a bucket | 64 MiB |
 | All files of a container together | Half of the instance's memory |
 
+With [sidecars](#sidecars), of which there are at most 4:
+
+- The 16 KiB hold the whole configuration, the main container and all sidecars together.
+- The number of secrets and bucket objects a configuration names has no limit of its own. All containers' references count toward the 16 KiB.
+- The limits for `command`, `args`, `env` and `files` apply to each container.
 
 ## Errors
 
 A configuration that breaks a rule is refused with `INVALID_ARGUMENT`, and a secret or bucket the service account can't read with `FAILED_PRECONDITION`. Both name the field, such as `launchTemplateData.imageConfig.files[0].path`. See [If the launch is refused](../instances/launch.md#if-the-launch-is-refused).
 
+A field of a sidecar is named with its place in the list, counted from 0, such as `launchTemplateData.imageConfig.sidecars[0].env.TOKEN.secret`.
 
 ## Related
 

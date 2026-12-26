@@ -191,6 +191,7 @@ The opposite doesn't hold: a `HEALTHY` check doesn't mean your clients reach the
 8. Run the image on your own computer with the same command, arguments, variables and user. This shows most reasons for a container that exits at once, such as a missing variable or a data directory its user can't write to.
 9. If the service runs, but only your clients don't reach it, check that it listens on `0.0.0.0` and not on `127.0.0.1`, and that a security group admits its port. A [health check](../instances/service-health-checks.md) tells the two apart: security groups don't apply to its probes.
 
+If the configuration has `sidecars`, check steps 4 to 8 for each of them too. The main container starts only once every sidecar has started, so a sidecar whose image can't be pulled or whose secret can't be read holds it back. Check also that no sidecar is named `main`, and that no two containers listen on the same port.
 
 A configuration can't be changed on the instance. Launch a new one with the corrected configuration. See [Update a container instance by replacing it](../container-instances/replace.md).
 

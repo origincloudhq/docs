@@ -37,6 +37,8 @@ The container configuration names the image, and optionally the secrets, the fil
 **A container on the instance's network**  
 The container shares the instance's network, so it listens on the instance's addresses directly. See [Network](how-it-works.md#network).
 
+**Sidecar containers**  
+Up to four small helpers that run beside the main container for as long as it does, such as a proxy it sends its requests through. See [Sidecar containers](how-it-works.md#sidecar-containers).
 
 **Immutable**  
 The operating system is read-only and has no shell, no SSH and no package manager. You update by replacing the instance. See [An immutable operating system](how-it-works.md#an-immutable-operating-system).
