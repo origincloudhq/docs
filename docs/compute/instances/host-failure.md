@@ -64,6 +64,8 @@ Otherwise, moving an instance means stopping it and starting it again elsewhere.
 
 If your workload can't tolerate an unannounced restart, run more than one instance and spread the load across them. A move affects the instances on one machine, so an instance on another machine keeps serving. To keep instances on different machines wherever there is room, launch them into a [placement group](../placement-groups/launch.md).
 
+Outside maintenance, the platform also moves a running instance of a placement group that shares a machine with another of its group, once a machine without one has room. It does that only while the instance keeps running, never with a restart. See [How instances are moved apart again](../placement-groups/launch.md#how-instances-are-moved-apart-again).
+
 ## Related
 
 - [Instance health checks](health-checks.md)

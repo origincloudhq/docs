@@ -15,6 +15,8 @@ A placement group is a resource in a project and a zone that says how the instan
 
 You name the group when you launch an instance. The zone then places the instance on a host that runs no other instance of the group, if one has room. If none does, it places the instance beside as few others of the group as it can. The spread is a preference, not a guarantee: a group never causes a launch or a start to be refused. The same applies when a stopped instance is started again and when Origin Cloud moves an instance off a host for maintenance. See [Stop, start and maintenance](launch.md#stop-start-and-maintenance).
 
+When two running instances of a group share a host and another host gets room, Origin Cloud moves one of them there while it keeps running. See [How instances are moved apart again](launch.md#how-instances-are-moved-apart-again).
+
 The following diagram shows a spread-hosts group with three instances.
 
 ```mermaid

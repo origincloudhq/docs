@@ -56,6 +56,8 @@ Set `placementGroup` in a launch template version's recipe, and every launch fro
 
 The zone looks at the hosts with room for the instance and picks one that runs the fewest other instances of the group. Two instances of the group share a host only when every host without one is full or out of service. In a zone with three hosts that serve the instance type, the fourth instance of a group always shares one.
 
+They don't have to stay together: see [How instances are moved apart again](#how-instances-are-moved-apart-again).
+
 A launch isn't refused because of the group, and the instance doesn't show that it shares a host. If your workload needs a majority of its members to survive, plan for the failure of a host that carries two of them.
 
 An instance counts against its host while it is placed there, whatever its state. A stopped instance holds no host, and a terminated one never holds one again.
@@ -65,7 +67,20 @@ An instance counts against its host while it is placed there, whatever its state
 The group places the instance for its whole life, not only at its launch:
 
 - **Start after a stop.** A stopped instance holds no host, so its start places it again, possibly on another host. The zone places it as it placed the launch: away from the group's other instances if a host allows it. While it was stopped, others of the group may have taken the hosts left, so it can come back beside one of them.
-- **Maintenance moves.** When Origin Cloud empties a host for maintenance, it moves each running instance to another host while it keeps running where it can, and otherwise stops it and starts it there, so the instance restarts. An instance of a group moves to a host that runs no other instance of the group if one has room, and otherwise beside another. So during maintenance two instances of a group can share a host, and they can stay together afterwards.
+- **Maintenance moves.** When Origin Cloud empties a host for maintenance, it moves each running instance to another host while it keeps running where it can, and otherwise stops it and starts it there, so the instance restarts. An instance of a group moves to a host that runs no other instance of the group if one has room, and otherwise beside another. So during maintenance two instances of a group can share a host.
+
+## How instances are moved apart again
+
+Every few minutes, Origin Cloud looks for running instances of a group that share a host. If a host without an instance of the group has room, it moves one of them there, normally the one created last. This happens after maintenance, for example, once the emptied host is back in service.
+
+The move is a live migration: the instance keeps running and isn't restarted. Its memory is copied to the other host, and the guest pauses only briefly at the end. In the API it stays `RUNNING`, with the same volumes, interface and addresses. If the move fails, the instance keeps running where it is, and Origin Cloud may try again later.
+
+Instances are moved one at a time in a zone, and not while a host is being emptied for maintenance, so a group can take a while to spread out again. Two instances stay together when:
+
+- no host without an instance of the group has room
+- neither of them can move while it runs, for example because each has a local disk; Origin Cloud never restarts an instance to spread a group
+
+A stopped instance isn't moved. Its next start places it.
 
 ## If the launch is refused
 
