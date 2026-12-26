@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 40
 tags: [iam, organizations, cli, api]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-26
 ---
 
 # Manage organization members
@@ -35,7 +35,7 @@ You can name a person by their email address, even before they have an account. 
    What happens next depends on whether an Origin Cloud account has verified the address:
 
    - **Account exists:** the role is granted immediately, and the binding's `member` is the user's full name. There's no separate step to accept.
-   - **No account yet:** the binding is created with `state` `PENDING`, org-wide, and the platform emails the address an invitation to sign up. The binding becomes active the first time someone signs up with that address, verifies it and signs in to the console, or calls [`ActivatePendingRoleBindings`](reference/index.md#rest-api) themselves. If by then you can no longer assign the role yourself, it's dropped instead.
+   - **No account yet:** the binding is created with `state` `PENDING`, org-wide, and the platform emails the address an invitation to sign up, which shows your verified email address and the organization's display name. The binding becomes active the first time someone signs up with that address, verifies it and signs in to the console, or calls [`ActivatePendingRoleBindings`](reference/index.md#rest-api) themselves. If by then you can no longer assign the role yourself, it's dropped instead.
 
    Delivery of the email is best effort: a bounced or delayed email doesn't affect the binding.
 
@@ -55,7 +55,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/jso
   -d '{"member": "user:jane@example.com", "role": "//iam.origincloudapis.eu/roles/viewer"}'
 ```
 
-The binding is always `PENDING`, and the address gets an invitation, whether or not it already has an account. It becomes active on the project when the person signs in with an account that verified the address. Once active, they hold only what the project's bindings grant. To withdraw it, delete it by its name, `projects/<project-id>/roleBindings/<binding-id>`.
+The binding is always `PENDING`, and the address gets an invitation, whether or not it already has an account. The invitation shows your verified email address and the organization's display name. It becomes active on the project when the person signs in with an account that verified the address. Once active, they hold only what the project's bindings grant. To withdraw it, delete it by its name, `projects/<project-id>/roleBindings/<binding-id>`.
 
 In the console, the **Access** page adds a member with **Send invite**, which does the same for an org-wide role.
 
