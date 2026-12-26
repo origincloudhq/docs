@@ -2,18 +2,18 @@
 id: container-instances-how-it-works
 title: How container instances work
 nav_title: How they work
-description: How a container instance starts and restarts its one container, how the container uses the network, and which data survives a restart, a stop or a replacement.
+description: How a container instance starts and restarts its container, how the container uses the network, and which data survives a restart, a stop or a replacement.
 page_type: concept
 parent: container-instances
 nav_order: 10
 tags: [compute, instances, networking, volumes]
 related: [container-instances-replace, instances-lifecycle, reference-container-configuration]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-26
 ---
 
 # How container instances work
 
-A container instance runs exactly one container, from the configuration given at launch. The container starts afresh from its image every time, on an operating system that can't be changed. Data that has to last belongs on a volume.
+A container instance runs the container named in the configuration given at launch. The container starts afresh from its image every time, on an operating system that can't be changed. Data that has to last belongs on a volume.
 
 ## From launch to a running container
 
@@ -52,7 +52,7 @@ The container has no network of its own. It uses the instance's, so a program th
 
 ## An immutable operating system
 
-The instance runs Origin Linux 13 reduced to what starts one container. Its root file system is read-only, and its content is verified as it's read.
+The instance runs Origin Linux 13 reduced to what starts a container. Its root file system is read-only, and its content is verified as it's read.
 
 There is no shell, no SSH, no package manager and no cloud-init. That's why a launch with a key pair, a login user or user data is refused. Nobody can log in, and no command can be run on the instance or in its container from outside.
 
@@ -79,6 +79,7 @@ The delay before a restart starts at one second and doubles up to five minutes. 
 When the instance powers itself off, its `shutdownBehavior` decides whether it is stopped or terminated. A job that runs once and leaves nothing behind is a container instance with `restartPolicy` `NEVER` and `shutdownBehavior` `TERMINATE`. See [Choose what a guest shutdown does](../instances/shutdown-behavior.md).
 
 When you stop or terminate a running instance, the container's program gets `SIGTERM` and has 30 seconds to end before it's killed.
+
 
 ## Tags and digests
 

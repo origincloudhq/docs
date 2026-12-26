@@ -1,18 +1,18 @@
 ---
 id: container-instances
 title: Container instances
-description: A container instance is an instance that runs one container and nothing else. Learn what it's for, what it costs and which tasks to start with.
+description: A container instance is an instance that runs a container and nothing else. Learn what it's for, what it costs and which tasks to start with.
 page_type: overview
 parent: home
 nav_order: 15
 tags: [overview, compute, instances, images]
 related: [instances, images-image-families, reference-container-configuration]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-26
 ---
 
 # Container instances
 
-A container instance is an instance that runs one container. You launch it from the image family `origin-linux-13-container` and name a container image instead of a key pair. The instance pulls the image, starts the container and keeps it running. There is no operating system for you to set up, patch or log in to.
+A container instance is an instance that runs a container. You launch it from the image family `origin-linux-13-container` and name a container image instead of a key pair. The instance pulls the image, starts the container and keeps it running. There is no operating system for you to set up, patch or log in to.
 
 It's an instance like any other in every other respect: it has an instance type, a network interface with security groups, and volumes, and you stop, start and terminate it with the same commands.
 
@@ -21,21 +21,22 @@ The following diagram shows what goes into a container instance.
 ```mermaid
 flowchart LR
   accTitle: Parts of a container instance
-  accDescr: A container configuration names an image in a registry, and optionally secrets, files in a bucket and data volumes. The container instance pulls the image, reads the secrets and files with its service account, mounts the volumes and runs one container.
+  accDescr: A container configuration names an image in a registry, and optionally secrets, files in a bucket and data volumes. The container instance pulls the image, reads the secrets and files with its service account, mounts the volumes and runs the container.
   cfg[Container configuration] -->|given at launch| inst[Container instance]
   reg[Container registry] -->|image| inst
   sec[Secret Manager] -->|secrets| inst
   bkt[Bucket] -->|configuration files| inst
   vol[(Data volume)] ---|mounted| inst
-  inst --> ctr[One container]
+  inst --> ctr[Your container]
 ```
 
 The container configuration names the image, and optionally the secrets, the files from a bucket and the data volumes the container uses. The instance reads secrets and files with its service account.
 
 ## Key concepts
 
-**One container, on the instance's network**  
+**A container on the instance's network**  
 The container shares the instance's network, so it listens on the instance's addresses directly. See [Network](how-it-works.md#network).
+
 
 **Immutable**  
 The operating system is read-only and has no shell, no SSH and no package manager. You update by replacing the instance. See [An immutable operating system](how-it-works.md#an-immutable-operating-system).
@@ -61,7 +62,7 @@ Use one when a single container is the whole job of a machine: a web service, a 
 
 Use something else when you need:
 
-- **Several containers that belong together, scheduling or rolling updates.** An instance runs one container, without sidecars. Run a Kubernetes cluster on your instances; see [Kubernetes networking](../../network/kubernetes/index.md).
+- **Several services on one machine, scheduling or rolling updates.** A container instance does one job and isn't an orchestrator. Launch one instance per service, or run a Kubernetes cluster on your instances; see [Kubernetes networking](../../network/kubernetes/index.md).
 - **A shell, your own packages or an agent on the machine.** Launch [an instance](../instances/launch.md) from another image family and run the container there yourself.
 
 ## Tools

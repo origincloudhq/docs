@@ -201,7 +201,7 @@ To launch from a recipe you keep instead of sending it each time, name a launch 
 
 ## Configure the image at launch
 
-Some image families take their configuration at launch, in `imageConfig`, instead of from user data: an image that runs one container, for example, is told which container image to run and with which settings. Such a family publishes a [configuration schema](../images/image-families.md#configuration-schemas) that says what `imageConfig` may hold and which of the launch's other fields the family refuses or requires. A family without a schema refuses `imageConfig`. To run a container this way, see [Launch a container instance](../container-instances/launch.md).
+Some image families take their configuration at launch, in `imageConfig`, instead of from user data: an image that runs a container, for example, is told which container image to run and with which settings. Such a family publishes a [configuration schema](../images/image-families.md#configuration-schemas) that says what `imageConfig` may hold and which of the launch's other fields the family refuses or requires. A family without a schema refuses `imageConfig`. To run a container this way, see [Launch a container instance](../container-instances/launch.md).
 
 `imageConfig` is a JSON object, set in `launchTemplateData` or, with `CreateInstance`, on the instance:
 

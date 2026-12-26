@@ -2,13 +2,13 @@
 id: container-instances-launch
 title: Launch a container instance
 nav_title: Launch
-description: Launch an instance that runs one container from an image you name, with the CLI, the REST API or Terraform, and check that the container answers.
+description: Launch an instance that runs a container from an image you name, with the CLI, the REST API or Terraform, and check that the container answers.
 page_type: task
 parent: container-instances
 nav_order: 20
 tags: [compute, instances, images, cli, api]
 related: [instances-launch, reference-container-configuration]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-26
 ---
 
 # Launch a container instance
@@ -215,6 +215,7 @@ For a job that ends, set `restartPolicy` to `NEVER` in `imageConfig`, and `shutd
 ```
 
 The instance is terminated when the container exits, whatever its exit code. Have the job report its result itself, for example by writing it to a bucket.
+
 
 ## Next steps
 

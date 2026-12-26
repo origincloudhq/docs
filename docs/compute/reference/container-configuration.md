@@ -7,12 +7,12 @@ parent: reference
 nav_order: 50
 tags: [reference, compute, instances, images]
 related: [container-instances, instances-launch]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-26
 ---
 
 # Container configuration
 
-This page lists the fields of `imageConfig` for the image family `origin-linux-13-container`, whose instances run one container. For what they do together, see [How container instances work](../container-instances/how-it-works.md).
+This page lists the fields of `imageConfig` for the image family `origin-linux-13-container`, whose instances run a container. For what they do together, see [How container instances work](../container-instances/how-it-works.md).
 
 It describes version 1 of the family's configuration schema. To read the schema itself, also as a JSON Schema for your editor, use `GetImageFamily`:
 
@@ -22,6 +22,7 @@ curl -sS https://compute.origincloudapis.eu/v1beta1/imageFamilies/origin-linux-1
 ```
 
 See [Configuration schemas](../images/image-families.md#configuration-schemas).
+
 
 ## Example
 
@@ -135,6 +136,7 @@ What happens when the container exits: `ALWAYS`, `ON_FAILURE` or `NEVER`. See [R
 
 The full name of the [secret version](#references) that holds the login for a private registry, a Docker config in JSON with `auths`. It's used to pull the image only. See [Pull from a private registry](../container-instances/private-registry.md).
 
+
 ## References
 
 A secret, a bucket or a volume is named by its full name:
@@ -169,11 +171,13 @@ Every other field, such as `bootVolume` or `shutdownBehavior`, works as for any 
 | `files` | 32 |
 | `volumeMounts` | 8 |
 | One file from a bucket | 64 MiB |
-| All files together | Half of the instance's memory |
+| All files of a container together | Half of the instance's memory |
+
 
 ## Errors
 
 A configuration that breaks a rule is refused with `INVALID_ARGUMENT`, and a secret or bucket the service account can't read with `FAILED_PRECONDITION`. Both name the field, such as `launchTemplateData.imageConfig.files[0].path`. See [If the launch is refused](../instances/launch.md#if-the-launch-is-refused).
+
 
 ## Related
 
