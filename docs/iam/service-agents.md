@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 15
 tags: [iam, roles, security]
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 ---
 
 # Service agents
@@ -57,7 +57,7 @@ Observability's other role, [`roles/observability.log-store-agent`](roles.md#rol
 
 Whatever roles a service agent holds, the KMS lets it read, use and change only the keys the platform manages for your projects, and make, renew or delete grants only on those keys too (compute's agent excepted for grants, which it makes on the keys of the volumes you attach). On a key of your own, its request is refused with `FORBIDDEN`, and a use, change or grant is recorded in the audit log with reason `not_platform_managed`.
 
-A service agent can hold only the roles its service needs: compute only `roles/kms.grant-delegate`, storage only `roles/kms.grant-issuer` and `roles/kms.volume-keys-agent`, Secret Manager only `roles/kms.secret-keys-agent`, network only `roles/kms.vpn-keys-agent`, object storage only `roles/kms.objectstorage-keys-agent`, the Kubernetes service only `roles/network.cluster-endpoints-agent`, `roles/kubernetes.node-pool-agent` and `roles/kubernetes.node-account-user`, the database service only `roles/database.infrastructure-agent`, `roles/database.node-account-user`, `roles/database.endpoint-agent` and `roles/database.admin-secret-agent`, and observability only `roles/kms.log-keys-agent` and `roles/observability.log-store-agent`. A binding of any other role to a service agent is refused with `BAD_REQUEST`, so a service agent never becomes a way to do what your own bindings don't allow.
+A service agent can hold only the roles its service needs: compute only `roles/kms.grant-delegate`, storage only `roles/kms.grant-issuer` and `roles/kms.volume-keys-agent`, Secret Manager only `roles/kms.secret-keys-agent`, network only `roles/kms.vpn-keys-agent`, object storage only `roles/kms.objectstorage-keys-agent`, the Kubernetes service only `roles/network.cluster-endpoints-agent`, `roles/kubernetes.node-pool-agent` and `roles/kubernetes.node-account-user`, the database service only `roles/database.infrastructure-agent`, `roles/database.node-account-user`, `roles/database.endpoint-agent`, `roles/database.admin-secret-agent`, `roles/database.key-creator` and `roles/database.ca-signer`, and observability only `roles/kms.log-keys-agent` and `roles/observability.log-store-agent`. A binding of any other role to a service agent is refused with `BAD_REQUEST`, so a service agent never becomes a way to do what your own bindings don't allow.
 
 A service agent never holds the permissions that take over or harm a service account on a whole project or organization, where they would reach every service account there, yours included: acting as it, getting its token or revoking it (`iam.service_account.act_as`, `iam.service_account.get_access_token`, `iam.service_account.revoke`), creating or deleting its keys (`iam.service_account_key.create`, `iam.service_account_key.delete`), and creating, rotating or deleting its HMAC keys (`iam.hmac_key.create`, `iam.hmac_key.rotate`, `iam.hmac_key.delete`). A role carrying one of them is bound to a service agent only with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the service accounts the agent may use; without the list, the binding is refused with `BAD_REQUEST` on the binding's `resources`. Such a binding is visible and removable like any other.
 
@@ -83,9 +83,9 @@ The platform makes these bindings: the first with the project's first database, 
 
 The secret is named after the database: `db-`, 16 hexadecimal digits that stand for the database's id, and `-admin`. The binding is on that name, not on who created the secret. If you delete the secret and create your own under the same name, the agent can still add a version to yours, which becomes `latest`, and view its versions. It can't read what you stored there, or change or delete it. Don't keep anything else in a secret of that name.
 
-Two more, [`roles/database.infrastructure-agent`](roles.md#rolesdatabaseinfrastructure-agent) and [`roles/database.node-account-user`](roles.md#rolesdatabasenode-account-user), are for the platform's own project, where the databases run. There each database runs as a service account of its own, which holds only [`roles/database.backup-writer`](roles.md#rolesdatabasebackup-writer) on that database's backup bucket.
+Four more, [`roles/database.infrastructure-agent`](roles.md#rolesdatabaseinfrastructure-agent), [`roles/database.node-account-user`](roles.md#rolesdatabasenode-account-user), [`roles/database.key-creator`](roles.md#rolesdatabasekey-creator) and [`roles/database.ca-signer`](roles.md#rolesdatabaseca-signer), are for the platform's own project, where the databases run. There each database runs as a service account of its own, which holds only [`roles/database.backup-writer`](roles.md#rolesdatabasebackup-writer) on that database's backup bucket.
 
-All four are bound to `//iam.origincloudapis.eu/serviceAgents/database` only: a binding of one to a user, a service account or another service agent, or an invitation to it, is refused with `BAD_REQUEST`.
+All six are bound to `//iam.origincloudapis.eu/serviceAgents/database` only: a binding of one to a user, a service account or another service agent, or an invitation to it, is refused with `BAD_REQUEST`.
 
 ## Service accounts Origin Cloud manages
 
