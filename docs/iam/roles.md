@@ -66,8 +66,9 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/database.node-account-user`](#rolesdatabasenode-account-user) | Database Node Account User | The database service's agent only, narrowed to a database's service account in the platform's own project: acting as it |
 | [`roles/database.endpoint-agent`](#rolesdatabaseendpoint-agent) | Database Endpoint Agent | The database service's agent only: a project's private endpoints, and creating secrets |
 | [`roles/database.admin-secret-agent`](#rolesdatabaseadmin-secret-agent) | Database Admin Secret Agent | The database service's agent only, narrowed to a database's admin secret: adding a version with a new password, without reading any |
-| [`roles/database.key-creator`](#rolesdatabasekey-creator) | Database Key Creator | The database service's agent only, on the platform's own project: creating KMS keys |
+| [`roles/database.key-creator`](#rolesdatabasekey-creator) | Database Key Creator | The database service's agent only, on the platform's own project: creating KMS keys and viewing them |
 | [`roles/database.ca-signer`](#rolesdatabaseca-signer) | Database CA Signer | The database service's agent only, narrowed to the KMS keys of the certificate authority for databases: signing with them |
+| [`roles/database.verifier-sealer`](#rolesdatabaseverifier-sealer) | Database Verifier Sealer | The database service's agent only, narrowed to the KMS key that protects what databases check their administrators' passwords with: generating data keys with it and decrypting them |
 | [`roles/database.backup-writer`](#rolesdatabasebackup-writer) | Database Backup Writer | A managed database's own service account, on its backup bucket in the platform's own project: writing and reading objects without deleting any |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
@@ -728,7 +729,7 @@ It is bound only with a [list of resources](access-model.md#bindings-limited-to-
 
 > **Not yet available.** Managed databases aren't offered yet.
 
-For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on the platform's own project that databases run in. You never see a binding of it in your organization. The agent creates the KMS key that databases' certificates are signed with. The role doesn't let it use, read, change or delete a key.
+For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on the platform's own project that databases run in. You never see a binding of it in your organization. The agent creates two KMS keys with it, the one that databases' certificates are signed with and the one that protects what databases check their administrators' passwords with, and views them. The role doesn't let it use, change or delete a key.
 
 A binding of it to anyone but the database service's agent, or an invitation to it, is refused with `BAD_REQUEST`, and so is a binding of it on an organization.
 
@@ -736,7 +737,7 @@ A binding of it to anyone but the database service's agent, or an invitation to 
 
 | Resource | Actions |
 |---|---|
-| `kms.key` | `create` |
+| `kms.key` | `create`, `get` |
 
 ## roles/database.ca-signer
 
@@ -751,6 +752,20 @@ It is bound only with a [list of resources](access-model.md#bindings-limited-to-
 | Resource | Actions |
 |---|---|
 | `kms.key` | `sign`, `get_public_key` |
+
+## roles/database.verifier-sealer
+
+> **Not yet available.** Managed databases aren't offered yet.
+
+For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on one KMS key in the platform's own project. A database checks its administrator's password with a hash of it. The platform keeps that hash, never the password, encrypted under this key: the agent generates data keys with the key and decrypts them. It can't change, rotate, disable or delete the key.
+
+It is bound only with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming that key: a binding on a whole project or organization is refused with `BAD_REQUEST` on its `resources`. A binding of it to anyone but the database service's agent, or an invitation to it, is refused with `BAD_REQUEST`.
+
+**Scope:** named keys.
+
+| Resource | Actions |
+|---|---|
+| `kms.key` | `generate_data_key`, `decrypt` |
 
 ## roles/database.backup-writer
 
