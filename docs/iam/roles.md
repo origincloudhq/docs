@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 ---
 
 # Built-in roles
@@ -106,7 +106,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `kms.grant` | `get`, `list`, `create`, `update`, `delete` |
 | `kms.key` | `get`, `list`, `create`, `update`, `delete`, `undelete`, `rotate`, `retire_context`, `encrypt`, `decrypt`, `generate_data_key`, `sign`, `get_public_key` |
 | `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete`, `access_admin`, `access_edit`, `access_view` |
-| `kubernetes.node_pool` | `get`, `list`, `create`, `update`, `delete` |
+| `kubernetes.node_pool` | `get`, `list`, `create`, `update`, `delete`, `resize` |
 | `network.acl` | `get`, `list`, `create`, `update`, `delete` |
 | `network.customer_gateway` | `get`, `list`, `create`, `update`, `delete` |
 | `network.private_endpoint` | `get`, `list`, `create`, `update`, `delete` |
@@ -511,7 +511,7 @@ Full control of a project's Kubernetes clusters and their node pools: creates, r
 | Resource | Actions |
 |---|---|
 | `kubernetes.cluster` | `get`, `list`, `create`, `update`, `delete`, `access_admin`, `access_edit`, `access_view`, `get_break_glass_credentials` |
-| `kubernetes.node_pool` | `get`, `list`, `create`, `update`, `delete` |
+| `kubernetes.node_pool` | `get`, `list`, `create`, `update`, `delete`, `resize` |
 
 ## roles/kubernetes.developer
 
