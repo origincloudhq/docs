@@ -596,6 +596,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `kubernetes.node_pool.list` | List node pools | List a cluster's node pools. |
 | `kubernetes.node_pool.create` | Create node pools | Create node pools in a cluster, each launching instances in the cluster's project. |
 | `kubernetes.node_pool.update` | Update node pools | Change a node pool's node count or its autoscaling, which launches or deletes its instances, its nodes' labels and its tags. |
+| `kubernetes.node_pool.remove_nodes` | Remove nodes from node pools | Remove chosen nodes from a node pool, which deletes their instances and lowers its node count. |
 | `kubernetes.node_pool.delete` | Delete node pools | Delete a node pool and its nodes' instances. |
 | `kubernetes.node_pool.resize` | Resize autoscaled node pools | Change the node count of an autoscaled node pool within its minimum and maximum, as the cluster autoscaler does. |
 
