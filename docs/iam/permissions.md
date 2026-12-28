@@ -172,6 +172,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `compute.instance.detach` | Detach volumes from instances | Detach a volume from an instance. |
 | `compute.instance.get_user_data` | Read instance user data | Read back an instance's user data, which can reveal secrets passed in it; Viewer doesn't hold it. |
 | `compute.instance.set_user_data` | Change instance user data | Replace an instance's user data, which can change the software and secrets the instance is set up with. |
+| `compute.instance.get_serial_output` | Read instance serial output | Read what an instance's guest wrote to its serial port, such as its boot output, which can reveal secrets; Viewer doesn't hold it. |
 | `compute.instance.connect_serial_console` | Connect to the serial console | Open a terminal on an instance's serial port while the instance allows it; one that runs as a service account also needs acting as that account, and Viewer doesn't hold it. |
 
 ### `compute.image`
