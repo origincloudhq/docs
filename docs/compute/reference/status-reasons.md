@@ -56,6 +56,8 @@ If storage can't create the volume for a moment, for example while the platform'
 - A subnet with no free addresses: another launch took the subnet's last address at the same moment. A subnet that is already full refuses the launch instead, and no instance is created.
 - `no public IPv4 address is free in zone <zone>`: the subnet gives every instance launched into it a public address, and the zone has none free. The interface isn't created without its address.
 - A public IP quota refusal: the same subnet setting, with your organization's or project's public IP quota used up.
+- `subnet_id`, `security_group_ids` or `network_interface_id`, with what is wrong: the subnet, a security group or the interface you named was deleted, or taken by another launch, while the instance launched.
+- `network was unavailable` or `network did not take the request in time`: a fault on the platform's side. Launch again.
 
 **What to do:** Terminate the instance. Launch again into a subnet with free addresses, or later once a public address is free, or into a subnet that doesn't assign public addresses. For a quota refusal, release a Floating IP you no longer need. See [VPC addressing](../../network/vpcs/addressing.md) and [Default VPC](../../network/vpcs/default-vpc.md#auto-assigned-public-ips).
 
