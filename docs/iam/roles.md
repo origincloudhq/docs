@@ -14,7 +14,7 @@ last_reviewed: 2026-12-28
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has forty-nine built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
+Origin Cloud has fifty-four built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
 
 A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own, which you create and change yourself, and bind to members the same way as a built-in role. See [Manage custom roles](custom-roles.md) and [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
@@ -31,6 +31,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/pvs.csi-driver`](#rolespvscsi-driver) | PVS CSI Driver | A Kubernetes cluster's CSI driver: a project's volumes and snapshots, and attaching volumes to its instances |
 | [`roles/compute.cloud-controller`](#rolescomputecloud-controller) | Compute Cloud Controller | A Kubernetes cluster's cloud controller manager: a project's network load balancers and floating IPs, and tagging its instances |
 | [`roles/network.cluster-endpoints-agent`](#rolesnetworkcluster-endpoints-agent) | Network Cluster Endpoints Agent | The platform's Kubernetes service: the network load balancers, floating IPs, security groups and target groups of its clusters' endpoints; nothing listed |
+| [`roles/network.security-group-rule-manager`](#rolesnetworksecurity-group-rule-manager) | Network Security Group Rule Manager | A program that manages the rules of certain security groups, and nothing else |
 | [`roles/pvs.image-importer`](#rolespvsimage-importer) | PVS Image Importer | A program that turns a disk image into a protected snapshot; nothing in compute |
 | [`roles/kms.admin`](#roleskmsadmin) | KMS Admin | Managing a project's KMS keys, without using them or making grants |
 | [`roles/kms.viewer`](#roleskmsviewer) | KMS Viewer | Reading a project's KMS keys, public keys and grants |
@@ -123,6 +124,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `network.network_load_balancer` | `get`, `list`, `create`, `update`, `delete` |
 | `network.route_table` | `get`, `list`, `create`, `update`, `delete` |
 | `network.security_group` | `get`, `list`, `create`, `update`, `delete` |
+| `network.security_group_rule` | `get`, `list`, `create`, `delete` |
 | `network.subnet` | `get`, `list`, `create`, `update`, `delete` |
 | `network.target_group` | `get`, `list`, `create`, `update`, `delete` |
 | `network.vpc` | `get`, `list`, `create`, `delete` |
@@ -185,6 +187,7 @@ Read-only access: the `get` and `list` permissions that Owner holds, except thos
 | `network.network_load_balancer` | `get`, `list` |
 | `network.route_table` | `get`, `list` |
 | `network.security_group` | `get`, `list` |
+| `network.security_group_rule` | `get`, `list` |
 | `network.subnet` | `get`, `list` |
 | `network.target_group` | `get`, `list` |
 | `network.vpc` | `get`, `list` |
@@ -288,7 +291,7 @@ It can't launch, start, stop or terminate an instance. Because `compute.instance
 
 For the platform's Kubernetes service, which makes each managed cluster's API endpoint in the platform's own project. The platform binds it to the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, on that project only; see [Service agents](service-agents.md). That agent can also hold [`roles/kubernetes.node-pool-agent`](#roleskubernetesnode-pool-agent) and [`roles/kubernetes.node-account-user`](#roleskubernetesnode-account-user), and no other role.
 
-It creates, reads, changes and deletes network load balancers (a listener and a security group association are changed with their load balancer's `update`) and security groups (a rule is changed with its group's `update`), and creates, reads and deletes target groups and floating IPs. An operation is read with its resource's `get`. It can't list anything, nor read or change a VPC, subnet, network interface or instance.
+It creates, reads, changes and deletes network load balancers (a listener and a security group association are changed with their load balancer's `update`) and security groups (a group's `update` also allows changing its rules), and creates, reads and deletes target groups and floating IPs. An operation is read with its resource's `get`. It can't list anything, nor read or change a VPC, subnet, network interface or instance.
 
 **Scope:** org-wide or one project.
 
@@ -298,6 +301,20 @@ It creates, reads, changes and deletes network load balancers (a listener and a 
 | `network.network_load_balancer` | `get`, `create`, `update`, `delete` |
 | `network.security_group` | `get`, `create`, `update`, `delete` |
 | `network.target_group` | `get`, `create`, `delete` |
+
+## roles/network.security-group-rule-manager
+
+For a program that manages the rules of certain security groups. It reads a security group, and reads, lists, adds and deletes the group's rules. A Network Security Group Rule Manager can't create, delete or list security groups, change a group's tags, or change what is in a group.
+
+On a project, it manages the rules of every security group there, and so decides what traffic reaches everything in them. A binding of it on an organization, or an invitation to it there, is refused with `BAD_REQUEST`.
+
+**Scope:** one project.
+
+
+| Resource | Actions |
+|---|---|
+| `network.security_group` | `get` |
+| `network.security_group_rule` | `get`, `list`, `create`, `delete` |
 
 ## roles/pvs.image-importer
 
