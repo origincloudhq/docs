@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 10
 tags: [iam, roles, security]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # Access model

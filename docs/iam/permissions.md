@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 25
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # Permissions
@@ -306,6 +306,15 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `network.security_group.create` | Create security groups | Create security groups in a VPC. |
 | `network.security_group.update` | Update security groups | Add and delete a security group's rules, and change its tags, which changes what traffic reaches the network interfaces in it. |
 | `network.security_group.delete` | Delete security groups | Delete a security group. |
+
+### `network.security_group_rule`
+
+| Permission | Title | Description |
+|---|---|---|
+| `network.security_group_rule.get` | View security group rules | View a rule of a security group. |
+| `network.security_group_rule.list` | List security group rules | List a security group's rules. |
+| `network.security_group_rule.create` | Create security group rules | Add rules to a security group, which allows more traffic to or from the network interfaces in it, without changing the group itself. |
+| `network.security_group_rule.delete` | Delete security group rules | Delete a security group's rules, which stops the traffic only they allow, without changing the group itself. |
 
 ### `network.interface`
 
