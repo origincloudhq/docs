@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # Built-in roles
@@ -71,6 +71,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/database.ca-signer`](#rolesdatabaseca-signer) | Database CA Signer | The database service's agent only, narrowed to the KMS keys of the certificate authority for databases: signing with them |
 | [`roles/database.verifier-sealer`](#rolesdatabaseverifier-sealer) | Database Verifier Sealer | The database service's agent only, narrowed to the KMS key that protects what databases check their administrators' passwords with: generating data keys with it and decrypting them |
 | [`roles/database.backup-writer`](#rolesdatabasebackup-writer) | Database Backup Writer | A managed database's own service account, on its backup bucket in the platform's own project: writing and reading objects without deleting any |
+| [`roles/database.backup-reader`](#rolesdatabasebackup-reader) | Database Backup Reader | A managed database's own service account while the database is restored, on the backup bucket it is restored from in the platform's own project: reading objects |
 | [`roles/billing.administrator`](#rolesbillingadministrator) | Billing Account Administrator | Full control of the organization's billing accounts |
 | [`roles/billing.user`](#rolesbillinguser) | Billing Account User | The organization's billing accounts, without deleting them |
 | [`roles/billing.viewer`](#rolesbillingviewer) | Billing Account Viewer | Read-only access to the organization's billing accounts |
@@ -793,6 +794,22 @@ You never see the platform's binding of it in your organization. Unlike the role
 | Resource | Actions |
 |---|---|
 | `objectstorage.object` | `read`, `list`, `create` |
+
+## roles/database.backup-reader
+
+> **Not yet available.** Managed databases aren't offered yet, so nothing is bound this role.
+
+For the service account of a managed database that is restored from another one's backups, in the platform's own project, on the backup bucket of the source, while the restore takes: it reads and lists the backups. It can't write or delete an object, change an object's lock, or view, change or delete the bucket, so a restored database can never change the backups it came from.
+
+The platform makes the binding only between two databases of the same project and region, and only for someone who may create a database in the project (`database.database.create`) and view the source's backups (`database.backup.get`). It removes the binding when the restore is over or the new database is deleted. You never see the binding itself, but your organization's [audit log](audit-log.md) records when it is made and removed, with both databases and who asked.
+
+You can assign the role yourself too, for example to a workload that reads backups from a bucket of yours. Bind it with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming that bucket: a binding on a whole project reaches every bucket there.
+
+**Scope:** org-wide, one project or named buckets.
+
+| Resource | Actions |
+|---|---|
+| `objectstorage.object` | `read`, `list` |
 
 ## roles/billing.administrator
 
