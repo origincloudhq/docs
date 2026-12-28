@@ -40,6 +40,8 @@ it differently:
     192.168.0.0/16, 100.64.0.0/10) or as one of the example blocks
     (EXAMPLE_BLOCKS), and an address or block inside 10.0.0.0/16, the range
     the examples are drawn from, may appear;
+  - the Pod and Service ranges of Managed Kubernetes clusters (10.244.0.0/16,
+    10.96.0.0/16) may be named whole, but no address or block inside them;
   - 169.254.169.254 is the instance metadata service.
 Any other private address there is reported.
 
@@ -119,7 +121,10 @@ IPV6 = re.compile(r"(?<![\w:.])((?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4})(/\d{
 DOC_NETS = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]
 SHARED = ipaddress.ip_network("100.64.0.0/10")  # RFC 6598: not routed on the internet either
 WHOLE_BLOCKS = {ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10")}
-EXAMPLE_BLOCKS = {ipaddress.ip_network(n) for n in ("172.16.0.0/16", "172.31.0.0/16")}
+# The Pod and Service ranges, the same in every Managed Kubernetes cluster: a
+# node pool is refused in a VPC that overlaps either, so the content names them.
+CLUSTER_RANGES = {ipaddress.ip_network(n) for n in ("10.244.0.0/16", "10.96.0.0/16")}
+EXAMPLE_BLOCKS = {ipaddress.ip_network(n) for n in ("172.16.0.0/16", "172.31.0.0/16")} | CLUSTER_RANGES
 CONTENT_EXAMPLES = ipaddress.ip_network("10.0.0.0/16")
 METADATA = ipaddress.ip_address("169.254.169.254")
 # Documentation, loopback, link-local and unspecified; and the IPv4-mapped and
@@ -196,6 +201,9 @@ def ipv4_finding(text: str, prefix: str | None, content: bool) -> str | None:
         return None
     internal = addr.is_private or addr in SHARED
     if content and internal:
+        # 10.96.4.7/16 is one address inside a cluster range, not the range named whole.
+        if net in CLUSTER_RANGES and addr != net.network_address:
+            return "a private address"
         if net is not None and (net in WHOLE_BLOCKS or net in EXAMPLE_BLOCKS or net.subnet_of(CONTENT_EXAMPLES)):
             return None
         if net is None and (addr in CONTENT_EXAMPLES or addr == METADATA):
