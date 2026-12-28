@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 30
 tags: [quotas, reference, organizations, projects]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-28
 ---
 
 # Limits
@@ -155,6 +155,14 @@ An organization may hold 20 hosted zones and 10,000 record sets unless Origin Cl
 | Buckets | Not readable | Buckets in the region, of all your projects. A deleted bucket doesn't count, even while its name is held for 30 days | Create a bucket |
 
 An organization may hold 100 buckets in a region unless Origin Cloud support has raised its quota. Support can also set a bucket limit for a single project; a project budget you set with `UpdateProjectQuota` doesn't cover buckets yet. The bucket quota isn't returned by `GetOrganizationQuota`; the refusal message states the limit. The data stored in your buckets has no quota. For the buckets themselves, see [Object storage](../../object-storage/index.md).
+
+## Managed Kubernetes
+
+| Limit | Value |
+|---|---|
+| Nodes in a node pool | 100, whether you set the node count or autoscaling's maximum |
+
+A larger value is refused with `BAD_REQUEST`. A node pool's nodes are instances, so they also count against the [compute quotas](#compute).
 
 ## IAM
 
