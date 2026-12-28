@@ -131,6 +131,7 @@ The families appear in the following order. Traffic in `gb` is counted in decima
 | `kubernetes_cluster` | `kubernetes.cluster` | – | `seconds` |
 | `database_node` | `database.<instance_type>` | `instance_type` | `seconds` |
 | `database_storage` | `database.storage.<storage_class>` | `storage_class` | `gib_hours` |
+| `database_backup_storage` | `database.backup_storage` | – | `gib_hours` |
 
 ### compute_instance
 
@@ -259,6 +260,14 @@ The server's instance, boot volume and traffic are included and never billed sep
 > **Not yet available.** Managed databases aren't offered yet.
 
 The storage size you chose for a managed database, for each of its nodes and for the same time as [`database_node`](#database_node), however much of it holds data. The product key is `database.storage.` followed by the storage class. The only one is `database.storage.gp1`.
+
+### database_backup_storage
+
+> **Not yet available.** Managed databases aren't offered yet.
+
+What a managed database's backups take up beyond the free part, for the time they are stored. The logs kept for restoring to a point in time count too. The free part is the storage size you chose for the database, once, with or without a standby.
+
+After you delete a database, nothing is free: the backups that stay are billed in full, to the same project, until the last one expires or you delete it. The list price is 0.03 EUR per GiB-month (`unit_count` `730` `gib_hours`).
 
 ## Response headers
 
