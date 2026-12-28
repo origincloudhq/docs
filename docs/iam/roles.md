@@ -23,7 +23,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | ID | Name | For |
 |---|---|---|
 | [`roles/owner`](#rolesowner) | Owner | Full control of the organization's projects, resources and access, except billing accounts |
-| [`roles/viewer`](#rolesviewer) | Viewer | Read-only access to everything Owner can change; never a secret's value, an instance's user data, an object's contents or a billing account |
+| [`roles/viewer`](#rolesviewer) | Viewer | Read-only access to everything Owner can change; never a secret's value, an instance's user data or serial output, an object's contents or a billing account |
 | [`roles/iam.editor`](#rolesiameditor) | IAM Editor | Assigning and revoking roles, limited to roles whose permissions the holder already has; never Owner |
 | [`roles/iam.service-account-user`](#rolesiamservice-account-user) | Service Account User | Launching instances that run as service accounts; no tokens |
 | [`roles/iam.service-account-token-creator`](#rolesiamservice-account-token-creator) | Service Account Token Creator | Getting short-lived tokens of service accounts, by impersonating them |
@@ -92,7 +92,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `admin.usage` | `list` |
 | `compute.health_check` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.image` | `get`, `list`, `create`, `delete`, `update` |
-| `compute.instance` | `get`, `list`, `update`, `launch`, `terminate`, `start`, `stop`, `attach`, `detach`, `get_user_data`, `set_user_data`, `connect_serial_console` |
+| `compute.instance` | `get`, `list`, `update`, `launch`, `terminate`, `start`, `stop`, `attach`, `detach`, `get_user_data`, `set_user_data`, `get_serial_output`, `connect_serial_console` |
 | `compute.key_pair` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.launch_template` | `get`, `list`, `create`, `update`, `delete` |
 | `compute.placement_group` | `get`, `list`, `create`, `update`, `delete` |
@@ -141,7 +141,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 
 ## roles/viewer
 
-Read-only access: every `get` and `list` permission that Owner holds. A Viewer can list members, pending role bindings, service accounts and the audit log, but can't change anything. Viewer includes no billing account permission, and reads secrets' names and versions but never their values, reads instances but never their [user data](../compute/instances/user-data.md), and lists the objects in buckets but never downloads one.
+Read-only access: the `get` and `list` permissions that Owner holds, except those listed below as never included. A Viewer can list members, pending role bindings, service accounts and the audit log, but can't change anything. Viewer includes no billing account permission, and reads secrets' names and versions but never their values, reads instances but never their [user data](../compute/instances/user-data.md) (`get_user_data`) or [serial output](../compute/instances/serial-output.md) (`get_serial_output`), and lists the objects in buckets but never downloads one.
 
 **Scope:** org-wide or one project.
 

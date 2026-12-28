@@ -6,7 +6,7 @@ page_type: overview
 parent: home
 nav_order: 10
 tags: [overview, compute, instances]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-26
 ---
 
 # Instances
@@ -58,6 +58,7 @@ What the platform sets up inside the guest: the login user, time synchronization
 
 - [Launch an instance](launch.md)
 - [Configure an instance at launch with user-data](user-data.md): install software or run a script at first boot, read it back, and change it while stopped
+- [Read an instance's serial output](serial-output.md): see its boot loader's, kernel's and cloud-init's output when it doesn't boot or can't be reached
 - [Stop and start an instance](stop-start.md)
 - [Choose what a guest shutdown does](shutdown-behavior.md): stop the instance, or terminate it
 - [Change an instance's type](change-type.md)

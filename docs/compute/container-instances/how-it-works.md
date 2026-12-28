@@ -136,13 +136,15 @@ To know exactly what an instance runs, name the image by digest: `nginx@sha256:â
 | The configuration | Kept | Kept | Given anew at launch |
 | The pulled image and the digest its tag resolved to | Kept | Kept | Pulled and resolved anew |
 | Secrets named as `versions/latest`, bucket files | Read again | Read again | Read again |
-| The container's output | Not available to you | Not available to you | Lost |
+| The containers' output on the serial port | Kept, up to the last 768 KiB | Kept for 24 hours | Lost |
 
 A volume you attached is never deleted with the instance.
 
 ## Output and logs
 
-> **Important:** You can't read the container's output. It goes to the instance's serial console and to a log in memory, and neither is available through the API, the CLI or the console. Let your program send its logs to a log service of yours.
+The container's standard output and standard error go to the instance's serial port, each line marked with its stream and a timestamp, beside the instance's own messages: waiting for a volume, pulling the image, the container's exit codes and restarts. Read them as the instance's [serial output](../instances/serial-output.md), which needs `compute.instance.get_serial_output`. A sidecar's lines carry its name.
+
+The serial port carries about 11 KB a second. When the containers write more, lines are dropped there and the gap is marked, such as `[â€¦ 4812 bytes dropped]`; the instance's own messages are never dropped. What is kept is the last 768 KiB to 1 MiB of each start, for 24 hours after the instance stops. For complete or longer-lived logs, let your program send them to a log service of yours.
 
 What you can observe from outside is the instance's [health](../instances/health-checks.md), the [health checks](../instances/service-health-checks.md) you define, and its [metrics](../../observability/index.md), such as CPU, network and volume traffic. If a container doesn't come up, see [A container instance is RUNNING, but its container isn't](../troubleshooting/index.md#a-container-instance-is-running-but-its-container-isnt).
 

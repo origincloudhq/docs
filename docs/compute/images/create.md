@@ -7,7 +7,7 @@ parent: images
 nav_order: 20
 tags: [compute, images, snapshots, cli, api]
 related: [images, instances-guest-environment]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-26
 ---
 
 # Create an image
@@ -30,7 +30,9 @@ Create your own image to launch more instances with the same software and config
 
    If you skip this, every instance from the image shares one machine-id, which breaks VXLAN networking between them. See [Guest environment](../instances/guest-environment.md#machine-identity).
 
-2. Stop the instance, so the snapshot captures a cleanly shut-down file system. See [Stop and start an instance](../instances/stop-start.md).
+2. Check that the kernel writes to the serial port: `cat /proc/cmdline` shows `console=ttyS0`, the last `console=` entry. Instances from the public Origin Linux, AlmaLinux and Rocky Linux images do. Without it, the [serial output](../instances/serial-output.md) of instances from your image stays empty, and you can't see why one doesn't boot. See [Your own images](../instances/serial-output.md#your-own-images) for how to set it.
+
+3. Stop the instance, so the snapshot captures a cleanly shut-down file system. See [Stop and start an instance](../instances/stop-start.md).
 
 ## Snapshot the root disk
 

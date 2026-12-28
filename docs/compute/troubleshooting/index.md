@@ -2,12 +2,12 @@
 id: troubleshooting
 title: Troubleshoot Compute
 nav_title: Troubleshooting
-description: Fix common Compute problems - failed instances, refused launches, unknown health, failing health checks, containers that don't start, clock, SSH and pod networking issues.
+description: Fix common Compute problems - failed instances, refused launches, guests that don't boot, unknown health, failing health checks, containers that don't start, clock, SSH and pod networking issues.
 page_type: troubleshooting
 parent: home
 nav_order: 60
 tags: [troubleshooting, compute, instances]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Troubleshoot Compute
@@ -127,6 +127,20 @@ See [Guest environment](../instances/guest-environment.md#time-synchronization).
 4. Check that the instance has a public address: a floating IP associated with its network interface, or one the platform assigned at launch. `origin network list-floating-ips` shows each floating IP's `address` and `networkInterface`. See [Floating IPs](../../network/internet-access/floating-ips.md).
 5. In a VPC you created, check that the VPC has an Internet Gateway and the instance's subnet has a route table with a default route to it. See [Route tables](../../network/internet-access/route-tables.md).
 6. Check that the instance is `RUNNING` and its `health.availability` is `AVAILABLE`.
+7. Read the instance's [serial output](../instances/serial-output.md). It shows whether the guest booted, got an address from DHCP, ran cloud-init, created the login user and started its SSH server, or where it stopped.
+
+## An instance is RUNNING, but its guest doesn't come up
+
+**Symptom:** The instance reads `RUNNING`, but it doesn't answer on the network, its health checks fail, or SSH times out, long after the launch or a start.
+
+**Cause:** `RUNNING` says that the virtual machine runs, not that its guest booted. The boot loader, the kernel or cloud-init stopped on an error, or the guest is waiting for something, such as a disk it can't find or a file system check.
+
+**Resolution:**
+
+1. Read the instance's [serial output](../instances/serial-output.md) and look at its last lines.
+2. For your own image, check that its kernel writes to the serial port: empty output from a running instance usually means it doesn't. See [Your own images](../instances/serial-output.md#your-own-images).
+3. If cloud-init reports an error in your user data, fix the user data while the instance is stopped. See [Change user data while the instance is stopped](../instances/user-data.md#change-user-data-while-the-instance-is-stopped).
+4. If the output stops at a step the platform handles, such as fetching the instance's configuration from `169.254.169.254`, contact Origin Cloud support with the instance's name and the last lines of its output.
 
 ## Pod networking broken between cloned instances
 
@@ -166,32 +180,33 @@ The opposite doesn't hold: a `HEALTHY` check doesn't mean your clients reach the
 
 **Symptom:** A [container instance](../container-instances/index.md) reads `RUNNING`, but its service doesn't answer, minutes after the launch.
 
-**Cause:** `RUNNING` says that the virtual machine runs. The container starts only once its volumes are attached, its image is pulled, and its secrets and bucket files are read. Something of that is missing, or the container starts and exits again. The instance keeps trying, and its messages and the container's output aren't available to you, so check the causes in this order.
+**Cause:** `RUNNING` says that the virtual machine runs. The container starts only once its volumes are attached, its image is pulled, and its secrets and bucket files are read. Something of that is missing, or the container starts and exits again. The instance keeps trying, and says what it waits for or why the container stopped on its serial port.
 
 **Resolution:**
 
-1. Read the instance's configuration back, as the platform has it, in `imageConfig`. The CLI prints it from version 7.2.0:
+1. Read the instance's [serial output](../instances/serial-output.md). Its last lines name what the instance waits for, such as a volume, or why the image couldn't be pulled or a secret couldn't be read, and show the container's own output and exit code. If it names the cause, fix that and skip the rest.
+2. Read the instance's configuration back, as the platform has it, in `imageConfig`. The CLI prints it from version 7.2.0:
 
    ```sh
    origin compute get-instance --instance <instance-id>
    ```
 
-2. Check that every volume in `volumeMounts` is attached to this instance. The container waits for all of them:
+3. Check that every volume in `volumeMounts` is attached to this instance. The container waits for all of them:
 
    ```sh
    origin compute list-volume-attachments --instance <instance-id>
    ```
 
    A volume has to be blank, or hold an ext4 or XFS file system without a partition table. See [What a volume must look like](../container-instances/data-volume.md#what-a-volume-must-look-like).
-3. Check that the instance reaches the internet: it needs a public address or a NAT gateway, a route, and a security group with an egress rule. See [Network](../container-instances/how-it-works.md#network).
-4. Check the image on your own computer. `docker manifest inspect <image>` shows whether the name is right and whether there is a `linux/amd64` build. For a private registry, check the [credentials](../container-instances/private-registry.md#store-the-credentials).
-5. Check that the boot volume has room for the image. Without `bootVolume` in the launch, it has little.
-6. Check that each `mode` in `files` is octal, such as `"0400"`, and that each bucket object exists.
-7. If the configuration names secrets for the container, look for the instance's reads in the [audit log](../../iam/audit-log.md). Reads that succeeded, again and again, mean that the container starts and exits.
-8. Run the image on your own computer with the same command, arguments, variables and user. This shows most reasons for a container that exits at once, such as a missing variable or a data directory its user can't write to.
-9. If the service runs, but only your clients don't reach it, check that it listens on `0.0.0.0` and not on `127.0.0.1`, and that a security group admits its port. A [health check](../instances/service-health-checks.md) tells the two apart: security groups don't apply to its probes.
+4. Check that the instance reaches the internet: it needs a public address or a NAT gateway, a route, and a security group with an egress rule. See [Network](../container-instances/how-it-works.md#network).
+5. Check the image on your own computer. `docker manifest inspect <image>` shows whether the name is right and whether there is a `linux/amd64` build. For a private registry, check the [credentials](../container-instances/private-registry.md#store-the-credentials).
+6. Check that the boot volume has room for the image. Without `bootVolume` in the launch, it has little.
+7. Check that each `mode` in `files` is octal, such as `"0400"`, and that each bucket object exists.
+8. If the configuration names secrets for the container, look for the instance's reads in the [audit log](../../iam/audit-log.md). Reads that succeeded, again and again, mean that the container starts and exits.
+9. Run the image on your own computer with the same command, arguments, variables and user. This shows most reasons for a container that exits at once, such as a missing variable or a data directory its user can't write to.
+10. If the service runs, but only your clients don't reach it, check that it listens on `0.0.0.0` and not on `127.0.0.1`, and that a security group admits its port. A [health check](../instances/service-health-checks.md) tells the two apart: security groups don't apply to its probes.
 
-If the configuration has `sidecars`, check steps 4 to 8 for each of them too. The main container starts only once every sidecar has started, so a sidecar whose image can't be pulled or whose secret can't be read holds it back. Check also that no sidecar is named `main`, and that no two containers listen on the same port.
+If the configuration has `sidecars`, check steps 5 to 9 for each of them too. The main container starts only once every sidecar has started, so a sidecar whose image can't be pulled or whose secret can't be read holds it back. Check also that no sidecar is named `main`, and that no two containers listen on the same port.
 
 A configuration can't be changed on the instance. Launch a new one with the corrected configuration. See [Update a container instance by replacing it](../container-instances/replace.md).
 
