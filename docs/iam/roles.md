@@ -14,7 +14,7 @@ last_reviewed: 2026-12-27
 <!-- Source of truth: the built-in role and permission catalog in the IAM service.
      Check every table against `origin iam list-roles` when roles change. -->
 
-Origin Cloud has forty-seven built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
+Origin Cloud has forty-nine built-in roles. You can also create your own; see [Manage custom roles](custom-roles.md).
 
 A role's name tells you who manages it. Every built-in role is named `roles/{role}`, with no organization or project in its name: Origin Cloud manages it, it changes with the platform (Owner and Viewer, for instance, gain the permissions of each new service), and you can't edit or delete it. A role with an organization or a project in its name, `organizations/{organization}/roles/{role}` or `projects/{project}/roles/{role}`, is a custom role: your own, which you create and change yourself, and bind to members the same way as a built-in role. See [Manage custom roles](custom-roles.md) and [Bind a custom role](custom-roles.md#bind-a-custom-role).
 
@@ -55,6 +55,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/kubernetes.viewer`](#roleskubernetesviewer) | Kubernetes Viewer | Reading a project's Kubernetes clusters and node pools |
 | [`roles/kubernetes.node-pool-agent`](#roleskubernetesnode-pool-agent) | Kubernetes Node Pool Agent | The Kubernetes service's agent only: a project's instances, and viewing its service accounts, for node pools; reading the network path of its nodes' egress and its node pools' VPCs |
 | [`roles/kubernetes.node-account-user`](#roleskubernetesnode-account-user) | Kubernetes Node Account User | The Kubernetes service's agent only, narrowed to one of a cluster's service accounts: acting as it |
+| [`roles/kubernetes.cluster-autoscaler`](#roleskubernetescluster-autoscaler) | Kubernetes Cluster Autoscaler | A Kubernetes cluster's autoscaler: reading the cluster's node pools, changing an autoscaled one's node count and removing chosen nodes |
 | [`roles/observability.log-writer`](#rolesobservabilitylog-writer) | Observability Log Writer | A workload that writes its logs, and nothing else |
 | [`roles/observability.log-viewer`](#rolesobservabilitylog-viewer) | Observability Log Viewer | Reading a project's log groups and their entries |
 | [`roles/observability.log-admin`](#rolesobservabilitylog-admin) | Observability Log Admin | Full control of a project's log groups and their entries |
@@ -561,7 +562,7 @@ A binding of it to anyone but the Kubernetes service's agent, or an invitation t
 
 ## roles/kubernetes.node-account-user
 
-For the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, only, on one of a cluster's service accounts (its node service account, or its cloud controller manager's or CSI controller's): it launches instances that run as the node service account. It can't delete the account, or get its tokens, keys or HMAC keys. The Kubernetes service removes a cluster's service accounts with the cluster, which takes no role.
+For the Kubernetes service's agent, `//iam.origincloudapis.eu/serviceAgents/kubernetes`, only, on one of a cluster's service accounts (its node service account, or its cloud controller manager's, CSI controller's or cluster autoscaler's): it launches instances that run as the node service account. It can't delete the account, or get its tokens, keys or HMAC keys. The Kubernetes service removes a cluster's service accounts with the cluster, which takes no role.
 
 It is bound only on a project with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the clusters' service accounts: a binding on the whole project or organization is refused with `BAD_REQUEST` on its `resources`, since it would reach every service account there, yours included. A binding of it to anyone but the Kubernetes service's agent, or an invitation to it, is refused with `BAD_REQUEST`.
 
@@ -570,6 +571,18 @@ It is bound only on a project with a [list of resources](access-model.md#binding
 | Resource | Actions |
 |---|---|
 | `iam.service_account` | `act_as` |
+
+## roles/kubernetes.cluster-autoscaler
+
+For the cluster autoscaler of a managed Kubernetes cluster: it finds the cluster's node pools, changes the node count of an autoscaled one within its minimum and maximum, and removes the nodes it chooses. A Kubernetes Cluster Autoscaler can't create, change or delete a node pool, launch an instance itself, read or change the cluster, or sign in to it.
+
+The Kubernetes service binds it to each cluster's autoscaler service account, on the project with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming that cluster alone. So one cluster's autoscaler reaches no other cluster's node pools. See [Service accounts Origin Cloud manages](service-agents.md#service-accounts-origin-cloud-manages).
+
+**Scope:** org-wide, one project, or listed clusters and node pools.
+
+| Resource | Actions |
+|---|---|
+| `kubernetes.node_pool` | `get`, `list`, `remove_nodes`, `resize` |
 
 ## roles/observability.log-writer
 

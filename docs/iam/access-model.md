@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 10
 tags: [iam, roles, security]
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-27
 ---
 
 # Access model
@@ -63,7 +63,7 @@ The role applies only to resources inside that one project. It doesn't apply to 
 
 ### Bindings limited to a list of resources
 
-An org-wide or project-scoped binding can be limited further, to a list of up to 100 resources inside its scope, named by their full names. Such a binding grants its role on the listed resources only. It grants nothing on the rest of its scope, and nothing on the organization or the project itself, so it never allows listing or creating resources there. A binding with no list covers its whole scope, as described above.
+An org-wide or project-scoped binding can be limited further, to a list of up to 100 resources inside its scope, named by their full names. Such a binding grants its role on the listed resources only; a listed Kubernetes cluster includes its node pools. It grants nothing on the rest of its scope, and nothing on the organization or the project itself, so it never allows listing or creating resources there. A binding with no list covers its whole scope, as described above.
 
 A binding can list only the kinds of resource a service offers per-resource access for, and a binding listing anything else is refused with [`BAD_REQUEST`](../platform/reference/errors.md#bad_request). These kinds can be listed so far:
 
