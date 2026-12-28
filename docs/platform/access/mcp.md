@@ -44,8 +44,7 @@ For Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot and Claude Desktop, `
    | Flag | Effect |
    |---|---|
    | `--read-only` | Serves only the tools that change nothing: reads, and waiting for operations. |
-   | `--toolsets pvs,location` | Serves only the named services' tools. The toolsets are `billing`, `compute`, `dns`, `iam`, `kms`, `location`, `network`, `observability`, `pvs`, `resourcemanager`, `secretmanager` and `support`, named like the CLI's command groups. |
-
+   | `--toolsets pvs,location` | Serves only the named services' tools. The toolsets are `billing`, `compute`, `dns`, `iam`, `kms`, `kubernetes`, `location`, `network`, `objectstorage`, `observability`, `pvs`, `resourcemanager`, `secretmanager` and `support`, named like the CLI's command groups. |
 
 3. Verify the connection: ask the agent which zones Origin Cloud has. It answers by calling the `location_list_zones` tool.
 
