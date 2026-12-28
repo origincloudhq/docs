@@ -124,7 +124,7 @@ Options are query parameters of the URL, since many clients take nothing but a U
 
 | Parameter | Effect | Default |
 |---|---|---|
-| `toolsets=pvs,compute` | Serves only the named services' tools, comma-separated. The toolsets are those of [`origin mcp serve`](mcp.md#connect-the-agent), and `kubernetes`, Managed Kubernetes's clusters and node pools. | Every toolset |
+| `toolsets=pvs,compute` | Serves only the named services' tools, comma-separated. The toolsets are those of [`origin mcp serve`](mcp.md#connect-the-agent). | Every toolset |
 | `read_only=true` | Serves only the tools that change nothing: reads, and waiting for operations. | `false` |
 
 For example, an agent that only looks at volumes and instances:

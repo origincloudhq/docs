@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 80
 tags: [iam, reference, cli, api]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-27
 ---
 
 # IAM reference
@@ -85,6 +85,38 @@ The security token service answers at `https://sts.origincloudapis.eu`. It's a p
 
 The same exchange is an OAuth 2.0 token exchange request (RFC 8693) at `POST /v1/token`, for OAuth clients: the form fields `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`, `subject_token` and `subject_token_type=urn:ietf:params:oauth:token-type:jwt`, optionally `requested_token_lifetime` in seconds and `audience`, as above; an audience it issues no token for is answered `invalid_target`. [Authenticate from GitHub Actions](../github-actions.md#exchange-the-token-yourself) shows it with curl.
 
+### Cluster sign-in
+
+The security token service signs a caller in to a Managed Kubernetes cluster with an OAuth 2.0 token exchange (RFC 8693) at `POST /v1/token`. This is the request `kubectl`'s credential plugin sends:
+
+| Form field | Value |
+|---|---|
+| `grant_type` | `urn:ietf:params:oauth:grant-type:token-exchange` |
+| `audience` | The cluster's full name, `//kubernetes.origincloudapis.eu/projects/<project>/regions/<region>/clusters/<cluster>` |
+| `subject_token` | Your access token: a person's sign-in token for the API, as the CLI holds it, or a service account's access token |
+| `subject_token_type` | `urn:ietf:params:oauth:token-type:access_token` (or `urn:ietf:params:oauth:token-type:jwt`) |
+
+The request names nothing else: a `service_account`, an actor, a `requested_token_lifetime` or another `requested_token_type` is refused with `invalid_request`, and an `audience` that isn't a cluster's full name in the service's region with `invalid_target`.
+
+```bash
+curl -s https://sts.origincloudapis.eu/v1/token \
+  -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+  -d audience=//kubernetes.origincloudapis.eu/projects/my-project/regions/eu-central1/clusters/cls-4pXFm2RvUq9 \
+  -d subject_token="$ACCESS_TOKEN" \
+  -d subject_token_type=urn:ietf:params:oauth:token-type:access_token
+```
+
+The answer is `access_token`, `issued_token_type` `urn:ietf:params:oauth:token-type:jwt`, `token_type` `Bearer` and `expires_in`. The token is a JWT signed `ES256` by the availability zone's Kubernetes issuer, whose discovery document is at `https://sts.origincloudapis.eu/zones/<zone>/kubernetes/.well-known/openid-configuration`:
+
+| Claim | Value |
+|---|---|
+| `iss` | `https://sts.origincloudapis.eu/zones/<zone>/kubernetes` |
+| `aud` | The cluster's full name, and no other cluster's |
+| `sub` | Your full name in IAM: `//iam.origincloudapis.eu/users/<user-id>`, or the service account's |
+| `groups` | Your access levels on the cluster: `origin:kubernetes:admin`, `origin:kubernetes:edit` and `origin:kubernetes:view`, each that you hold |
+| `exp` | At most an hour after `iat`, and never after the token you exchanged |
+
+Your access levels are read from your roles at every sign-in (see [Managed Kubernetes roles](../../kubernetes/reference/index.md)), so a role granted or removed shows in your next token. A token already issued keeps the levels it names until it expires, at most an hour later, so a removed role or access level stays effective in the cluster until then. See [Sign in to a cluster with kubectl](../../kubernetes/sign-in.md). Without any level on the cluster, the request is refused with `access_denied` (403), without saying why; the [audit log](../audit-log.md) records it as `sts.kubernetes.sign_in`.
 
 ### Service account keys
 

@@ -523,9 +523,7 @@ For a workload or a person that uses a project's buckets without administering t
 
 ## roles/kubernetes.admin
 
-> **Not yet available.** Managed Kubernetes isn't offered yet. The three Kubernetes roles can be assigned, but grant nothing until it is.
-
-Full control of a project's Kubernetes clusters and their node pools: creates, reads, lists, changes and deletes them, and gets break-glass credentials for them. Inside a cluster, its holder will be a cluster administrator (`access_admin`).
+Full control of a project's Kubernetes clusters and their node pools: creates, reads, lists, changes and deletes them, and gets break-glass credentials for them. Inside a cluster, its holder is a cluster administrator (`access_admin`).
 
 **Scope:** org-wide or one project.
 
@@ -537,7 +535,7 @@ Full control of a project's Kubernetes clusters and their node pools: creates, r
 
 ## roles/kubernetes.developer
 
-Reads and lists a project's Kubernetes clusters and their node pools, to deploy to them. A Kubernetes Developer can't create, change or delete a cluster or a node pool. On the clusters and node pools themselves it holds what [`roles/kubernetes.viewer`](#roleskubernetesviewer) holds; the two differ inside a cluster, where a developer will change workloads (`access_edit`) and a viewer only read them (`access_view`).
+Reads and lists a project's Kubernetes clusters and their node pools, to deploy to them. A Kubernetes Developer can't create, change or delete a cluster or a node pool. On the clusters and node pools themselves it holds what [`roles/kubernetes.viewer`](#roleskubernetesviewer) holds; the two differ inside a cluster, where a developer changes workloads (`access_edit`) and a viewer only reads them (`access_view`).
 
 **Scope:** org-wide or one project.
 
@@ -549,7 +547,7 @@ Reads and lists a project's Kubernetes clusters and their node pools, to deploy 
 
 ## roles/kubernetes.viewer
 
-Reads and lists a project's Kubernetes clusters and their node pools: a cluster's Kubernetes version, state, endpoint and tags, and a node pool's zone, instance type, node count and state. A Kubernetes Viewer can't create, change or delete a cluster or a node pool. Inside a cluster, its holder will read workloads (`access_view`).
+Reads and lists a project's Kubernetes clusters and their node pools: a cluster's Kubernetes version, state, endpoint and tags, and a node pool's zone, instance type, node count and state. A Kubernetes Viewer can't create, change or delete a cluster or a node pool. Inside a cluster, its holder reads workloads (`access_view`).
 
 **Scope:** org-wide or one project.
 
