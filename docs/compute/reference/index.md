@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 50
 tags: [reference, compute]
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-28
 ---
 
 # Compute reference
@@ -44,6 +44,10 @@ An instance's `serialConsoleEnabled` is the switch for interactive access to its
 - with `UpdateInstance` and `updateMask=serialConsoleEnabled`, also while the instance runs. The change takes no restart. A terminating or terminated instance's switch can't be changed.
 
 Every read of the instance shows it, and a change of it changes the instance's `etag`. Like any update, the change is recorded in the audit log as `compute.instance.update`.
+
+## Owner
+
+An instance's `owner` is the full name of the resource that an Origin Cloud service runs the instance for, such as a managed database. Your own instances have none. Only the service sets it, when it launches the instance, and it never changes: `LaunchInstance` refuses an `owner` from anyone else with `INVALID_ARGUMENT`. The audit log's entry of the launch, `compute.instance.launch`, names it in `details`.
 
 ## Names
 
