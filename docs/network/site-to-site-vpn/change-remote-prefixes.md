@@ -19,6 +19,7 @@ A VPN connection's remote prefixes are the networks behind your device that its 
 - `roles/owner` on the project. See [Roles](../../iam/roles.md#rolesowner).
 - The new prefixes, each IPv4, none the default route, none overlapping the VPC's IPv4 range, each other, or a prefix of another connection of any VPN gateway of the VPC.
 
+
 ## Change the prefixes
 
 1. Read the connection and note its current `remotePrefixes`:

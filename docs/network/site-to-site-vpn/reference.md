@@ -135,6 +135,7 @@ At least one of `ipAddress` and `wireguardPublicKey` is set. None of `ipAddress`
 | Traffic inside a tunnel | IPv4 only |
 | Routing | Static: the connection's remote prefixes and your routes. No BGP. |
 
+
 ## Quotas
 
 | Quota | Default per organization | Checked when you |

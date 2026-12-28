@@ -68,6 +68,7 @@ The connection's public address, which your device connects to. You allocate it 
 **Remote prefixes**  
 The IPv4 prefixes behind your device that the tunnel carries traffic to, 1 to 20 of them, such as `192.168.0.0/16`. A prefix may not be the default route or either half of it (`0.0.0.0/1` or the upper `/1`), which the VPC's internet routing holds, overlap the VPC's IPv4 range, overlap another prefix of the same connection, or overlap a prefix of another connection of any VPN gateway of the VPC. You can change them at any time; see [Add or change remote prefixes](change-remote-prefixes.md).
 
+
 **Keys**  
 The platform generates the connection's keys. Both types authenticate with a preshared key, and a WireGuard connection also gets a key pair for the gateway's side. The preshared key is shown once, in the response that creates the connection, and never again. If you lose it, rotate the key to get a new one; see [Rotate a VPN connection's key](rotate-key.md). The gateway side's WireGuard public key is not secret and can be read at any time.
 
@@ -86,6 +87,7 @@ A subnet sends traffic into a tunnel only when its own route table has a route t
 | `192.168.0.0/16` | The VPN gateway of the connection that carries `192.168.0.0/16` |
 
 A route to a VPN gateway takes any IPv4 prefix except the default route, as long as it doesn't overlap the VPC's own IPv4 range. It doesn't give the subnet internet access. For how to add routes, see [Route tables](../internet-access/route-tables.md#change-routes).
+
 
 The route decides traffic in both directions:
 

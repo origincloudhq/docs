@@ -66,6 +66,7 @@ last_reviewed: 2026-12-22
 - `has host bits set`: the range isn't written as its network address. The message shows the range to use.
 - `overlaps ..., the IPv6 range of another VPC in this organization`: another of your organization's VPCs holds an overlapping range.
 
+
 **Resolution:** Run `create-vpc` again with a range that follows the rules. See [Choose a private IPv6 range](../vpcs/addressing.md#choose-a-private-ipv6-range).
 
 ## A subnet or VPC delete is refused
