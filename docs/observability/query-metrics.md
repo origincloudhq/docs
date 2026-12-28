@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 20
 tags: [observability, metrics, cli, api]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 ---
 
 # Query metrics
@@ -173,6 +173,7 @@ curl -sS -G \
   --data-urlencode "period=300s" \
   --data-urlencode "statistic=MIN"
 ```
+
 
 One query has one statistic, so ask for counters, such as the instance's CPU time, in a query of their own. An instance that isn't a burst instance has an empty series.
 

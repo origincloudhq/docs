@@ -7,7 +7,7 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [reference, observability, metrics, api, errors]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 ---
 
 # Metrics reference
@@ -66,6 +66,7 @@ The lowest balance collected during the period. `0` means the instance ran out o
 
 **MAX**  
 The highest balance collected during the period.
+
 
 
 ## compute.origincloudapis.eu/health_check/healthy_seconds
