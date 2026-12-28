@@ -10,7 +10,7 @@ cd site
 npm ci
 npx playwright install chromium   # Mermaid is rendered at build time
 npm run dev      # http://localhost:4321/docs/
-npm run build    # astro build + check-links + check-markdown + Pagefind index, into dist/
+npm run build    # patch-astro + astro build + check-links + check-markdown + Pagefind index, into dist/
 ```
 
 `npm run build` needs Playwright's Chromium: Mermaid diagrams are rendered to
@@ -21,6 +21,7 @@ SVG at build time, not in the browser.
 | Requirement | How |
 |---|---|
 | Content | `src/content.config.ts` loads `../docs/**/*.md` with the frontmatter schema the source checks; an unknown key or an unpublished `availability` fails the build. |
+| Completeness | A build renders every page or fails. `scripts/patch-astro.mjs` fixes a lost write in Astro's content store that left out the pages rendered last (`npm test` covers it); `src/lib/strict-loader.mjs` fails the build on a page that fails to render, naming it; `scripts/check-links.mjs` fails on a source page without a built one. |
 | Links | Pages link to each other by file path, as they read on GitHub; `src/lib/remark-doc-links.mjs` rewrites them to routes, and `scripts/check-links.mjs` fails the build on a broken link in the source or in `dist/`. |
 | Brand | Brand System v2, vendored from the Origin Cloud brand kit: `src/styles/brand/` holds the kit's `tokens.css` and `components.css` (do not edit; re-copy from the kit), and header, footer, breadcrumbs, "On this page", chips and the guide grid use the kit's `oc-` markup. `src/styles/docs.css` holds only what the kit has no component for, and contains no hex codes. |
 | Code examples | `astro-expressive-code`, plus a `Tabs` component. |

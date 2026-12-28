@@ -49,6 +49,12 @@ jobs:
         working-directory: site
         run: npm ci
 
+      # Astro's content store is patched before the build
+      # (site/scripts/patch-astro.mjs); this fails if it loses writes.
+      - name: Test the content store
+        working-directory: site
+        run: npm test
+
       # Mermaid diagrams are rendered to SVG at build time, in Chromium.
       - name: Install Chromium for Mermaid
         working-directory: site

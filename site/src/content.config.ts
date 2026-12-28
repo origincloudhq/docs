@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content'
 import { glob } from 'astro/loaders'
+import { strict } from './lib/strict-loader.mjs'
 
 /**
  * The schema is the source repository's `user-docs` frontmatter, which was written
@@ -11,7 +12,7 @@ import { glob } from 'astro/loaders'
  * upstream checker gives.
  */
 const docs = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: '../docs' }),
+  loader: strict(glob({ pattern: '**/*.md', base: '../docs' })),
   schema: z
     .object({
       id: z.string(),
