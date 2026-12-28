@@ -110,6 +110,7 @@ origin network delete-route-table-association --subnet <subnet-id> \
 - Deleting a VPN gateway while a route still names it.
 - A route with a `vpcEndpoint` target, a route of your own to exactly a gateway endpoint's service address, and deleting a gateway endpoint's route.
 
+
 ## Related
 
 - [Give a private subnet internet access with a NAT gateway](nat-gateways.md)

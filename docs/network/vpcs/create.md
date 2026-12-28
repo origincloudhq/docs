@@ -19,6 +19,7 @@ Create your own VPC when you want to choose its address range or control which s
 - If you want your own IPv4 range, a private range between `/16` and `/28`. See [VPC and subnet addressing](addressing.md) for how the range sets the subnet size.
 - If you want a private IPv6 range of your own, a unique local range between `/48` and `/60` that no other VPC in your organization overlaps. See [Choose a private IPv6 range](addressing.md#choose-a-private-ipv6-range).
 
+
 Creating VPCs and subnets doesn't require a payment method.
 
 ## Create the VPC

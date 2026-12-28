@@ -20,6 +20,7 @@ You can choose the IPv4 range with `--ipv4-cidr-block` when you create the VPC. 
 
 If you don't choose one, the platform picks a random `/16` from `172.16.0.0/16` to `172.31.0.0/16` that no other VPC in your organization uses. There are only 16 such ranges, so `create-vpc` without `--ipv4-cidr-block` can be refused with a message telling you to specify an IPv4 CIDR. Pass a range of your own and the request succeeds.
 
+
 ## Subnet size
 
 Subnets are eight bits narrower than the VPC, with `/29` as the smallest size; the VPC's `subnetIpv4PrefixLength` shows it. The following table shows some examples.
@@ -56,6 +57,7 @@ You can choose a private IPv6 range instead, with `--ipv6-cidr-block` when you c
 - must be unique local address space (RFC 4193): in practice a range whose first byte is `fd`, followed by a random 40-bit global ID, as RFC 4193 recommends,
 - must be sized between `/48` and `/60`, and written as its network address, with every bit after the prefix length zero,
 - must not overlap the IPv6 range of another VPC in your organization. VPCs in different organizations may use the same range.
+
 
 A request that breaks one of these rules is refused with a message naming `vpc.ipv6CidrBlock` and the rule.
 

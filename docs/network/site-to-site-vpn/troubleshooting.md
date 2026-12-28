@@ -68,6 +68,7 @@ last_reviewed: 2026-12-01
 - **Remote prefixes:** a prefix is IPv6, the default route or a half of it (`0.0.0.0/1` or the upper `/1`), has bits set past its length, or overlaps the VPC's range, another prefix of the list or a prefix of another connection of any VPN gateway of the VPC; the message names that connection. Correct the list; see [VPN connection](how-it-works.md#vpn-connection).
 - **A quota:** see [Quotas](reference.md#quotas).
 
+
 ## Deleting a VPN resource is refused
 
 **Symptom:** Deleting a VPN gateway or a customer gateway fails with [`CONFLICT`](../../platform/reference/errors.md#conflict), naming what still uses it.
