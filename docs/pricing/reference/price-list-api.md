@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 10
 tags: [reference, pricing, api]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-28
 ---
 
 # Price list API
@@ -85,7 +85,7 @@ Fields of each entry in `prices`:
 | Field | Type | Description |
 |---|---|---|
 | `product_key` | string | What the price bills, for example `compute.gp1.core.2`. Usage and cost reports use the same key. |
-| `dimensions` | object | The parts of the product key, already split out: `instance_type` for `compute_instance`, `storage_class` for `storage_volume`. The field is absent when the family has no dimensions. |
+| `dimensions` | object | The parts of the product key, already split out: `instance_type` for `compute_instance`, `storage_class` for `storage_volume`, and the same two for `database_node` and `database_storage`. The field is absent when the family has no dimensions. |
 | `unit_type` | string | The unit the price is per: `seconds`, `gib_hours`, `gb`, `metric_months`, `requests`, `samples`, or `queries`. |
 | `unit_count` | integer | How many units `amount` is for. `3600` `seconds` is an hourly rate; `730` `gib_hours` is a rate per GiB for 730 hours. |
 | `amount` | string | The price in euro for `unit_count` units, as a decimal string so no rounding is introduced. |
@@ -129,6 +129,8 @@ The families appear in the following order. Traffic in `gb` is counted in decima
 | `objectstorage_request_read` | `objectstorage.request_read_<redundancy_class>` | `redundancy_class` | `requests` |
 | `objectstorage_egress` | `objectstorage.egress` | – | `gb` |
 | `kubernetes_cluster` | `kubernetes.cluster` | – | `seconds` |
+| `database_node` | `database.<instance_type>` | `instance_type` | `seconds` |
+| `database_storage` | `database.storage.<storage_class>` | `storage_class` | `gib_hours` |
 
 ### compute_instance
 
@@ -243,6 +245,20 @@ The data Object Storage sends from your buckets to clients on the internet, in d
 ### kubernetes_cluster
 
 The time a Kubernetes cluster exists, from its creation until its deletion completes, whatever its state. It pays for the cluster's highly available control plane; its API endpoint's load balancer and public IP and the backups of its control plane are included and never billed separately. The cluster's nodes, volumes and your own load balancers are billed as usual. There is no free quota. The list price is 0.06 EUR per hour at this page's last review; the price list itself is authoritative.
+
+### database_node
+
+> **Not yet available.** Managed databases aren't offered yet.
+
+The time each node of a managed database runs, priced per instance type. The product key is `database.` followed by the instance type, for example `database.gp1.core.2`. It counts from when the database first runs until its deletion completes. A database with a standby has two nodes. A database that never ran isn't billed.
+
+The server's instance, boot volume and traffic are included and never billed separately. The secret with the administrator's password is in your project and billed as any other, under [`secretmanager_secret_version`](#secretmanager_secret_version), [`secretmanager_access`](#secretmanager_access) and the [`kms_key_version`](#kms_key_version) and [`kms_request`](#kms_request) of the key that encrypts it. It stays when the database is deleted, and is billed until you delete it.
+
+### database_storage
+
+> **Not yet available.** Managed databases aren't offered yet.
+
+The storage size you chose for a managed database, for each of its nodes and for the same time as [`database_node`](#database_node), however much of it holds data. The product key is `database.storage.` followed by the storage class. The only one is `database.storage.gp1`.
 
 ## Response headers
 
