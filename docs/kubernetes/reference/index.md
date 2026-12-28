@@ -97,7 +97,7 @@ Paths are relative to `https://kubernetes.origincloudapis.eu/v1beta1/`, and `<cl
 | `GetCluster` | `GET <cluster>` | `kubernetes.cluster.get` | One cluster. |
 | `CreateCluster` | `POST projects/<project-id>/regions/<region>/clusters` | `kubernetes.cluster.create` | Creates a cluster from the body's `kubernetesVersion` and optional `tags` and `endpointAllowList`. Answers with an [operation](#operations). The cluster is `PROVISIONING` at once; the operation is done once it's `RUNNING`, with the cluster as its `response`, or failed once it's `FAILED`. |
 | `UpdateCluster` | `PATCH <cluster>?updateMask=<fields>` | `kubernetes.cluster.update` | Changes the fields `updateMask` names: `tags`, `endpointAllowList` and `kubernetesVersion`, one or more of them, such as `updateMask=endpointAllowList`; `*` is all three, and leaves the version as it is when the body has none. Each is replaced whole. Answers with the changed cluster at once; a changed `endpointAllowList` makes a `RUNNING` cluster `UPDATING` until its endpoint follows it, and a new `kubernetesVersion` until its control plane runs it. A `DELETING` cluster can't be changed, and a `FAILED` cluster's `endpointAllowList` can't be changed. |
-| `DeleteCluster` | `DELETE <cluster>` | `kubernetes.cluster.delete` | Deletes the cluster: its node pools and their nodes first, then its control plane, its endpoint and everything stored in its datastore, for good. Answers with an [operation](#operations). The cluster and its node pools are `DELETING` at once, and the node pools' running operations fail. See [Deleting a cluster](#deleting-a-cluster). |
+| `DeleteCluster` | `DELETE <cluster>` | `kubernetes.cluster.delete` | Deletes the cluster: its node pools and their nodes first, then its control plane, its endpoint and everything stored in its datastore, for good, and then the load balancers and Floating IPs its cloud controller manager created. Volumes and snapshots are kept. Answers with an [operation](#operations). The cluster and its node pools are `DELETING` at once, and the node pools' running operations fail. See [Deleting a cluster](#deleting-a-cluster). |
 | `GetBreakGlassCredentials` | `GET <cluster>:getBreakGlassCredentials` | `kubernetes.cluster.get_break_glass_credentials` | A `kubeconfig` that signs in to a `RUNNING` or `UPDATING` cluster as a cluster administrator (`system:masters`), with a client certificate naming you that expires at `expireTime`, at most one hour later. Every call issues a new certificate and is recorded in the audit log. See [Get break-glass credentials](../break-glass.md). |
 | `GenerateNodeJoinToken` | `POST <cluster>:generateNodeJoinToken` | None: an instance credential only | Called by a node as it boots, not by you. Answers the cluster's `endpoint`, its `clusterCaCertificate` and a bootstrap `token`, issued once per instance, which expires at `expireTime`, 15 minutes later. See [How nodes join](#how-nodes-join). |
 
@@ -122,15 +122,17 @@ A cluster's delete removes its node pools before its control plane, so the contr
 1. `deleting 2 node pools, 5 nodes left` while node pools are left, updated as their nodes and the node pools go.
 2. `removing the control plane` once no node pool is left.
 
+Once the control plane is gone, the network load balancers, listeners, target groups and Floating IPs in the project whose tag `ccm.origincloud.eu/cluster` is the cluster's id are deleted too. If one can't be, because the Kubernetes service agent's binding was removed or something else uses it, it stays in your project and the cluster is deleted all the same. Volumes and snapshots are never deleted with the cluster. See [If something was left behind](../delete-cluster.md#if-something-was-left-behind).
+
 The operation is done once the cluster is gone, after which reading it answers `NOT_FOUND`. Each node is drained before its instance is terminated, as when you delete a node pool (see [Node pool methods](#node-pool-methods)).
 
 ```mermaid
 stateDiagram-v2
     accTitle: A cluster's delete
-    accDescr: DeleteCluster makes a cluster DELETING. Its node pools and their nodes go first, then its control plane, and then the cluster is gone. If a node pool or one of the cluster's service accounts can't be removed, or the control plane isn't gone 30 minutes after the delete began, the cluster is FAILED until it's deleted again.
+    accDescr: DeleteCluster makes a cluster DELETING. Its node pools and their nodes go first, then its control plane, then its load balancers, and then the cluster is gone. If a node pool or one of the cluster's service accounts can't be removed, or the control plane isn't gone 30 minutes after the delete began, the cluster is FAILED until it's deleted again.
     [*] --> DELETING: DeleteCluster
     DELETING --> DELETING: node pools and their nodes go
-    DELETING --> [*]: control plane removed
+    DELETING --> [*]: control plane and load balancers removed
     DELETING --> FAILED: a node pool or a service account couldn't be removed
     DELETING --> FAILED: control plane not gone after 30 minutes
     FAILED --> DELETING: DeleteCluster again

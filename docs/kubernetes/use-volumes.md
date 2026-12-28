@@ -83,7 +83,7 @@ A `PersistentVolumeClaim` gets a [volume](../storage/volumes/index.md) in the cl
 - **24 volumes per node.** A Pod that needs one more is scheduled to another node.
 - **A volume never shrinks.** You can [expand it](../storage/kubernetes/expand.md) while its Pod runs.
 
-> **Important:** With `origin-gp1`, deleting the claim deletes the volume and its data. Deleting the cluster doesn't delete its volumes: they stay in your project, and are billed, until you delete them. See [Delete a cluster](delete-cluster.md).
+> **Important:** With `origin-gp1`, deleting the claim deletes the volume and its data. Deleting the cluster doesn't delete its volumes: they stay in your project, and are billed, until you delete them. Their tag `csi.origincloud.eu/cluster` holds the cluster's id. See [Delete a cluster](delete-cluster.md).
 
 ## Related
 

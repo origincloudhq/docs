@@ -71,7 +71,7 @@ Operate the cluster:
 - [Upgrade a cluster's Kubernetes version](upgrade-cluster.md): move the control plane to the next minor version, and in which order your node pools follow.
 - [Upgrade a node pool to a new Kubernetes version](upgrade-node-pools.md): replace its nodes one by one, and resolve an upgrade that has paused.
 - [Get break-glass credentials for a cluster](break-glass.md): a one-hour cluster-administrator kubeconfig, for when you can't sign in to a cluster any other way.
-- [Delete a cluster](delete-cluster.md): remove its load balancers and volumes first, then the cluster with its node pools.
+- [Delete a cluster](delete-cluster.md): the cluster goes with its node pools and load balancers; its volumes and snapshots are kept.
 
 ## Add-ons Origin Cloud manages
 
@@ -114,7 +114,7 @@ A cluster enforces no Pod Security Standard on its own, so a namespace without t
 
 ### Load balancers and volumes
 
-A Service of type `LoadBalancer` and a `PersistentVolumeClaim` work from the cluster's first minute, with nothing to install. The load balancers, Floating IPs and volumes are created in the cluster's project and billed there. Everything the cloud controller manager creates, and every node's instance, carries the tag `ccm.origincloud.eu/cluster` with the cluster's id.
+A Service of type `LoadBalancer` and a `PersistentVolumeClaim` work from the cluster's first minute, with nothing to install. The load balancers, Floating IPs and volumes are created in the cluster's project and billed there. Everything the cloud controller manager creates, and every node's instance, carries the tag `ccm.origincloud.eu/cluster` with the cluster's id. The volumes and snapshots the CSI controller creates carry the id in the tag `csi.origincloud.eu/cluster`. Deleting the cluster deletes its load balancers and Floating IPs and keeps its volumes and snapshots: see [Delete a cluster](delete-cluster.md).
 
 The cloud controller manager and the CSI controller run in the cluster's control plane, outside your nodes, and nothing in the cluster holds a key or `Secret` for them. In the cluster are only the roles they act with, which nothing in the cluster is bound to but them, and the CSI driver's node plugin, which calls no Origin Cloud API. The nodes run as the cluster's node service account, which Origin Cloud creates with the cluster and binds to no role: its credential can only get its own instance's join token (see [Pods and the instance metadata service](#pods-and-the-instance-metadata-service)). Origin Cloud manages that account: you can see it, but you can't delete it, nor add a credential, a key or a binding to it. See [Service accounts Origin Cloud manages](../iam/service-agents.md#service-accounts-origin-cloud-manages).
 
