@@ -34,7 +34,7 @@ curl -sS https://resourcemanager.origincloudapis.eu/v1beta1/organizations/<org-i
   -H "Authorization: Bearer <access-token>"
 ```
 
-The response holds the limits (`maxInstances`, `maxVcpu`, `maxVolumeGib`, `maxVpcs`, `maxPublicIps`, `maxHostedZones`, `maxRecordSets`) and, in `usage`, how much the organization's projects use together (`instances`, `vcpu`, `volumeGib`, `vpcs`, `publicIps`, `hostedZones`, `recordSets`).
+The response holds the limits (`maxInstances`, `maxVcpu`, `maxVolumeGib`, `maxVpcs`, `maxPublicIps`, `maxHostedZones`, `maxRecordSets`, `maxDatabases`, `maxDatabaseVcpu`, `maxDatabaseStorageGib`) and, in `usage`, how much the organization's projects use together (`instances`, `vcpu`, `volumeGib`, `vpcs`, `publicIps`, `hostedZones`, `recordSets`). Usage of [managed databases](#managed-databases) isn't in `usage` yet.
 
 `GET /v1beta1/projects/<project-id>/quota` (`GetProjectQuota`) returns the same fields for one project. There, a `max*` field is left out when the project has no budget for that dimension.
 
@@ -66,7 +66,7 @@ curl -sS -X PATCH \
   -d '{"maxVcpu": 16}'
 ```
 
-The budgets are `maxInstances`, `maxVcpu`, `maxVolumeGib`, `maxVpcs`, `maxPublicIps`, `maxHostedZones` and `maxRecordSets`. The response is the project's quota, as `GetProjectQuota` returns it. A negative value, or one above the organization quota, is refused rather than capped. Lowering a budget below current usage doesn't remove anything; it refuses further growth until usage drops below the budget.
+The budgets are `maxInstances`, `maxVcpu`, `maxVolumeGib`, `maxVpcs`, `maxPublicIps`, `maxHostedZones`, `maxRecordSets`, `maxDatabases`, `maxDatabaseVcpu` and `maxDatabaseStorageGib`. The response is the project's quota, as `GetProjectQuota` returns it. A negative value, or one above the organization quota, is refused rather than capped. Lowering a budget below current usage doesn't remove anything; it refuses further growth until usage drops below the budget.
 
 ## What a refusal looks like
 
@@ -163,6 +163,18 @@ An organization may hold 100 buckets in a region unless Origin Cloud support has
 | Nodes in a node pool | 100, whether you set the node count or autoscaling's maximum |
 
 A larger value is refused with `BAD_REQUEST`. A node pool's nodes are instances, so they also count against the [compute quotas](#compute).
+
+## Managed databases
+
+> **Not yet available.** Managed databases aren't offered yet. Their quotas can already be read, and set as project budgets with the API.
+
+| Quota | Field | Counts | Checked when you |
+|---|---|---|---|
+| Databases | `maxDatabases` | Databases in any state, until they are gone | Create a database |
+| Database vCPU | `maxDatabaseVcpu` | vCPUs of all nodes, by instance type. A database with a standby counts twice | Create a database |
+| Database storage | `maxDatabaseStorageGib` | Storage of all nodes in GiB. A database with a standby counts twice | Create a database |
+
+An organization may hold 10 databases, 16 database vCPUs and 500 GiB of database storage in a region unless Origin Cloud support has raised its quota. Databases don't count against the compute and storage quotas above.
 
 ## IAM
 
