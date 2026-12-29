@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 10
 tags: [iam, roles, security]
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # Access model
@@ -89,9 +89,11 @@ Inviting people by email address is checked where the invitation goes: an org-wi
 
 Whoever creates an organization receives `roles/owner` and `roles/billing.administrator` org-wide, compute's service agent receives `roles/kms.grant-delegate` org-wide, storage's service agent `roles/kms.grant-issuer` and `roles/kms.volume-keys-agent` org-wide, Secret Manager's service agent `roles/kms.secret-keys-agent` org-wide, network's service agent `roles/kms.vpn-keys-agent` org-wide, object storage's service agent `roles/kms.objectstorage-keys-agent` org-wide, and observability's service agent `roles/kms.log-keys-agent` org-wide ([Service agents](service-agents.md)). Anyone else holds only the roles you assign to them.
 
+
 ## Who can assign a role
 
 Assigning and revoking roles needs `iam.role.assign` or `iam.role.revoke` where the binding is: on the organization for an org-wide binding, and on the project, or the organization, for a binding in a project. Reading and listing a project's bindings needs `iam.member.list` on that project; listing the organization's, which hold every project's too, needs it on the organization. On top of that, you can only assign or revoke a role whose permissions you hold yourself at the scope of the grant. For an org-wide grant, your org-wide assignments count. For a project-scoped grant, your org-wide assignments and your assignments in that project count. For a grant with a list of resources, your assignments that cover every listed resource count, including one with a list holding all of them; an assignment with a list never counts toward a grant without one. Changing a binding's list needs `iam.role.assign`, and the role's permissions on every resource of both the new and the old list, counted the same way. Nobody can use role management to gain access they don't already have.
+
 
 This applies to every path that changes a grant:
 
