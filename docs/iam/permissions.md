@@ -604,8 +604,8 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 
 | Permission | Title | Description |
 |---|---|---|
-| `kubernetes.node_pool.get` | View node pools | View a node pool's details: its zone, instance type, node count, network, node labels and taints, state and tags. |
-| `kubernetes.node_pool.list` | List node pools | List a cluster's node pools. |
+| `kubernetes.node_pool.get` | View node pools | View a node pool's details: its zone, instance type, node count, network, node labels and taints, nodes with their instances and states, state and tags. |
+| `kubernetes.node_pool.list` | List node pools | List a cluster's node pools, with their details. |
 | `kubernetes.node_pool.create` | Create node pools | Create node pools in a cluster, each launching instances in the cluster's project. |
 | `kubernetes.node_pool.update` | Update node pools | Change a node pool's node count or its autoscaling, which launches or deletes its instances, its nodes' labels and its tags. |
 | `kubernetes.node_pool.remove_nodes` | Remove nodes from node pools | Remove chosen nodes from a node pool, which deletes their instances and lowers its node count. |

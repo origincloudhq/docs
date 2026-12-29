@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 100
 tags: [kubernetes, reference, api]
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # Managed Kubernetes reference
@@ -188,7 +188,7 @@ When you lower `nodeCount`, Origin Cloud picks the nodes that go. `RemoveNodes` 
 
 | Field | Description |
 |---|---|
-| `instances` | Required. The nodes' instances, by their full names, `//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>`. A node's `spec.providerID` in the cluster is `origincloud://` followed by the same `projects/…` path. |
+| `instances` | Required. The nodes' instances, by their full names, `//compute.origincloudapis.eu/projects/<project-id>/zones/<zone>/instances/<instance-id>`. The node pool's [`nodes`](#nodes) lists them. A node's `spec.providerID` in the cluster is `origincloud://` followed by the same `projects/…` path. |
 | `requestId` | Optional. A UUID. A repeat with the same one answers with the first request's operation. |
 
 The nodes are recorded and `nodeCount` is lowered in one step, and each node is drained as described above. A node that is being removed already isn't counted again. Nor is one whose instance is already being deleted, or was, for another reason: if it failed, didn't join the cluster, or was deleted outside the node pool, it's still replaced, and `nodeCount` stays. A `nodeCount` you set afterwards doesn't bring the named nodes back: raising it launches new ones.
@@ -304,11 +304,30 @@ The reason goes on with its cause:
 | `state` | Output only. `PROVISIONING`, `RUNNING`, `UPDATING`, `DELETING` or `FAILED`, as a cluster's [states](#states): `PROVISIONING` until its first nodes have registered in the cluster, `UPDATING` while nodes are added, removed, labelled or replaced, or [can't be launched](../add-node-pool.md#if-nodes-cant-be-launched), and `FAILED` when its first nodes couldn't be launched, its nodes couldn't be removed or don't join the cluster, or a binding of the Kubernetes service agent is missing. |
 | `stateReason` | Output only. Why the node pool is `FAILED`. While it's `PROVISIONING` or `UPDATING`, how many of its nodes haven't registered in the cluster yet, such as `2 of 3 nodes not registered in the cluster yet`; during an upgrade, how many nodes run the new version, or why the upgrade is paused. While nodes can't be launched, the cause and when it's tried again. Empty otherwise. |
 | `upgrade` | Output only. Set while the nodes are [upgraded](../upgrade-node-pools.md) to `kubernetesVersion`, also while the upgrade is paused. Its `state` is `RUNNING` or `PAUSED`. A node pool being upgraded [doesn't scale](#autoscaling-settings). |
+| `nodes` | Output only. The node pool's nodes, the first launched first: each one's `instance`, by its full name, and its `state`. See [Nodes](#nodes). |
 | `tags` | Labels of your own, at most 50, on the node pool and not on its nodes. The `origin:name` tag is the name the console shows. See [Tags](../../platform/tags.md). |
 | `createTime` | Output only. When the node pool was created. |
 | `creator` | Output only. The full name of the user or service account that created the node pool. |
 
 A `FAILED` node pool's `kubernetesVersion`, `nodeCount` and `nodeLabels` don't change; change its `tags`, or delete it.
+
+### Nodes
+
+`nodes` shows which instances are the node pool's nodes, and where each one stands. Whoever may read the node pool can read them: no permission in Compute is needed. A node is listed from when its instance has a name until the instance is gone. So `nodes` can hold fewer nodes than `nodeCount` while nodes are launched, and more while nodes are removed or upgraded.
+
+| `state` | Meaning |
+|---|---|
+| `PROVISIONING` | The instance is starting, or hasn't registered in the cluster yet. |
+| `RUNNING` | The instance is running and has registered in the cluster. It doesn't say whether Kubernetes shows the node as `Ready`. |
+| `STOPPED` | The instance was stopped, or is stopping. The node keeps its place in the node pool, and none is launched for it. |
+| `REMOVING` | The node is leaving the node pool: `RemoveNodes`, a lower `nodeCount`, an upgrade or the node pool's deletion chose it. It's `REMOVING` from then on, while it's drained and until its instance is gone. |
+| `FAILED` | The instance failed, or didn't register in the cluster within 20 minutes of its launch. It's deleted, and another is launched while the node pool needs it. |
+
+How old the answer can be depends on the change:
+
+- **Nodes you remove**, with `RemoveNodes` or by deleting the node pool, are `REMOVING` at once.
+- **Any other change** shows when Origin Cloud next looks at the instances: within seconds while the node pool is `PROVISIONING`, `UPDATING` or `DELETING`, and within about a minute while it's `RUNNING` or its upgrade is paused.
+- **While the instances can't be read**, and in a `FAILED` node pool, the nodes are shown as they were last seen.
 
 ### Autoscaling settings
 

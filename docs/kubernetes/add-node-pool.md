@@ -112,7 +112,7 @@ When you lower `nodeCount`, Origin Cloud picks the nodes that go. To pick them y
    kubectl get node <node-name> -o jsonpath='{.spec.providerID}'
    ```
 
-   The answer is `origincloud://projects/<project-id>/zones/<zone>/instances/<instance-id>`. The instance's full name is the same path after `//compute.origincloudapis.eu/`.
+   The answer is `origincloud://projects/<project-id>/zones/<zone>/instances/<instance-id>`. The instance's full name is the same path after `//compute.origincloudapis.eu/`. In the API, the node pool's [`nodes`](reference/index.md#nodes) lists the full names of all its nodes' instances.
 
 2. Remove the node. Repeat `--instance` to remove more than one:
 
