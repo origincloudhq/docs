@@ -718,7 +718,7 @@ A binding of it to anyone but the database service's agent, or an invitation to 
 
 > **Not yet available.** Managed databases aren't offered yet, so nothing is bound this role.
 
-For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on the service account of one database in the platform's own project: it launches instances that run as that account. It can't delete the account, or get its tokens, keys or HMAC keys.
+For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on the service account of one database in the platform's own project: it launches that database's own instances to run as that account. It can't delete the account, or get its tokens, keys or HMAC keys.
 
 It is bound only with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the databases' service accounts: a binding on a whole project or organization is refused with `BAD_REQUEST` on its `resources`. A binding of it to anyone but the database service's agent, or an invitation to it, is refused with `BAD_REQUEST`.
 

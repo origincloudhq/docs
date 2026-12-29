@@ -138,7 +138,7 @@ curl -s \
 
 - the instance `STOPPED`. [Stop it](stop-start.md) first, and start it again afterwards.
 - `compute.instance.set_user_data` on the instance. Owner holds it.
-- for an instance that runs as a [service account](service-account.md), `iam.service_account.act_as` on the organization as well, as launching with that account does. User data runs as `root`, and `root` can use the account's credentials.
+- for an instance that runs as a [service account](service-account.md), `iam.service_account.act_as` on that service account as well, as launching with it does. User data runs as `root`, and `root` can use the account's credentials.
 
 ```sh
 USER_DATA="$(base64 -w0 cloud-config.yaml)"
