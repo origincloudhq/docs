@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 20
 tags: [observability, metrics, cli, api]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # Query metrics
@@ -234,6 +234,7 @@ To see which of a project's instances, network interfaces, or volumes are busies
    A project with no values for the metric in the window answers an empty `ranked` and a `total` without points.
 
 The query needs `observability.metric.get` on the project itself: holding it on some of the project's resources isn't enough, and the query is refused with `PERMISSION_DENIED`. Values collected before the platform named resources by their full names aren't ranked or summed. Every field is described in [Query top time series](reference/metrics.md#query-top-time-series).
+
 
 ## Select one label value of a bucket's metric
 

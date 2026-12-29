@@ -7,7 +7,7 @@ parent: instances
 nav_order: 60
 tags: [compute, instances, cli, api]
 related: [instances-instance-types, instances-lifecycle, reference-cli]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-29
 ---
 
 # Launch an instance
@@ -20,6 +20,7 @@ Launch an instance to get a running Linux machine you can log in to over SSH. Yo
 - The `origin` CLI, logged in, with a default project and zone. See [Use the CLI](../../platform/access/cli.md#set-a-default-project-zone-and-region).
 - A key pair in the project, to log in over SSH. See [Create a key pair](../key-pairs/create.md). A launch without one is taken, but the instance has no SSH key installed and nobody can log in to it; see [Key pairs](../key-pairs/index.md).
 - A subnet in your default zone to launch into, and a security group in its VPC that admits the traffic you need, such as SSH. Your project's [default VPC](../../network/vpcs/default-vpc.md) has both once the platform has created it. Otherwise, build a VPC first; see [Create a VPC and subnets](../../network/vpcs/create.md).
+- The `compute.instance.launch` permission on the project, and `network.interface.attach` on the network interface you launch with. Of the built-in roles, only Owner has both. A [custom role](../../iam/custom-roles.md) needs both, unless it only launches [from a recipe](#launch-from-a-recipe-with-the-api) that creates the interface.
 - Free quota for one more instance and its vCPUs, and for its root disk. See [Limits](../../platform/reference/limits.md#compute).
 
 ## How a launch fits together
@@ -189,7 +190,7 @@ Each entry of `networkInterfaces` holds exactly one of these, and a recipe holds
 | Entry | What the launch does |
 |---|---|
 | `spec` | Creates an interface in `subnet`, in the security groups of `securityGroups`. Without a `subnet`, it uses your project's default subnet, and creates the [default VPC](../../network/vpcs/default-vpc.md) and its subnet the first time a launch needs them. A default subnet gives the interface a public address. Without `securityGroups`, the interface gets its VPC's default security group. |
-| `networkInterface` | Takes the existing interface of that full name, which must be free and in the instance's project and zone. It brings its own subnet and security groups. |
+| `networkInterface` | Takes the existing interface of that full name, which must be free and in the instance's project and zone. It brings its own subnet and security groups. You need `network.interface.attach` on it. |
 
 A recipe with no `networkInterfaces` launches with one interface, as from an empty `spec`.
 
@@ -244,6 +245,7 @@ A refused launch creates nothing and costs nothing.
 - **Quota**: the launch would take the organization or project past an instance, vCPU or storage limit. The error names the quota. See [Limits](../../platform/reference/limits.md#compute).
 - **Root disk too small**: the boot volume's `size_gib` is smaller than the image. The error names the smallest size that works.
 - **Local disk refused**: a local disk's size or device name breaks a rule. The error names the disk's field, such as `launchTemplateData.localDisks[0].device`. See [Local disk reference](../instance-storage/local-disks-reference.md#rules-a-launch-checks).
+- **`network.interface.attach` missing** (`PERMISSION_DENIED`): the launch names an existing network interface, and you may not attach it. The message names the permission and the interface, and is the same if the interface doesn't exist. Ask for a role with the permission, or launch from a recipe with an interface spec, which doesn't need it.
 - **Network interface in use or elsewhere**: the interface is attached to another instance, or isn't in the instance's project and zone. Create a new one in a subnet of the instance's zone, or launch from a recipe with an interface spec.
 - **Subnet full**: the subnet of an interface spec has no free address left. Name another subnet of the zone.
 - **Subnet or security group elsewhere**: a spec's subnet isn't in the instance's project and zone, or one of its security groups isn't in the instance's project and region.
