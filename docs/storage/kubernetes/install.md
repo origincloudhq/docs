@@ -8,7 +8,7 @@ parent: kubernetes
 nav_order: 20
 tags: [storage, kubernetes, service-accounts, iam]
 related: [kubernetes-storage-classes, kubernetes-troubleshooting]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-29
 ---
 
 # Install the Origin CSI driver
@@ -94,7 +94,7 @@ The manifests are in the `deploy/` directory of [origincloudhq/csi-driver-origin
          - ORIGINCLOUD_PROJECT=<project-id>
    ```
 
-   `ORIGINCLOUD_PROJECT` takes the project's id, not its full name. The overlay is also where you remove the default-class annotation, add tolerations or change resources.
+   `ORIGINCLOUD_PROJECT` takes the project's id, not its full name. The overlay is also where you add tolerations, change resources or [keep another default class](#if-the-cluster-already-has-a-default-storageclass).
 
 2. Apply it and wait for both parts to be ready.
 
@@ -117,9 +117,45 @@ The install creates these objects:
 
 Both plugins use the node's network (`hostNetwork`), because an instance's metadata service answers only the instance's own address. Their liveness probes listen on the node's ports `29652` (controller) and `29653` (node plugin); keep these free.
 
+## If the cluster already has a default StorageClass
+
+The install marks `origin-gp1` as the cluster's default `StorageClass`, and leaves a default that is already there as it is. Many distributions come with one: k3s installs `local-path`. List the classes; each default has `(default)` after its name:
+
+```sh
+kubectl get storageclass
+```
+
+With two defaults, Kubernetes 1.26 and later gives a claim without a `storageClassName` the most recently created one. Right after the install that is `origin-gp1`, but a default class created later takes over. Claims that name a class, and claims that already have one, aren't affected.
+
+Keep one default, so that the class doesn't depend on the order of creation:
+
+- **To make `origin-gp1` the default**, unmark the other class:
+
+  ```sh
+  kubectl patch storageclass <class> \
+    -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"false"}}}'
+  ```
+
+  k3s applies its own manifests again when its server starts, which can mark `local-path` as a default again. Check the classes after a restart.
+
+- **To keep the other class as the default**, unmark `origin-gp1` in the overlay. Add this to `origin-csi/kustomization.yaml` and apply it, again if the driver is already installed:
+
+  ```yaml
+  patches:
+    - patch: |-
+        apiVersion: storage.k8s.io/v1
+        kind: StorageClass
+        metadata:
+          name: origin-gp1
+          annotations:
+            storageclass.kubernetes.io/is-default-class: "false"
+  ```
+
+  A claim then gets a Storage volume only if it sets `storageClassName: origin-gp1`. Don't patch `origin-gp1` in the cluster instead: the next `kubectl apply -k` marks it as the default again.
+
 ## Verify the installation
 
-1. Create a claim and a pod that uses it:
+1. Create a claim and a pod that uses it. If `origin-gp1` isn't the cluster's default class, add `storageClassName: origin-gp1` to the claim's `spec`.
 
    ```yaml
    apiVersion: v1
