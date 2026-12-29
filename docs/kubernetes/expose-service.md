@@ -168,4 +168,4 @@ kubectl delete -f web.yaml
 ## Related
 
 - [Expose a Service through a network load balancer](../network/kubernetes/expose-service.md): internal load balancers, your own Floating IPs, and what can be changed later.
-- [Cloud controller manager reference](../network/kubernetes/reference.md): annotations, health checks, events and limits. These two pages are written for clusters you run yourself, where you open the NodePorts and `loadBalancerSourceRanges` isn't supported; in a managed cluster, this page applies.
+- [Cloud controller manager reference](../network/kubernetes/reference.md): annotations, health checks, events and limits. These two pages are written for clusters you run yourself, where you open the NodePorts, or name the security groups to open them in; in a managed cluster, this page applies.

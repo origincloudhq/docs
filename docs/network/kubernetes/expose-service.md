@@ -8,12 +8,12 @@ parent: kubernetes
 nav_order: 20
 tags: [networking, kubernetes, load-balancing, security]
 related: [kubernetes-reference, kubernetes-troubleshooting]
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-29
 ---
 
 # Expose a Service through a network load balancer
 
-A `Service` of type `LoadBalancer` gets a [network load balancer](../load-balancing/index.md) from the Origin cloud controller manager. Each Service port becomes a listener on the load balancer, which forwards to the Service's NodePort on every node. The nodes see each client's own address, so their security groups have to admit the clients on the NodePorts; the cloud controller manager doesn't change security groups.
+A `Service` of type `LoadBalancer` gets a [network load balancer](../load-balancing/index.md) from the Origin cloud controller manager. Each Service port becomes a listener on the load balancer, which forwards to the Service's NodePort on every node. The nodes see each client's own address, so their security groups have to admit the clients on the NodePorts. You add those rules yourself, unless you let the cloud controller manager keep them in [node security groups](reference.md#node-security-groups).
 
 The following diagram shows where a client's connection goes.
 
@@ -36,6 +36,8 @@ flowchart LR
 
 ## Admit the clients on the NodePorts
 
+Skip this section if the cloud controller manager keeps the rules in [node security groups](reference.md#node-security-groups).
+
 Kubernetes picks each Service's NodePorts from the range 30000–32767, unless your cluster changed `--service-node-port-range`. Add an ingress rule for that range to a security group of the nodes' network interfaces, for each protocol your Services use, from your clients' addresses:
 
 ```sh
@@ -44,7 +46,7 @@ origin network create-security-group-rule --security-group <security-group-id> \
   --cidr-block 0.0.0.0/0 --description "Kubernetes NodePorts"
 ```
 
-- For a public service, the clients are `0.0.0.0/0`. Narrow the range when only some clients may connect: `loadBalancerSourceRanges` isn't supported, so the security group is where you restrict clients.
+- For a public service, the clients are `0.0.0.0/0`. Narrow the range when only some clients may connect: `loadBalancerSourceRanges` isn't supported without node security groups, so the security group is where you restrict clients.
 - For an internal load balancer, allow the VPC's range, or the ranges of the subnets your clients are in. Clients in the load balancer's own subnet arrive from the load balancer's address there, so allow that subnet's range too.
 - Add a rule with `--protocol UDP` if a Service has UDP ports.
 - Health checks need no rule: they come from `169.254.169.254` and security groups don't apply to them. A firewall inside the instance does apply; let `169.254.169.254` reach the NodePorts and port `10256`.

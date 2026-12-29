@@ -8,20 +8,21 @@ parent: kubernetes
 nav_order: 10
 tags: [networking, kubernetes, service-accounts, iam]
 related: [kubernetes-expose-service, kubernetes-troubleshooting]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-29
 ---
 
 # Install the Origin cloud controller manager
 
-Give the instances that run the cloud controller manager a service account that may manage the project's load balancers, start every kubelet with `--cloud-provider=external`, and apply the manifests from the public repository. For what it installs and does, see [Kubernetes with the Origin cloud controller manager](index.md).
+Give the instances that run the cloud controller manager a service account that may manage the project's load balancers, tag every node's instance with the cluster's name, start every kubelet with `--cloud-provider=external`, and apply the manifests from the public repository. For what it installs and does, see [Kubernetes with the Origin cloud controller manager](index.md).
 
-The order matters: a kubelet started without `--cloud-provider=external` registers its node without the taint the cloud controller manager initializes nodes by, and such a node never gets its provider ID, addresses or zone.
+The order matters: a kubelet started without `--cloud-provider=external` registers its node without the taint the cloud controller manager initializes nodes by, and such a node never gets its provider ID, addresses or zone. A node whose instance lacks the cluster's tag doesn't get them either.
 
 ```mermaid
 flowchart LR
   accTitle: Install steps
-  accDescr: First give the nodes a service account with the role roles/compute.cloud-controller. Then start the cluster with the kubelet flag --cloud-provider=external, and with any cloud controller manager or load balancer the distribution brings turned off. Then apply the manifests with the cluster's name, and check that the nodes have provider IDs and zones.
-  sa[Service account and role] --> flags[Kubelet flags]
+  accDescr: First give the nodes a service account with the role roles/compute.cloud-controller. Next tag every node's instance with the cluster's name. Then start the cluster with the kubelet flag --cloud-provider=external, and with any cloud controller manager or load balancer the distribution brings turned off. Then apply the manifests with the cluster's name, and check that the nodes have provider IDs and zones.
+  sa[Service account and role] --> tag[Tag the instances]
+  tag --> flags[Kubelet flags]
   flags --> apply[Apply the manifests]
   apply --> verify[Check the nodes]
 ```
@@ -32,6 +33,7 @@ flowchart LR
 - `kubectl` with access to the cluster as a cluster administrator, and `git` on the machine that runs it: `kubectl apply -k` fetches the remote base with `git`. The nodes need network access to `ghcr.io` to pull the image.
 - The `origin` CLI, signed in as someone who can create a service account and role bindings in the organization and holds `iam.service_account.act_as`, which [`roles/iam.service-account-user`](../../iam/roles.md#rolesiamservice-account-user) grants. See [Use service accounts](../../iam/service-accounts.md).
 - The project's id and its organization's id.
+- A name for the cluster, such as `my-cluster`, that no other cluster in the project uses. It is 1 to 256 characters, without control characters or leading or trailing spaces.
 
 ## Give the nodes a service account
 
@@ -67,6 +69,28 @@ The cloud controller manager authenticates as the service account of the instanc
    A running instance takes the change without a restart. See [Run an instance as a service account](../../compute/instances/service-account.md).
 
 You create no key, and the cluster holds no `Secret` for the cloud controller manager.
+
+## Tag every node's instance
+
+The cloud controller manager takes an instance for a node of the cluster only if the instance carries the tag `ccm.origincloud.eu/cluster` with the cluster's name, the `CLUSTER_NAME` you [install with](#install-the-cloud-controller-manager). Without the tag, the node is never initialized and gets no load balancer traffic. The cloud controller manager never sets this tag, so tag every instance, servers and agents alike, before you install it.
+
+- **At launch:** add `--tag ccm.origincloud.eu/cluster=my-cluster` to `origin compute create-instance`. If you launch nodes from a [launch template](../../compute/launch-templates/create.md), put the tag in the recipe's `tags`, so that each new node has it.
+- **On an existing instance:** `--tag` replaces all of the instance's tags, so read them first and give every one to keep.
+
+  ```sh
+  origin compute get-instance --project <project-id> --zone eu-central1-az1 --instance <instance-id>
+  ```
+
+  For an instance whose only tag is `origin:name=node-1`:
+
+  ```sh
+  origin compute update-instance --project <project-id> --zone eu-central1-az1 \
+    --instance <instance-id> \
+    --tag origin:name=node-1 \
+    --tag ccm.origincloud.eu/cluster=my-cluster
+  ```
+
+  On a node of a running cluster, also keep `ccm.origincloud.eu/lb-member` if it is there: the load balancers choose their targets by it. A running instance takes the change without a restart. See [Tags](../../platform/tags.md#how-tags-are-written).
 
 ## Start the kubelets with an external cloud provider
 
@@ -148,7 +172,7 @@ The manifests are in the `deploy/` directory of [origincloudhq/cloud-provider-or
    apiVersion: kustomize.config.k8s.io/v1beta1
    kind: Kustomization
    resources:
-     - https://github.com/origincloudhq/cloud-provider-origincloud/deploy?ref=v0.1.0
+     - https://github.com/origincloudhq/cloud-provider-origincloud/deploy?ref=v0.4.0
    configMapGenerator:
      - name: origincloud-cloud-controller-manager
        namespace: kube-system
@@ -157,9 +181,15 @@ The manifests are in the `deploy/` directory of [origincloudhq/cloud-provider-or
          - CLUSTER_NAME=my-cluster
          # Optional: the region whose API to call. Empty, the regionless one.
          # - ORIGINCLOUD_REGION=eu-central1
+         # Optional: the nodes' security groups, to open the Services' NodePorts in.
+         # - ORIGINCLOUD_NODE_SECURITY_GROUPS=//network.origincloudapis.eu/projects/<project-id>/regions/<region>/securityGroups/<security-group-id>
+         # Optional: the cluster's NodePort range, if not 30000-32767.
+         # - ORIGINCLOUD_NODE_PORT_RANGE=30000-32767
    ```
 
-   `CLUSTER_NAME` tags everything the cloud controller manager creates, so two clusters in one project need different names. It is 1 to 256 characters, without control characters or leading or trailing spaces. Without it, the cloud controller manager exits with `--cluster-name must not be empty`.
+   `CLUSTER_NAME` is the value of the tag `ccm.origincloud.eu/cluster` on [every node's instance](#tag-every-nodes-instance). It also tags everything the cloud controller manager creates, so two clusters in one project need different names. Without it, the cloud controller manager exits with `--cluster-name must not be empty`.
+
+   With `ORIGINCLOUD_NODE_SECURITY_GROUPS`, the cloud controller manager opens each Service's NodePorts to its clients in those security groups, and needs another role for it. Without it, you open them yourself. See [Node security groups](reference.md#node-security-groups).
 
 2. Apply it and wait for the rollout.
 
@@ -173,7 +203,7 @@ The install creates these objects:
 | Object | Name |
 |---|---|
 | `Deployment` (one replica, leader election) | `origincloud-cloud-controller-manager` |
-| `ConfigMap` with `CLUSTER_NAME` and `ORIGINCLOUD_REGION` | `origincloud-cloud-controller-manager-<hash>` |
+| `ConfigMap` with `CLUSTER_NAME`, `ORIGINCLOUD_REGION`, `ORIGINCLOUD_NODE_SECURITY_GROUPS` and `ORIGINCLOUD_NODE_PORT_RANGE` | `origincloud-cloud-controller-manager-<hash>` |
 | `ServiceAccount`, `ClusterRole`, `Role` for its leader-election lease, and bindings | `origincloud-cloud-controller-manager*`, and bindings to `extension-apiserver-authentication-reader` and `system:auth-delegator` for its secure port |
 
 The cloud controller manager uses the node's network (`hostNetwork`), because an instance's metadata service answers only the instance's own address, and the node's DNS resolver, because the cluster's DNS can't run before a node is initialized. Its secure port is `10258` on the node; keep it free.
@@ -198,7 +228,9 @@ Then [expose a Service](expose-service.md) to check the load balancers.
 
 To upgrade, change the `?ref=` in the overlay to the new release tag and apply it again.
 
-To remove it, first delete every Service of type `LoadBalancer`, or change its type, and wait until each Service is gone or its type changed: the cloud controller manager deletes the load balancers, target groups and Floating IPs it created only while it runs, and a deleted Service waits for that. Then run `kubectl delete -k origin-ccm/`. Load balancers and Floating IPs left behind stay in your project and are billed until you [delete them](../load-balancing/delete.md); find them by their tag `ccm.origincloud.eu/cluster`.
+> **Warning:** Before you upgrade from a release before `v0.3.0`, [tag every node's instance](#tag-every-nodes-instance) with `ccm.origincloud.eu/cluster` and the cluster's `CLUSTER_NAME`, and keep its other tags. Those releases didn't need the tag. After the upgrade, a node whose instance lacks it leaves the cluster's load balancers. If no node's instance has it, the load balancers keep the nodes they have, but every Service's sync fails until you tag the instances.
+
+To remove it, first delete every Service of type `LoadBalancer`, or change its type, and wait until each Service is gone or its type changed: the cloud controller manager deletes the load balancers, target groups and Floating IPs it created only while it runs, and a deleted Service waits for that. Then run `kubectl delete -k origin-ccm/`. Load balancers and Floating IPs left behind stay in your project and are billed until you [delete them](../load-balancing/delete.md); find them by their tag `ccm.origincloud.eu/cluster`. Rules it made in [node security groups](reference.md#node-security-groups) go with their Services.
 
 ## Related
 
