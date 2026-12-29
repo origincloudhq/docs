@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 32
 tags: [kubernetes, instances, networking]
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # Add a node pool to a cluster
@@ -39,6 +39,8 @@ origin network create-security-group-rule --security-group <security-group-id> \
 origin network create-security-group-rule --security-group <security-group-id> \
   --direction EGRESS --protocol ALL --cidr-block 0.0.0.0/0
 ```
+
+Origin Cloud adds a security group of its own to every node, beside the ones you choose. It creates one for each VPC that the cluster has a node pool in. You can see it in your project, with the tags `kubernetes.origincloud.eu/cluster`, the cluster's id, and `kubernetes.origincloud.eu/role`, `nodes`. It has no rules, so it admits nothing by itself, and it doesn't replace the group above. The group and any rules in it count against your project's [security group limits](../platform/reference/limits.md). Don't delete it or use it for anything else: Origin Cloud creates a deleted one again, and removes it when you [delete the cluster](delete-cluster.md). Nodes launched before clusters had this group get it when they're next replaced.
 
 A node pool's subnet and security groups can't be changed later. You can change the rules of the groups at any time.
 
@@ -120,6 +122,10 @@ When you lower `nodeCount`, Origin Cloud picks the nodes that go. To pick them y
    ```
 
 `nodeCount` falls by the number of nodes you removed, and no node is launched in their place. Each is drained first, as when you lower `nodeCount`. The node pool is `RUNNING` again once they're gone. You can't remove specific nodes during an upgrade, nor so many that `nodeCount` falls below the minimum of the node pool's [`autoscaling`](reference/index.md#autoscaling-settings).
+
+## If the node pool stays `PROVISIONING`
+
+If your project has no room for the [security group](#what-the-nodes-network-needs) that Origin Cloud adds to the nodes, or the Kubernetes service agent may not create it, no node is launched and `stateReason` says why. Free some of the quota, or restore the binding the message names. The node pool then goes on by itself; you don't need to create it again.
 
 ## If the node pool fails
 

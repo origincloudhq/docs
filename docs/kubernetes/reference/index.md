@@ -122,7 +122,7 @@ A cluster's delete removes its node pools before its control plane, so the contr
 1. `deleting 2 node pools, 5 nodes left` while node pools are left, updated as their nodes and the node pools go.
 2. `removing the control plane` once no node pool is left.
 
-Once the control plane is gone, the network load balancers, listeners, target groups and Floating IPs in the project whose tag `ccm.origincloud.eu/cluster` is the cluster's id are deleted too. If one can't be, because the Kubernetes service agent's binding was removed or something else uses it, it stays in your project and the cluster is deleted all the same. Volumes and snapshots are never deleted with the cluster. See [If something was left behind](../delete-cluster.md#if-something-was-left-behind).
+Once the control plane is gone, the network load balancers, listeners, target groups and Floating IPs in the project whose tag `ccm.origincloud.eu/cluster` is the cluster's id are deleted too. If one can't be, because the Kubernetes service agent's binding was removed or something else uses it, it stays in your project and the cluster is deleted all the same. The security groups created for the cluster's nodes are deleted last; one that something else is still associated with holds the delete up, and fails it after 30 minutes. Volumes and snapshots are never deleted with the cluster. See [If something was left behind](../delete-cluster.md#if-something-was-left-behind).
 
 The operation is done once the cluster is gone, after which reading it answers `NOT_FOUND`. Each node is drained before its instance is terminated, as when you delete a node pool (see [Node pool methods](#node-pool-methods)).
 
@@ -269,6 +269,7 @@ What a cluster's `stateReason` can say:
 | `UPDATING` | `the control plane's upgrade to Kubernetes … is taking longer than 10 minutes and goes on; Origin Cloud has been alerted` | Nothing. |
 | `DELETING` | `deleting 2 node pools, 5 nodes left` | Nothing: the delete goes on. |
 | `DELETING` | `removing the control plane` | Nothing: the delete goes on. |
+| `DELETING` or `FAILED` | `the security group of the cluster's nodes, …, can't be deleted: it is still associated with a network interface, a network load balancer or a private endpoint` | Remove the group from what you put it on. If the cluster is `FAILED`, delete it again. |
 
 If both changes of an `UPDATING` cluster are held up, `stateReason` names both.
 
@@ -296,7 +297,7 @@ The reason goes on with its cause:
 | `nodeCount` | How many nodes the pool keeps, 0 to 100. 0, or left out, keeps the pool without nodes. While `autoscaling` is on, you can't change it. |
 | `autoscaling` | The bounds the node count is kept within, `minNodeCount` (0 or more, 0 when left out) and `maxNodeCount` (required, at least `minNodeCount` and at most 100), and when a node is removed, `scaleDownUnneededDuration` and `scaleDownUtilizationThresholdPercent`. Left out, autoscaling is off. See [Autoscaling settings](#autoscaling-settings). |
 | `subnet` | Required at creation, and fixed after it. The subnet the nodes are in, by its full name, `//network.origincloudapis.eu/projects/<project-id>/zones/<zone>/subnets/<subnet-id>`: one of the cluster's project, in the pool's `zone`. Its VPC's IPv4 range must not overlap `10.244.0.0/16` or `10.96.0.0/16`, the cluster's Pod and Service ranges: see [Pod network and MTU](../index.md#pod-network-and-mtu). |
-| `securityGroups` | Fixed at creation. The security groups the nodes are in, by their full names, `//network.origincloudapis.eu/projects/<project-id>/regions/<region>/securityGroups/<security-group-id>`, of the cluster's project and region. Left empty, the VPC's default security group when it has one. |
+| `securityGroups` | Fixed at creation. The security groups the nodes are in, by their full names, `//network.origincloudapis.eu/projects/<project-id>/regions/<region>/securityGroups/<security-group-id>`, of the cluster's project and region. Left empty, the VPC's default security group when it has one. Every node is also in a security group that Origin Cloud creates for the cluster's nodes in that VPC, which isn't listed here: see [What the nodes' network needs](../add-node-pool.md#what-the-nodes-network-needs). |
 | `bootVolumeSizeGib` | Fixed at creation. Each node's boot volume size in GiB, at least 20; 30 when left at 0. |
 | `nodeLabels` | The Kubernetes labels every node carries, such as `workload: batch`, in Kubernetes's label syntax. Keys under `kubernetes.io/` and `k8s.io/` are refused. |
 | `nodeTaints` | Fixed at creation. The Kubernetes taints every node carries, each a `key`, an optional `value` and an `effect`: `NO_SCHEDULE`, `PREFER_NO_SCHEDULE` or `NO_EXECUTE`. A node carries one taint per key and effect. |
