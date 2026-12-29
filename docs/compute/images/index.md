@@ -6,7 +6,7 @@ page_type: overview
 parent: home
 nav_order: 30
 tags: [overview, compute, images]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-29
 ---
 
 # Images
@@ -29,7 +29,7 @@ flowchart LR
 ## Key concepts
 
 **Platform-provided image**  
-An image the platform publishes, such as a Debian or Ubuntu base image. Any project can launch from one. `origin compute list-public-images` lists them per zone, and each one's name has no project: `zones/<zone>/images/<image-id>`.
+An image the platform publishes, such as [Origin Linux](origin-linux.md) or an Ubuntu base image. Any project can launch from one. `origin compute list-public-images` lists them per zone, and each one's name has no project: `zones/<zone>/images/<image-id>`.
 
 **Your own image**  
 An image you create from a protected snapshot of one of your volumes. It belongs to the project and zone you create it in, and `origin compute list-images` lists it. See [Create an image](create.md).
@@ -37,8 +37,11 @@ An image you create from a protected snapshot of one of your volumes. It belongs
 **Image family**  
 A stable name for a line of platform-provided images that resolves to the current one. See [Image families](image-families.md).
 
+**Origin Linux**  
+Origin Cloud's own image, based on Debian, in a standard and a minimal flavor. See [Origin Linux](origin-linux.md).
+
 **Default user**  
-The account an instance launched from the image logs in as. Every image has a `defaultUser`. The platform-provided images use `cloud`. See [Guest environment](../instances/guest-environment.md#login-user).
+The account an instance launched from the image logs in as. Every image has a `defaultUser`. Which one depends on the image: on [Origin Linux](origin-linux.md#boot-and-login) it is `debian`. See [Guest environment](../instances/guest-environment.md#login-user).
 
 ## Image fields
 
@@ -66,5 +69,6 @@ A platform-provided image also records the file it was made from: `sourceUri`, t
 ## Related
 
 - [Image families](image-families.md)
+- [Origin Linux](origin-linux.md)
 - [Snapshots](../../storage/snapshots/index.md)
 - [`origin compute` commands](../reference/cli.md)
