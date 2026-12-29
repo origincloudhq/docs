@@ -97,6 +97,7 @@ When a step is held up, the upgrade pauses: its operation fails with `FAILED_PRE
 | A new node `isn't Ready in the cluster` | `kubectl describe node <node>` shows why. If the node can't recover, delete its instance: another is launched. |
 | A new node `didn't join the cluster` | Check that the node pool's subnet and security groups let its nodes reach the cluster's endpoint. The node is replaced by another on its own. |
 | `compute refused a step of it`, with the refusal, such as a quota | Resolve what the refusal names: free quota or ask for more. |
+| `Origin Cloud has no node image` for the Kubernetes version | Nothing: Origin Cloud has been alerted, and the upgrade goes on by itself once the image is there. |
 | A new node `failed`, with the reason, such as no capacity | Its instance is terminated and another is launched on its own, after a minute at first, then after longer each time, up to 15 minutes. Resolve what the reason names. |
 
 You don't need to start the upgrade again. It's tried again about every minute, and goes on by itself once the cause is resolved. The failed operation stays failed, and the command that waited for it has ended with the error. To wait for the upgrade again, run the same `update-node-pool` command once the upgrade goes on.

@@ -98,6 +98,7 @@ A node that goes is drained first, for at most 15 minutes. After that, its insta
 When a node pool that has been `RUNNING` can't get a node, for example because a quota is used up or the zone has no capacity, it keeps the nodes it has and stays `UPDATING`. The operation that asked for the nodes fails with `FAILED_PRECONDITION`, and `stateReason` names the cause and when the launch is tried again: after a minute at first, then after longer each time, up to 15 minutes.
 
 - **To get the nodes:** resolve the cause. Free some of the quota or ask Origin Cloud support for more. If the instance type has no capacity, wait, or [create a node pool](#create-the-node-pool) of another instance type. The node pool goes on by itself at the next try. To have it tried at once, change `nodeCount`, or the minimum or maximum of its [`autoscaling`](reference/index.md#autoscaling-settings) so that `nodeCount` changes with it. The failed operation stays failed.
+- **If Origin Cloud has no node image for the Kubernetes version:** there is nothing for you to resolve. Origin Cloud has been alerted, and the launch is tried again every minute.
 - **To do without them:** set `nodeCount`, or with `autoscaling` on its maximum, to the number of nodes the node pool has. It's `RUNNING` again without a launch.
 
 A node whose instance is `FAILED` is terminated and replaced by another on its own.
@@ -127,6 +128,8 @@ When you lower `nodeCount`, Origin Cloud picks the nodes that go. To pick them y
 
 If your project has no room for the [security group](#what-the-nodes-network-needs) that Origin Cloud adds to the nodes, or the Kubernetes service agent may not create it, no node is launched and `stateReason` says why. Free some of the quota, or restore the binding the message names. The node pool then goes on by itself; you don't need to create it again.
 
+If `stateReason` says that Origin Cloud has no node image for your Kubernetes version available, there is nothing for you to resolve: Origin Cloud has been alerted. The node pool goes on by itself once the image is there. If that takes longer than 30 minutes from the node pool's creation, it's `FAILED`.
+
 ## If the node pool fails
 
 A node pool is `FAILED` when its first nodes can't be launched, when its nodes don't join the cluster, or when a binding is missing. Its `stateReason` names the cause. Resolve it, then delete the node pool and create it again.
@@ -135,6 +138,7 @@ A node pool is `FAILED` when its first nodes can't be launched, when its nodes d
 |---|---|
 | Its nodes don't join | The nodes can't reach the cluster's endpoint. Check [what their network needs](#what-the-nodes-network-needs). |
 | A quota is used up | Free some of it, or ask Origin Cloud support for more. |
+| Origin Cloud has no node image for the Kubernetes version | Origin Cloud has been alerted. Create the node pool again later, or contact support. |
 | No capacity for the instance type | Choose another instance type, or try again later. |
 | Another zone | Use a subnet in `eu-central1-az1`. |
 | A binding of the Kubernetes service agent is missing | Restore the binding that the message names. |
