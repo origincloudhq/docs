@@ -7,7 +7,7 @@ parent: launch-templates
 nav_order: 60
 tags: [compute, launch-templates, instances, api]
 related: [launch-templates-how-it-works, instances-launch, launch-templates-versions-view]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-29
 ---
 
 # Launch an instance from a launch template
@@ -17,7 +17,7 @@ Launch an instance from the recipe a launch template keeps, instead of sending t
 ## Before you begin
 
 - A launch template in the project you launch into. See [Create a launch template](create.md).
-- The `compute.launch_template.get` permission on the template, and the `compute.instance.launch` permission on the project. A recipe with a service account also needs `iam.service_account.act_as` on the organization, as any launch with one does.
+- The `compute.launch_template.get` permission on the template, and the `compute.instance.launch` permission on the project. A recipe with a service account also needs `iam.service_account.act_as` on the organization, as any launch with one does. A recipe that names an existing network interface also needs `network.interface.attach` on that interface.
 - An access token for the REST API. See [Use the API](../../platform/access/api.md).
 
 ## Launch from a template
@@ -97,7 +97,7 @@ The instance keeps it when the version or the template is deleted later. An inst
 
 - **`NOT_FOUND`**: the template doesn't exist, or doesn't have the version you named, such as one that was deleted.
 - **`BAD_REQUEST` on `launchTemplate`**: the name isn't the full name of a launch template, or the template is another project's than the one you launch into.
-- **`FORBIDDEN`**: you lack `compute.launch_template.get` on the template, or `compute.instance.launch` on the project.
+- **`FORBIDDEN`**: you lack `compute.launch_template.get` on the template, `compute.instance.launch` on the project, or `network.interface.attach` on the existing network interface the recipe names.
 - **A field of the recipe**: what the version and your overrides name together is checked as a launch from a recipe is. A version whose image, key pair or subnet has since been deleted, or isn't in the zone you launch in, is refused naming that field, such as `launchTemplateData.keyPair`. Override the field, or create a version that names one that exists.
 
 For the other refusals, see [Launch an instance](../instances/launch.md#if-the-launch-is-refused).

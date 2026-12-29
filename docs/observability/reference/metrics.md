@@ -7,7 +7,7 @@ page_type: reference
 parent: reference
 nav_order: 20
 tags: [reference, observability, metrics, api, errors]
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 # Metrics reference
@@ -482,6 +482,7 @@ The average bytes stored during the period. The stored data is sampled every 5 m
 **INCREASE**  
 The byte-seconds stored during the period. Divide by 2^30 and by the period's length in seconds to get the average GiB stored in it. For example, an `INCREASE` of 7,730,941,132,800 over a 3,600-second period is 7,730,941,132,800 / 2^30 / 3,600 = 2 GiB on average. To get the GB-months that Object Storage pricing bills, take the `INCREASE` over the month and do the same arithmetic.
 
+
 ## REST request fields
 
 `QueryTimeSeries` is `GET https://observability.origincloudapis.eu/v1beta1/projects/<project-id>/timeSeries:query`, with its fields as query parameters. The OpenAPI document of the API describes the same fields.
@@ -506,6 +507,7 @@ A resource in `resources` can also be a network load balancer's resource, each i
 | Target | `//network.origincloudapis.eu/projects/<project-id>/regions/<region>/targetGroups/<target-group-id>/targets/<target-id>` |
 
 A resource in `resources` can also be a bucket, in a region: `//objectstorage.origincloudapis.eu/projects/<project-id>/regions/<region>/buckets/<bucket-name>`.
+
 
 ## REST response fields
 
@@ -607,6 +609,7 @@ A top query counts against the [Limits](#limits) as one query. Its data points a
 `resourceType` takes `compute.origincloudapis.eu/Instance`, `compute.origincloudapis.eu/HealthCheck`, `pvs.origincloudapis.eu/Volume`, `network.origincloudapis.eu/NetworkInterface` or `objectstorage.origincloudapis.eu/Bucket`.
 
 It also takes the network load balancer's resource types: `network.origincloudapis.eu/NetworkLoadBalancer`, `network.origincloudapis.eu/Listener`, `network.origincloudapis.eu/TargetGroup` and `network.origincloudapis.eu/Target`. A target lists the network load balancer's traffic metrics as well as its own health.
+
 
 ### Response fields
 

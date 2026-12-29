@@ -6,7 +6,7 @@ page_type: concept
 parent: vpcs
 nav_order: 30
 tags: [networking, vpc]
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-29
 ---
 
 # Network interfaces
@@ -31,7 +31,7 @@ With the CLI, you create a network interface first and launch an instance with i
      --security-group //network.origincloudapis.eu/projects/<project>/regions/<region>/securityGroups/<security-group-id>
    ```
 
-3. Launch the instance with `--network-interface <network-interface-id>`. See [Launch an instance](../../compute/instances/launch.md).
+3. Launch the instance with `--network-interface <network-interface-id>`. This needs the `network.interface.attach` permission on the interface, beside `compute.instance.launch` on the project. Of the built-in roles, only Owner has it; a [custom role](../../iam/custom-roles.md) that launches this way needs both. See [Launch an instance](../../compute/instances/launch.md).
 
 An interface's subnet decides the instance's subnet, and its security groups are the instance's. You can add and remove security group associations while the interface is attached; a running instance picks the change up within seconds. See [Change an interface's security groups](../traffic-control/security-groups.md#change-an-interfaces-security-groups).
 
