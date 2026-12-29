@@ -7,7 +7,7 @@ page_type: overview
 parent: home
 nav_order: 34
 tags: [networking, kubernetes, load-balancing]
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-29
 ---
 
 # Kubernetes with the Origin cloud controller manager
@@ -52,10 +52,10 @@ A Service of type `LoadBalancer` gets one network load balancer with a zonal par
 The cloud controller manager tags the instance of every node that should receive traffic with `ccm.origincloud.eu/lb-member=<cluster name>`, and every target group it creates selects that tag. See [Choose targets by tags](../load-balancing/choose-targets.md) for how tags select targets.
 
 **The cluster's name**  
-Everything the cloud controller manager creates carries the cluster's name in its tags, and that is how it finds them again. Two clusters in one project need different names.
+Every node's instance carries the cluster's name in the tag `ccm.origincloud.eu/cluster`, which you set: the cloud controller manager takes no other instance for a node. Everything it creates carries the name in its tags too, and that is how it finds them again. Two clusters in one project need different names.
 
 **No credential in the cluster**  
-The instances that may run the cloud controller manager run as a `WORKLOAD` service account bound to the built-in role [`roles/compute.cloud-controller`](../../iam/roles.md#rolescomputecloud-controller), and nothing more is needed.
+The instances that may run the cloud controller manager run as a `WORKLOAD` service account bound to the built-in role [`roles/compute.cloud-controller`](../../iam/roles.md#rolescomputecloud-controller). Only the optional [node security groups](reference.md#node-security-groups) need another role.
 
 ## What you can do
 
@@ -68,9 +68,9 @@ For persistent volumes, install the [Origin CSI driver](../../storage/kubernetes
 
 ## Limits
 
-- Some Services get no load balancer: those with `loadBalancerSourceRanges`, `loadBalancerIP`, or ports other than TCP and UDP. See [Limits](reference.md#limits).
+- Some Services get no load balancer: those with `loadBalancerIP`, `loadBalancerSourceRanges` without [node security groups](reference.md#node-security-groups), or ports other than TCP and UDP. See [Limits](reference.md#limits).
 - A load balancer's zones and scheme are fixed when it is created.
-- The cloud controller manager doesn't change security groups. You open the NodePort range to your clients yourself.
+- The cloud controller manager changes no security group unless you name the nodes' groups. Without that, you open the NodePort range to your clients yourself.
 - The load balancers, target groups and Floating IPs it creates count against your organization's [network load balancer quotas](../load-balancing/reference.md#limits) and are billed like any other; see [Network load balancers](../load-balancing/index.md#pricing).
 
 ## Related
