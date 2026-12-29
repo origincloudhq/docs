@@ -90,6 +90,7 @@ A request to change something that the caller holds no permission for is refused
 | `project` | The project, when the target is in one. |
 | `details` | `permission` and `target`, as above. |
 
+
 Only changes are recorded. A refused read or listing isn't, nor is a question about permissions, such as `testIamPermissions`, whose answer is that a permission isn't held. A refusal aimed at no organization, such as a project that doesn't exist, has no log to be recorded in.
 
 The same refusal again, by the same actor, of the same permission on the same target, within a minute of the one recorded is not recorded again, so a client retrying in a loop leaves one entry a minute. A denied attempt is recorded after the request is refused, within seconds, and in rare cases, such as a burst of refusals while the platform is under load, not at all. A denied entry has no `actingParty`.
