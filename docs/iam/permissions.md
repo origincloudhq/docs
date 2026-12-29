@@ -170,6 +170,8 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `compute.instance.stop` | Stop instances | Stop a running instance. |
 | `compute.instance.attach` | Attach volumes to instances | Attach a volume to an instance. |
 | `compute.instance.detach` | Detach volumes from instances | Detach a volume from an instance. |
+| `compute.instance.attach_network_interface` | Attach network interfaces to instances | Attach a network interface to an instance, which connects the instance to the interface's network; this also needs attaching the interface. |
+| `compute.instance.detach_network_interface` | Detach network interfaces from instances | Detach a network interface from an instance, which takes the instance out of the interface's network. |
 | `compute.instance.get_user_data` | Read instance user data | Read back an instance's user data, which can reveal secrets passed in it; Viewer doesn't hold it. |
 | `compute.instance.set_user_data` | Change instance user data | Replace an instance's user data, which can change the software and secrets the instance is set up with. |
 | `compute.instance.get_serial_output` | Read instance serial output | Read what an instance's guest wrote to its serial port, such as its boot output, which can reveal secrets; Viewer doesn't hold it. |
@@ -324,7 +326,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | `network.interface.list` | List network interfaces | List a project's network interfaces. |
 | `network.interface.create` | Create network interfaces | Create network interfaces in a subnet. |
 | `network.interface.delete` | Delete network interfaces | Delete a network interface. |
-| `network.interface.attach` | Attach network interfaces | Launch an instance with an existing network interface, beside the permission to launch instances; an interface the launch creates doesn't need it. |
+| `network.interface.attach` | Attach network interfaces | Attach an existing network interface to an instance, or launch one with it, beside the instance's own permission; an interface the launch creates doesn't need it. |
 | `network.interface.update` | Update network interfaces | Change a network interface's source address check and tags, and the security groups it is in. |
 
 ### `network.internet_gateway`
