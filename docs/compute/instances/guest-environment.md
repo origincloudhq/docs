@@ -7,7 +7,7 @@ parent: instances
 nav_order: 50
 tags: [compute, instances, images]
 related: [images, key-pairs, images-create]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-17
 ---
 
 # Guest environment
@@ -25,7 +25,7 @@ Every instance has a login user: a non-root account with passwordless `sudo` and
 The name comes from one of two places:
 
 **The image's `defaultUser`**  
-Every image carries one. The platform-provided images use `cloud`. When you create your own image you can set a different one. See [Images](../images/index.md).
+Every image carries one. Which one depends on the image: on [Origin Linux](../images/origin-linux.md#boot-and-login) it is `debian`. When you create your own image you can set a different one. See [Images](../images/index.md).
 
 **A `loginUser` override at launch**  
 Set `--login-user` on `origin compute create-instance`, or `loginUser` in [a recipe through the API](../instances/launch.md#launch-from-a-recipe-with-the-api), to use a different name for one instance without publishing an image for it.

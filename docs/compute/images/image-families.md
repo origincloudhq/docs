@@ -6,13 +6,13 @@ page_type: concept
 parent: images
 nav_order: 10
 tags: [compute, images]
-related: [images, instances-launch]
-last_reviewed: 2026-12-20
+related: [images, images-origin-linux, instances-launch]
+last_reviewed: 2026-12-29
 ---
 
 # Image families
 
-An image family is a stable name for a line of platform-provided images, such as `ubuntu-22-04-minimal`. A launch that names a family gets whichever image the platform has designated as current for it. A launch that names an image gets exactly that image.
+An image family is a stable name for a line of platform-provided images, such as `ubuntu-22-04-minimal` or [Origin Linux](origin-linux.md)'s `origin-linux-13`. A launch that names a family gets whichever image the platform has designated as current for it. A launch that names an image gets exactly that image.
 
 Launch by family to pick up rebuilt images automatically. Launch by image to pin the image you tested against.
 
@@ -114,5 +114,6 @@ A family can be withdrawn when a newer line supersedes it. A withdrawn family:
 ## Related
 
 - [Images](index.md)
+- [Origin Linux](origin-linux.md)
 - [Launch an instance](../instances/launch.md)
 - [`list-image-families` reference](../reference/cli.md#list-image-families)
