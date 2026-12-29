@@ -91,7 +91,7 @@ Set the node count to the number you want:
 origin kubernetes update-node-pool --cluster <cluster-id> --node-pool <node-pool-id> --node-count 3
 ```
 
-A node that goes is drained first, for at most 15 minutes. After that, its instance is terminated with the Pods still on it. The node also [leaves the cluster's load balancers](upgrade-node-pools.md#how-the-nodes-are-replaced) before its instance is terminated. Node pools don't scale on their own yet. If the node pool has [`autoscaling`](reference/index.md#autoscaling-settings) set, change its minimum or maximum instead: `nodeCount` is refused. During an [upgrade](upgrade-node-pools.md#change-the-node-pool-during-an-upgrade), the count follows them once the upgrade is done. Change the node pool rather than the instances: an instance you delete is launched again.
+A node that goes is drained first, for at most 15 minutes. After that, its instance is terminated with the Pods still on it. The node also [leaves the cluster's load balancers](upgrade-node-pools.md#how-the-nodes-are-replaced) before its instance is terminated. To have the count follow what your Pods request, set [`autoscaling`](reference/index.md#autoscaling-settings). Then change its minimum or maximum instead: `nodeCount` is refused. During an [upgrade](upgrade-node-pools.md#change-the-node-pool-during-an-upgrade), the count follows them once the upgrade is done. Change the node pool rather than the instances: an instance you delete is launched again.
 
 ## If nodes can't be launched
 
