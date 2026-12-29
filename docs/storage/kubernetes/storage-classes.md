@@ -6,7 +6,7 @@ page_type: concept
 parent: kubernetes
 nav_order: 10
 tags: [storage, kubernetes, volumes]
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-29
 ---
 
 # Storage classes and topology
@@ -42,7 +42,9 @@ Only `gp1` has a `StorageClass`, because it's the only class you can select toda
 | `allowVolumeExpansion` | `true` | A claim can grow; see [Expand a persistent volume](expand.md). |
 | `reclaimPolicy` | `Delete` | Deleting the claim deletes the volume and its data. |
 
-To keep another default class, or to keep volumes after their claim is deleted (`reclaimPolicy: Retain`), change the class in a kustomize overlay or create a class of your own.
+If the cluster already has a default class, such as `local-path`, it has two after the install. See [If the cluster already has a default StorageClass](install.md#if-the-cluster-already-has-a-default-storageclass) for which one a claim gets and how to keep one default.
+
+To keep volumes after their claim is deleted (`reclaimPolicy: Retain`), change the class in a kustomize overlay or create a class of your own.
 
 ## Parameters
 
