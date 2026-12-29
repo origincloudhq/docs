@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 60
 tags: [iam, roles, cli, api]
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-29
 ---
 
 # Check access
@@ -90,6 +90,7 @@ For the permissions each role grants, see [Built-in roles](roles.md).
 3. Read the result: it lists the permissions you hold there. A request that needs a permission missing from the list would be refused with [`FORBIDDEN`](../platform/reference/errors.md#forbidden).
 
 A permission held on the organization counts for each of its projects; one held on a project counts only there. A key the catalog doesn't name is never held. To test a service account's permissions, run the command with its credential; see [Run commands as a service account](../platform/access/cli.md#run-commands-as-a-service-account). See [How a request is authorized](access-model.md#how-a-request-is-authorized).
+
 
 ## Using the API
 

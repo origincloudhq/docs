@@ -71,6 +71,7 @@ A role is named `roles/<role>`, such as `roles/iam.editor`. A role binding takes
 | `LookupUser` by member | `GET /v1beta1/users:lookup?member=//iam.origincloudapis.eu/users/<user-id>&organization=//resourcemanager.origincloudapis.eu/organizations/<org-id>` | The email address of a user who holds an active role binding in the organization, at any scope, with their `name`, `member` and `email_verified`. Needs `iam.member.list` on the organization. Any other user, including an id no account has, is `NOT_FOUND`. Send exactly one of `email` and `member`; a service account's or service agent's name is `INVALID_ARGUMENT`. Given and family names are left empty. Recorded in the organization's audit log as `iam.users.lookup`, whatever it answers. |
 | `ListAuditLogEntries`, `GetAuditLogEntry` | `GET /v1beta1/organizations/<org-id>/auditLogEntries` | The audit log's recent entries, 90 days by default. See [Audit log](../audit-log.md#paging-through-the-log). |
 
+
 A project's service account is at `/v1beta1/projects/<project-id>/serviceAccounts/<service-account-id>`: each service account, key, HMAC key and federated credential path above takes `projects/<project-id>` in place of `organizations/<org-id>`, and is checked on the service account itself ([Service accounts in a project](../service-accounts.md#service-accounts-in-a-project)).
 
 An invitation is a pending role binding: the REST API creates, lists and withdraws it with the role binding methods. There is no member or invite resource.
