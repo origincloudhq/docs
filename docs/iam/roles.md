@@ -93,7 +93,7 @@ Full control of the organization's projects, resources and access. Owner doesn't
 | `admin.usage` | `list` |
 | `compute.health_check` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.image` | `get`, `list`, `create`, `delete`, `update` |
-| `compute.instance` | `get`, `list`, `update`, `launch`, `terminate`, `start`, `stop`, `attach`, `detach`, `get_user_data`, `set_user_data`, `get_serial_output`, `connect_serial_console` |
+| `compute.instance` | `get`, `list`, `update`, `launch`, `terminate`, `start`, `stop`, `attach`, `detach`, `attach_network_interface`, `detach_network_interface`, `get_user_data`, `set_user_data`, `get_serial_output`, `connect_serial_console` |
 | `compute.key_pair` | `get`, `list`, `create`, `delete`, `update` |
 | `compute.launch_template` | `get`, `list`, `create`, `update`, `delete` |
 | `compute.placement_group` | `get`, `list`, `create`, `update`, `delete` |
@@ -256,7 +256,7 @@ For a program that keeps a project's DNS records in step, such as Kubernetes' ex
 
 For the Origin CSI driver (`pvs.csi.origincloud.eu`) of a Kubernetes cluster on Origin Cloud, bound to the service account the cluster's nodes run as. It creates, reads, resizes and deletes the project's volumes, creates, reads, protects, unprotects and deletes their snapshots (a volume is restored only from a protected snapshot, and a snapshot is deleted only once unprotected), and attaches and detaches volumes on the project's instances, running or stopped. It reads instances, so the driver can find a node's instance and zone, and lists a volume's attachments across the project's instances. Reading a storage class needs no permission, and an operation is read with its resource's `get`.
 
-It can't launch, stop, start, change or terminate an instance. Volume attachments are guarded on their instance: `compute.instance.attach` and `compute.instance.detach` are what attaching and detaching a volume take.
+It can't launch, stop, start, change or terminate an instance. Volume attachments are guarded on their instance: `compute.instance.attach` and `compute.instance.detach` are what attaching and detaching a volume take. They don't let it attach or detach a network interface.
 
 **Scope:** org-wide or one project. Bind it on the cluster's project.
 

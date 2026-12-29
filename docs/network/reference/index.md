@@ -22,7 +22,7 @@ Network has two reference surfaces: the `origin network` CLI commands and the ne
 
 A network resource's `name` is its relative name, such as `projects/<project>/regions/<region>/vpcs/<vpc-id>`; the commands that act on one take it, or its id. Its full name is `//network.origincloudapis.eu/` followed by its `name`. Every reference to another resource is a full name, in what the CLI and REST API take and in what they show:
 - `vpc`, `subnet`, `routeTable`, `acl`, `resolverPolicy`, `internetGateway`, `natGateway`, `floatingIp`, `networkInterface`, `securityGroup`(`s`) and `peerSecurityGroup`;
-- an interface's `instance`, on the compute service;
+- an interface's `instance` and `attachment`, on the compute service;
 - the `vpc` and `subnet` filters of the list commands;
 - an operation's `target`.
 

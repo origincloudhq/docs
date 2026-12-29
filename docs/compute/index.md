@@ -59,7 +59,7 @@ Groups in a zone that say how their instances are placed relative to each other,
 The `origin compute` command group. See [Use the CLI](../platform/access/cli.md) to install and log in, and [`origin compute` commands](reference/cli.md) for every command.
 
 **REST API**  
-Instances, images, image families, instance types, key pairs, launch templates, placement groups and volume attachments at `https://compute.origincloudapis.eu`. See [Use the REST APIs](../platform/access/api.md) and the [Compute reference](reference/index.md).
+Instances, images, image families, instance types, key pairs, launch templates, placement groups, volume attachments and network interface attachments at `https://compute.origincloudapis.eu`. See [Use the REST APIs](../platform/access/api.md) and the [Compute reference](reference/index.md).
 
 ## When to use Compute
 

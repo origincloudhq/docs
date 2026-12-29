@@ -47,9 +47,20 @@ An interface's `state` shows whether it's in use:
 Not attached to anything.
 
 **`ATTACHED`**  
-In use. The `instance` field names the instance it's attached to.
+In use. The `instance` field names the instance it's attached to, and `attachment` the network interface attachment that holds it.
 
 `delete-network-interface` is refused while the interface is `ATTACHED`, and while a Floating IP is still associated with it. Remove the Floating IP's association first; see [Floating IPs](../internet-access/floating-ips.md#use-a-floating-ip).
+
+## The attachment that holds an interface
+
+An instance holds its interface through a network interface attachment, a resource of the instance in the Compute API. The interface shows two fields of it, both empty while nothing holds the interface:
+
+- `attachment`: the attachment's full name, `//compute.origincloudapis.eu/projects/<project>/zones/<zone>/instances/<instance-id>/networkInterfaceAttachments/<attachment-id>`
+- `attachmentState`: the attachment's state with the prefix `ATTACHMENT_`, such as `ATTACHMENT_ATTACHED`. It can be missing for a moment while `attachment` is set.
+
+An instance has exactly one network interface, the one it's launched with. You can't attach a second one or detach it from the instance: to free the interface, terminate the instance.
+
+The states, and how to read the attachments of an instance or of a whole zone, are in the [Compute reference](../../compute/reference/index.md#network-interface-attachments).
 
 ## Source-address check
 
