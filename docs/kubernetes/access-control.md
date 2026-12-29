@@ -7,7 +7,7 @@ page_type: concept
 parent: home
 nav_order: 20
 tags: [kubernetes, iam, roles, security]
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 # Cluster access with Origin Cloud roles
@@ -52,6 +52,17 @@ Three permissions on a cluster are its access levels. The Managed Kubernetes rol
 A token carries one group for each access level you hold, so an administrator's token carries all three groups and the highest level decides. A binding on the project covers every cluster in it; a binding on a list of clusters covers only those and their node pools, and signing in to any other is refused. A binding that lists only node pools doesn't sign you in to their cluster. `edit` can read secrets and run pods as any service account in a namespace, so grant `roles/kubernetes.developer` as carefully as `roles/kubernetes.admin`. See [Permissions and roles](reference/index.md#permissions-and-roles) for every permission, and [Assign roles](../iam/assign-roles.md) to grant one.
 
 Inside the cluster, Origin Cloud keeps three ClusterRoleBindings, named after their groups: `origin:kubernetes:admin`, `origin:kubernetes:edit` and `origin:kubernetes:view`. They carry the label `app.kubernetes.io/managed-by: origincloud-kubernetes`. If one is changed or deleted, Origin Cloud puts it back within about a minute.
+
+## What a binding limited to a cluster doesn't isolate
+
+A binding limited to one cluster keeps its members out of your other clusters, but it doesn't isolate the rest of the project from them. Every cluster's cloud controller manager and CSI controller hold their roles, [`roles/compute.cloud-controller`](../iam/roles.md#rolescomputecloud-controller) and [`roles/pvs.csi-driver`](../iam/roles.md#rolespvscsi-driver), on the whole project. They act on the objects in the cluster with those roles, not with the roles of whoever created the object. So a member who can change these objects acts on the project's volumes and load balancers without holding a role on them:
+
+- **Administrators** (`access_admin`) can create any object, including a `PersistentVolume` or `VolumeSnapshotContent` that names an existing volume or snapshot. The CSI controller doesn't check that it belongs to the cluster. Through it, an administrator can attach a volume of the project that isn't in use to a node in the same zone and read its data, or delete a volume or snapshot. They can also do everything an editor can.
+- **Editors** (`access_edit`) can create a `PersistentVolumeClaim`, which creates a volume in the project, and a Service of type `LoadBalancer`, which creates a network load balancer there. Such a Service can take any Floating IP of the project that isn't in use, and an internet-facing one opens the cluster's workloads to the internet.
+
+The same holds for a binding on the project.
+
+> **Important:** Use one project per trust boundary. If the people or pipelines that use a cluster must not reach another team's or environment's volumes and load balancers, put the cluster in a [project](../platform/organizations/projects.md) of its own. A binding limited to the cluster isn't enough.
 
 ## Your name inside the cluster
 
