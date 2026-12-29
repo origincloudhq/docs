@@ -272,7 +272,7 @@ To install the driver and give the cluster's nodes this role, see [Install the O
 
 For the Origin cloud controller manager of a Kubernetes cluster on Origin Cloud, bound to the service account the cluster's nodes run as. It turns a `Service` of type `LoadBalancer` into a network load balancer, and keeps the cluster's nodes in step with their instances.
 
-It reads the project's instances, so the cloud controller manager can learn a node's addresses, zone and state, and changes an instance's tags, which is how it marks a node's instance as a load balancer target. It creates, reads, changes and deletes network load balancers and their listeners (a listener is changed with its load balancer's `update` and read with its `get`), creates, reads, changes and deletes target groups and reads their targets, allocates, reads and releases floating IPs and reads what they are associated with, and reads subnets and network interfaces. An operation is read with its resource's `get`.
+It reads the project's instances, so the cloud controller manager can learn a node's addresses, zone and state, and changes an instance's tags, which is how it marks a node's instance as a load balancer target. It creates, reads, changes and deletes network load balancers and their listeners (a listener is changed with its load balancer's `update` and read with its `get`), creates, reads, changes and deletes target groups and reads their targets, allocates, reads and releases floating IPs and reads what they are associated with, and reads subnets and network interfaces. It also reads a VPC, for the address range of an internal load balancer's clients. An operation is read with its resource's `get`.
 
 It can't launch, start, stop or terminate an instance. Because `compute.instance.update` is what changing an instance's tags takes, it can also change an instance's type, shutdown behavior or service account; setting a service account also needs `iam.service_account.act_as`, which the role doesn't hold.
 
@@ -286,6 +286,7 @@ It can't launch, start, stop or terminate an instance. Because `compute.instance
 | `network.network_load_balancer` | `get`, `list`, `create`, `update`, `delete` |
 | `network.subnet` | `get`, `list` |
 | `network.target_group` | `get`, `list`, `create`, `update`, `delete` |
+| `network.vpc` | `get` |
 
 ## roles/network.cluster-endpoints-agent
 
