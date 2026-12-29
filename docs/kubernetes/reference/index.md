@@ -331,7 +331,18 @@ How old the answer can be depends on the change:
 
 ### Autoscaling settings
 
-With `autoscaling` set, a node pool's `nodeCount` belongs to the cluster autoscaler, within `minNodeCount` and `maxNodeCount`. Origin Cloud doesn't run a cluster autoscaler for your clusters yet: until it does, the count changes only when it's outside the bounds you set, or when you [remove nodes](#removing-chosen-nodes).
+With `autoscaling` set, a node pool's `nodeCount` belongs to the cluster autoscaler, within `minNodeCount` and `maxNodeCount`. Origin Cloud runs the Kubernetes [Cluster Autoscaler](https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler) in the control plane of every cluster that has such a node pool. It's there within a few minutes of the first node pool you turn autoscaling on for, and gone after the last.
+
+- **It adds nodes** when a Pod can't be scheduled because no node has room for what it requests, and a node of the node pool would have. A node pool with a minimum of 0 grows from no nodes, too.
+- **It removes a node** that has been unneeded for a while and whose Pods fit elsewhere. It evicts the Pods first and respects your PodDisruptionBudgets: a node whose Pods may not be evicted stays.
+
+It goes by the Pods' resource requests, not by what they use, so set requests on your workloads. To see what it does, read its events on your Pods and nodes, and its status in the ConfigMap `cluster-autoscaler-status`:
+
+```sh
+kubectl -n kube-system get configmap cluster-autoscaler-status -o yaml
+```
+
+If the nodes it asks for [can't be launched](../add-node-pool.md#if-nodes-cant-be-launched), for a quota or missing capacity, it gives them up, tries another node pool that fits, and tries this one again later. Don't run a cluster autoscaler of your own for the same node pools.
 
 - **Turn it on or change it:** set `autoscaling` when you create the node pool, or update it with `updateMask=autoscaling`. A node count outside the bounds moves to the nearest of them, which launches or removes nodes.
 - **Change the number of nodes:** change `minNodeCount` or `maxNodeCount`. An update that names `nodeCount` is refused with `CONFLICT` while autoscaling is on, also for a count within the bounds.
