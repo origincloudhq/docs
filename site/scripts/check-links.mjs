@@ -74,6 +74,18 @@ if (!exists(DIST)) {
 const pages = walkHtml(DIST)
 let renderedBroken = 0
 
+// Every source page was built, linked to or not. The route is urlOf's
+// (src/lib/nav.ts), from the path or the `slug` in the front matter.
+for (const f of files) {
+  const slug = readFileSync(f, 'utf8').match(/^---\n[\s\S]*?^slug: *["']?([^"'\n]+)[\s\S]*?^---$/m)?.[1]
+  const id = slug ?? relative(ROOT, f).replace(/\.md$/, '')
+  const route = id.replace(/(^|\/)index$/, '')
+  if (!exists(join(DIST, 'docs', route, 'index.html'))) {
+    console.error(`  ${relative(ROOT, f)}: page was not built`)
+    renderedBroken++
+  }
+}
+
 // A page's Markdown version (/docs/compute/index.html.md) is a file, not a
 // route; scripts/check-markdown.mjs checks what is in it.
 const MARKDOWN = /^\/docs\/(?:.+\/)?index\.html\.md$/
@@ -105,7 +117,7 @@ function walkHtml(dir) {
 }
 
 if (renderedBroken) {
-  console.error(`\ncheck-links: ${renderedBroken} broken link(s) in the rendered site`)
+  console.error(`\ncheck-links: ${renderedBroken} problem(s) in the rendered site`)
   process.exit(1)
 }
 console.log(`check-links: ${pages.length} rendered pages, all internal links resolve`)

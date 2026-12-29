@@ -5,10 +5,11 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-links.mjs && node scripts/check-markdown.mjs && pagefind --site dist",
+    "build": "node scripts/patch-astro.mjs && astro build && node scripts/check-links.mjs && node scripts/check-markdown.mjs && pagefind --site dist",
     "preview": "astro preview",
     "check-links": "node scripts/check-links.mjs",
-    "check-markdown": "node scripts/check-markdown.mjs"
+    "check-markdown": "node scripts/check-markdown.mjs",
+    "test": "node scripts/patch-astro.mjs && node --test scripts/patch-astro.test.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
