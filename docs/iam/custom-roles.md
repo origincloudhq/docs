@@ -62,7 +62,7 @@ The rules a role must meet:
 - **Description**: at most 1000 characters.
 - **Permissions**: at least one, each a permission that [`ListPermissions`](permissions.md) lists, none twice. They keep the order you send them in.
 
-The platform refuses with [`BAD_REQUEST`](../platform/reference/errors.md#bad_request) a role that breaks one of these rules, naming the field (`roleId`, `role.displayName`, `role.description` or `role.includedPermissions`) and, for a permission, the entry. It refuses with [`CONFLICT`](../platform/reference/errors.md#conflict) an ID that the organization or project already uses, including a deleted role's ID until that role is purged. An organization and each project can hold at most 300 custom roles, deleted ones within their 7 days included; one more is refused with `BAD_REQUEST` on the field `quota`. The organization's 300 and each project's 300 are counted separately.
+The platform refuses with [`BAD_REQUEST`](../platform/reference/errors.md#bad_request) a role that breaks one of these rules, naming the field (`roleId`, `role.displayName`, `role.description` or `role.includedPermissions`) and, for a permission, the entry. It refuses with [`CONFLICT`](../platform/reference/errors.md#conflict) an ID that the organization or project already uses, including a deleted role's ID until that role is purged. An organization and each project can hold at most 300 custom roles, deleted ones within their 7 days included; one more is refused with [`QUOTA_EXCEEDED`](../platform/reference/errors.md#quota_exceeded). The organization's 300 and each project's 300 are counted separately.
 
 A create retried with the same `requestId` (a UUID) within a day returns the role the first request created, instead of `CONFLICT`.
 

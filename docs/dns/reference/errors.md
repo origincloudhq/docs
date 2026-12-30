@@ -1,7 +1,7 @@
 ---
 id: reference-errors
 title: DNS errors
-description: The errors the DNS API and the origin dns commands answer with - bad requests, conflicts, missing resources, missing billing and retryable unavailability.
+description: The errors the DNS API and the origin dns commands answer with - bad requests, used-up quotas, conflicts, missing resources, missing billing and retryable unavailability.
 page_type: reference
 parent: reference
 nav_order: 40
@@ -15,7 +15,8 @@ The DNS API answers with the platform's error codes, and an `origin dns` command
 
 | Code | Retry? | Caused by |
 |---|---|---|
-| [`BAD_REQUEST`](#bad_request) | No | A value the API doesn't take, or a used-up quota |
+| [`BAD_REQUEST`](#bad_request) | No | A value the API doesn't take |
+| [`QUOTA_EXCEEDED`](#quota_exceeded) | No | A used-up quota |
 | [`CONFLICT`](#conflict) | No | Something already there, or still there |
 | [`NOT_FOUND`](#not_found) | No | A zone, record set or attachment that doesn't exist |
 | [`PAYMENT_METHOD_REQUIRED`](#payment_method_required) | No | A project without valid billing |
@@ -24,10 +25,17 @@ The DNS API answers with the platform's error codes, and an `origin dns` command
 
 ## BAD_REQUEST
 
-- **Creating a hosted zone:** a domain the platform keeps for itself, a private zone named `internal` or below it, a public domain with one label or longer than 235 characters, or a used-up hosted zone quota of the project or organization.
+- **Creating a hosted zone:** a domain the platform keeps for itself, a private zone named `internal` or below it, or a public domain with one label or longer than 235 characters.
 - **Verifying a hosted zone:** the zone is private; it has no challenge.
-- **Creating or changing a record set:** a name outside the zone, a `*` that isn't the whole leftmost label, a value its type doesn't take, a TTL outside 30 seconds to 7 days, an `AAAA` alias, an alias to a Floating IP or a network load balancer outside the zone's project, an alias to a network load balancer in a private zone, or a used-up record set quota.
+- **Creating or changing a record set:** a name outside the zone, a `*` that isn't the whole leftmost label, a value its type doesn't take, a TTL outside 30 seconds to 7 days, an `AAAA` alias, an alias to a Floating IP or a network load balancer outside the zone's project, or an alias to a network load balancer in a private zone.
 - **Attaching a zone:** the zone is public, or the VPC isn't in the zone's project. The message is the same whichever project the VPC is in.
+
+## QUOTA_EXCEEDED
+
+- **Creating a hosted zone:** the hosted zone quota of the project or organization is used up.
+- **Creating a record set:** the record set quota of the project or organization is used up.
+
+Delete zones or record sets you no longer need, or ask for a higher quota; see [DNS limits](limits.md).
 
 ## CONFLICT
 

@@ -62,7 +62,7 @@ Deleting the cluster removes its service accounts and their bindings. For what e
 | Code | Cause |
 |---|---|
 | `BAD_REQUEST` on `kubernetesVersion` | The version is missing, malformed or not supported. The message lists the supported ones. |
-| `BAD_REQUEST` on `quota` | Your organization has reached its cluster quota. Delete a cluster, or ask Origin Cloud support for more. |
+| `QUOTA_EXCEEDED` | Your organization has reached its cluster quota. Delete a cluster, or ask Origin Cloud support for more. |
 | `PAYMENT_METHOD_REQUIRED` | The project's billing account has no verified payment method. |
 | `FORBIDDEN` | You don't hold `kubernetes.cluster.create` on the project. |
 | `INSUFFICIENT_CAPACITY` | The region has no room for another control plane right now. Try again later. |

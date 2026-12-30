@@ -40,11 +40,11 @@ Branch on the `reason`. An error about a resource you can act on also names it i
 | `BAD_REQUEST` | `INVALID_ARGUMENT` |
 | `NOT_FOUND` | `NOT_FOUND` |
 | `CONFLICT`, `PRODUCT_UNAVAILABLE`, `PAYMENT_METHOD_REQUIRED`, `LEGAL_ACCEPTANCE_REQUIRED` | `FAILED_PRECONDITION` |
-| `RATE_LIMITED`, `INSUFFICIENT_CAPACITY` | `RESOURCE_EXHAUSTED` |
+| `RATE_LIMITED`, `QUOTA_EXCEEDED`, `INSUFFICIENT_CAPACITY` | `RESOURCE_EXHAUSTED` |
 | `INTERNAL_SERVER_ERROR`, `SERVER_ERROR` | `INTERNAL` |
 | `SERVICE_UNAVAILABLE` | `UNAVAILABLE` |
 
-A `CONFLICT` is `409` and a `PAYMENT_METHOD_REQUIRED` is `402`, although both have the `status` `FAILED_PRECONDITION`. A `RATE_LIMITED` is `429` and an `INSUFFICIENT_CAPACITY` is `409`, although both have the `status` `RESOURCE_EXHAUSTED`.
+A `CONFLICT` is `409` and a `PAYMENT_METHOD_REQUIRED` is `402`, although both have the `status` `FAILED_PRECONDITION`. A `RATE_LIMITED` and a `QUOTA_EXCEEDED` are `429` and an `INSUFFICIENT_CAPACITY` is `409`, although all three have the `status` `RESOURCE_EXHAUSTED`. Only the `reason` tells a rate limit, which passes by itself, from a used-up quota, which doesn't: don't retry every `429`.
 
 The `origin` CLI prints the API's message and code in its failure envelope, and exits with `1`. See [Use the CLI](../access/cli.md#read-the-output).
 
@@ -62,6 +62,7 @@ Every code is one of two kinds, and the difference tells you who has to act:
 | [`BAD_REQUEST`](#bad_request) | Refusal | No |
 | [`NOT_FOUND`](#not_found) | Refusal | No |
 | [`CONFLICT`](#conflict) | Refusal | No |
+| [`QUOTA_EXCEEDED`](#quota_exceeded) | Refusal | No |
 | [`PAYMENT_METHOD_REQUIRED`](#payment_method_required) | Refusal | No |
 | [`LEGAL_ACCEPTANCE_REQUIRED`](#legal_acceptance_required) | Refusal | No |
 | [`PRODUCT_UNAVAILABLE`](#product_unavailable) | Refusal | No |
@@ -107,7 +108,6 @@ The codes below are ordered the same way: refusals first, then faults.
 - A request body that isn't valid JSON, a field that doesn't exist, or a missing required field. The message names the field.
 - A value that fails validation, such as a malformed resource name, an invalid email address, or a size below the minimum.
 - A request the resource can't accept in its current form, such as changing the type of an instance that isn't stopped, or deleting a VPC's default security group.
-- An exhausted quota. The field is `quota`, and the message names the scope, the dimension, the current usage and the limit. See [Limits](limits.md).
 - An organization that isn't `ACTIVE`. The field is `org_id`. See [Organization review status](../organizations/review-status.md).
 - A project or organization delete that is blocked by what it still owns. The field is `project_id` or `org_id`.
 - A billing detail that isn't accepted: `invoice_email`, `country`, `vat_id` or `display_name`.
@@ -115,7 +115,7 @@ The codes below are ordered the same way: refusals first, then faults.
 - A VPC without an address range, when the platform has no default range left to pick. The field is `ipv4_cidr`.
 - A metric query that asks for more than 11,000 data points, or reads more than 1,000,000 collected values. The message gives the query's data points or values and the limit. See [Metrics reference](../../observability/reference/metrics.md#limits).
 
-**What to do:** Read the field and cause in the message, change the request accordingly, and send it again. For a quota, free up usage, set a higher project budget, or ask for a higher organization quota. Sending the identical request again doesn't help.
+**What to do:** Read the field and cause in the message, change the request accordingly, and send it again. Sending the identical request again doesn't help.
 
 ## NOT_FOUND
 
@@ -145,6 +145,18 @@ The codes below are ordered the same way: refusals first, then faults.
 - A retried `CreateServiceAccountKey` in the IAM REST API whose key was created by the first request with that `requestId`. The private key was in that first response only: delete the key and create a new one. The `metadata` of the `ErrorInfo` detail names it under `serviceAccountKey`.
 
 **What to do:** Resolve the conflict the message describes, for example by detaching the dependent or waiting for the resource to reach a state that allows the action, then send the request again. Retrying the identical request without changing anything doesn't help.
+
+## QUOTA_EXCEEDED
+
+**Meaning:** The request would take your organization or project past a quota. Nothing about the request is malformed, and nothing was created. The HTTP status is `429`. The message names the scope, the dimension, the current usage and the limit, for example `project quota exceeded: vCPU usage is 14, requesting 4 more would exceed the limit of 16`.
+
+**Common causes:**
+
+- Creating or growing a resource when the organization's quota or the project's budget for it is used up.
+- Adding to a resource that holds as many as it can, such as rules to a security group, listeners to a network load balancer or health checks to an instance.
+- Creating a custom role in an organization or project that already has 300.
+
+**What to do:** Delete something that counts against the quota, set a higher project budget, or ask Origin Cloud support for a higher limit, then send the identical request again. See [Limits](limits.md). Waiting doesn't help, unlike with [`RATE_LIMITED`](#rate_limited), which is also a `429`.
 
 ## PAYMENT_METHOD_REQUIRED
 
