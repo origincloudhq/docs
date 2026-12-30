@@ -47,6 +47,8 @@ kubectl set resources deployment <deployment> --requests=cpu=250m,memory=256Mi
 
    The minimum can be 0, and the maximum is at most 100. A node count outside them moves to the nearest one, which launches or removes nodes. For a new node pool, give [`create-node-pool`](add-node-pool.md#create-the-node-pool) the same `--autoscaling` option and leave out `--node-count`: the node pool starts at its minimum.
 
+   A cluster's first node pool grows to 2 nodes even with a minimum of 1, if its maximum allows it. The [add-ons Origin Cloud manages](index.md#add-ons-origin-cloud-manages) include Cilium's operator, which runs two replicas on separate nodes, so the second one needs a second node. The cluster keeps both nodes, and both are billed.
+
 2. Check that the autoscaler runs. For a cluster's first autoscaled node pool, it takes a few minutes to start:
 
    ```sh
