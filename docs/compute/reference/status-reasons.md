@@ -29,7 +29,7 @@ The texts are listed in the order an instance can meet them: launch, start, stop
 
 **Status:** `FAILED`
 
-**Meaning:** A volume the launch creates, such as the root disk, could not be created. A detail you can act on is appended, for example `a volume this instance needs could not be created: invalid input on field quota: volume storage quota exceeded`.
+**Meaning:** A volume the launch creates, such as the root disk, could not be created. A detail you can act on is appended, for example `a volume this instance needs could not be created: project quota exceeded: volume storage (GiB) usage is 90, requesting 20 more would exceed the limit of 100`.
 
 If storage can't create the volume for a moment, for example while the platform's key service restarts, the platform asks again for up to two minutes. Only then does the launch fail, with the detail `storage was unavailable`.
 

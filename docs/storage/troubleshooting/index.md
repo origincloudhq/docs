@@ -179,7 +179,7 @@ If the error says the size `must be greater or equal than used snapshot size`, a
 
 ## Request refused because a quota is exceeded
 
-**Symptom:** A create, import, resize, or snapshot request fails with a message such as `organisation quota exceeded: volume storage (GiB) usage is <n>, requesting <m> more would exceed the limit of <limit>`.
+**Symptom:** A create, import, resize, or snapshot request fails with [`QUOTA_EXCEEDED`](../../platform/reference/errors.md#quota_exceeded) and a message such as `organisation quota exceeded: volume storage (GiB) usage is <n>, requesting <m> more would exceed the limit of <limit>`.
 
 **Cause:** The request would take your organization or project over its volume storage or snapshot quota. Volumes in `CREATING`, `DELETING`, and `ERROR` count too.
 

@@ -82,7 +82,7 @@ A check that passes says the service answers probes from `169.254.169.254`. It s
 | Code | When |
 |---|---|
 | [`BAD_REQUEST`](../../platform/reference/errors.md#bad_request) | A field is outside its allowed values, or `ipv4Address` isn't an IPv4 address of the instance. The message names the field. |
-| [`BAD_REQUEST`](../../platform/reference/errors.md#bad_request) naming `quota` | A create on an instance that already holds its [quota](#quota) of health checks. |
+| [`QUOTA_EXCEEDED`](../../platform/reference/errors.md#quota_exceeded) | A create on an instance that already holds its [quota](#quota) of health checks. |
 | [`CONFLICT`](../../platform/reference/errors.md#conflict) | A create or change on an instance that is `SHUTTING_DOWN` or `TERMINATED`. |
 | [`NOT_FOUND`](../../platform/reference/errors.md#not_found) | No health check, or no instance, by that name. |
 | [`FORBIDDEN`](../../platform/reference/errors.md#forbidden) | You lack the `compute.health_check.*` permission the method needs. See [Compute permissions](../../iam/permissions.md#computehealth_check). |

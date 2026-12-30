@@ -63,7 +63,7 @@ A batch change, `origin dns batch-change-record-sets`, deletes, changes and crea
 
 ## Quotas
 
-Each record set counts against your organization's record set quota, across all its zones, and against the project's budget where one is set. A record set beyond the quota is refused with `BAD_REQUEST`. See [DNS limits](../reference/limits.md).
+Each record set counts against your organization's record set quota, across all its zones, and against the project's budget where one is set. A record set beyond the quota is refused with `QUOTA_EXCEEDED`. See [DNS limits](../reference/limits.md).
 
 ## What you can do
 

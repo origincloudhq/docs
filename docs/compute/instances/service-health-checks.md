@@ -62,7 +62,7 @@ origin compute create-health-check --instance <instance-id> \
 
 The output is the health check, every default filled in. The last segment of its `name` is its ID, which the commands below take. A check runs every 30 seconds unless you set `--interval 10s`, which detects a failure sooner and costs more. For every field, its default and allowed values, see [Fields](../reference/health-checks.md#fields); for every option, see [`create-health-check`](../reference/cli.md#create-health-check).
 
-A create is refused with `BAD_REQUEST`, naming the field, when a value is outside what that field allows, or when `ipv4Address` isn't an IPv4 address of the instance. An instance holds at most 5 health checks, or up to 10 when support has raised the limit for your organization; one more is refused with `BAD_REQUEST` naming `quota`. See [Errors](../reference/health-checks.md#errors) and [Quota](../reference/health-checks.md#quota).
+A create is refused with `BAD_REQUEST`, naming the field, when a value is outside what that field allows, or when `ipv4Address` isn't an IPv4 address of the instance. An instance holds at most 5 health checks, or up to 10 when support has raised the limit for your organization; one more is refused with `QUOTA_EXCEEDED`. See [Errors](../reference/health-checks.md#errors) and [Quota](../reference/health-checks.md#quota).
 
 A create on an instance that is `SHUTTING_DOWN` or `TERMINATED` is refused with `CONFLICT`.
 

@@ -70,10 +70,10 @@ The budgets are `maxInstances`, `maxVcpu`, `maxVolumeGib`, `maxVpcs`, `maxPublic
 
 ## What a refusal looks like
 
-A request that would exceed a quota fails with [`BAD_REQUEST`](errors.md#bad_request) on the field `quota`, and nothing is created. The message names the scope, the dimension, the current usage and the limit:
+A request that would exceed a quota fails with [`QUOTA_EXCEEDED`](errors.md#quota_exceeded), HTTP status `429`, and nothing is created. The message names the scope, the dimension, the current usage and the limit:
 
 ```text
-invalid input on field quota: project quota exceeded: vCPU usage is 14, requesting 4 more would exceed the limit of 16
+project quota exceeded: vCPU usage is 14, requesting 4 more would exceed the limit of 16
 ```
 
 Free up usage, raise or clear the project budget, or ask Origin Cloud support for a higher organization quota.
@@ -87,7 +87,7 @@ Free up usage, raise or clear the project budget, or ask Origin Cloud support fo
 
 Stopped instances count against both quotas until you terminate them. Changing an instance to a smaller type is never refused by quota. A launch also counts the instance's root volume against the storage quota and, in a subnet that assigns public IPs, its public address against the public IP quota.
 
-An instance holds at most 5 [health checks](../../compute/instances/service-health-checks.md). The sixth create is refused with `BAD_REQUEST` naming `quota`. Support can raise the limit for your organization, up to 10 per instance, or lower it for a single project. It isn't returned by `organisationQuota`.
+An instance holds at most 5 [health checks](../../compute/instances/service-health-checks.md). The sixth create is refused with `QUOTA_EXCEEDED`. Support can raise the limit for your organization, up to 10 per instance, or lower it for a single project. It isn't returned by `organisationQuota`.
 
 For instance type sizes and the root disk size rules, see [Instance types](../../compute/instances/instance-types.md) and [Launch an instance](../../compute/instances/launch.md).
 

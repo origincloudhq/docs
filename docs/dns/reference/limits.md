@@ -18,7 +18,7 @@ last_reviewed: 2026-11-14
 | Hosted zones | 20 | Hosted zones of every project, public and private, in any state | Create a hosted zone |
 | Record sets | 10,000 | Record sets of every zone of every project | Create a record set, including in a batch change |
 
-A project budget, where one is set, caps a single project below the organization quota. Both are checked, and a request beyond either is refused with [`BAD_REQUEST`](../../platform/reference/errors.md#bad_request), naming the limit; nothing is created. Deleting a zone or a record set frees its share at once. To raise an organization quota, contact Origin Cloud support. For how quotas and budgets work, see [Limits](../../platform/reference/limits.md#how-quotas-work).
+A project budget, where one is set, caps a single project below the organization quota. Both are checked, and a request beyond either is refused with [`QUOTA_EXCEEDED`](../../platform/reference/errors.md#quota_exceeded), naming the limit; nothing is created. Deleting a zone or a record set frees its share at once. To raise an organization quota, contact Origin Cloud support. For how quotas and budgets work, see [Limits](../../platform/reference/limits.md#how-quotas-work).
 
 ## Fixed limits
 
