@@ -53,7 +53,7 @@ The interface's IPv6 address is available the same way, over DHCPv6. The subnet'
 On an instance with several network interfaces, each has one job:
 
 - **The primary interface**, the one the instance was launched with, has the default route and the DNS resolver. The metadata service and the resolver are always reached through it.
-- **Each further interface** has a routing table of its own, which applies to traffic sent from that interface's addresses. So an answer leaves by the interface the question came in on. It must not use DHCP or router advertisements: either can give the instance a second default route, and its traffic then leaves through the wrong network.
+- **Each further interface** has a routing table of its own, which applies to traffic sent from that interface's addresses. So an answer leaves by the interface the question came in on. Give it its addresses statically: DHCP on it answers with the address alone, without a router or DNS resolver, and router advertisements don't reach it.
 
 The platform describes this to the guest in two places that say the same: as JSON at [`/origin/v1/network`](../reference/metadata-service.md#network-configuration), and as cloud-init's `network-config`. Whether the guest is configured from it depends on the image:
 
