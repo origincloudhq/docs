@@ -7,7 +7,7 @@ parent: instances
 nav_order: 50
 tags: [compute, instances, images]
 related: [images, key-pairs, images-create]
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-30
 ---
 
 # Guest environment
@@ -47,6 +47,72 @@ An instance gets its network configuration over DHCP, from a server on your subn
 The route to `169.254.169.254` is what lets cloud-init reach its configuration, before anything in the guest is set up. The address is the interface's for as long as the instance runs: a lease lasts a day and renews twice a day, and the DHCP server never hands out any other address.
 
 The interface's IPv6 address is available the same way, over DHCPv6. The subnet's router advertisements tell the instance to ask DHCPv6 for its address, and the server answers with the interface's private IPv6 address. The IPv6 default route and the subnet's prefix come from the router advertisements, not from DHCPv6. The DHCPv6 server hands out no DNS resolver: the resolver is the IPv4 one above. Like the IPv4 lease, the IPv6 address stays the interface's for as long as the instance runs. Its lifetime is a day, and it renews twice a day.
+
+### Several network interfaces
+
+On an instance with several network interfaces, each has one job:
+
+- **The primary interface**, the one the instance was launched with, has the default route and the DNS resolver. The metadata service and the resolver are always reached through it.
+- **Each further interface** has a routing table of its own, which applies to traffic sent from that interface's addresses. So an answer leaves by the interface the question came in on. It must not use DHCP or router advertisements: either can give the instance a second default route, and its traffic then leaves through the wrong network.
+
+The platform describes this to the guest in two places that say the same: as JSON at [`/origin/v1/network`](../reference/metadata-service.md#network-configuration), and as cloud-init's `network-config`. Whether the guest is configured from it depends on the image:
+
+| Image | cloud-init | Applied at first boot | Left to configure by hand |
+|---|---|---|---|
+| Ubuntu 22.04 and 24.04, minimal images included | 26.1 and later | Everything | Nothing |
+| Origin Linux 13, minimal image included, and the Kubernetes node images | 25.1.4 | Addresses and MTU | Each further interface's routing table and rules, and the pinned routes |
+| AlmaLinux 9 and Rocky Linux 9 | 24.4 | Addresses and MTU | The same |
+| Origin Linux 13 container image | None | Nothing | Not possible: the image has no login |
+| Your own image, with cloud-init 24.3 or later | | Everything with Ubuntu's cloud-init package, otherwise addresses and MTU | The same as above |
+| Your own image, with an older cloud-init | | Nothing: it doesn't ask for `network-config` | Everything |
+
+cloud-init applies the configuration once, at the instance's first boot. Configure an interface that was attached later by hand. An image that uses DHCP on every interface does so on that one too until you configure it.
+
+Until its routing table is set up, a further interface answers only clients in its own subnet. To set it up, read the values from `/origin/v1/network`. The examples use the interface `<device>` with the address `10.0.2.9/24`, the gateway `10.0.2.1` and the table `10001`. Add its IPv6 address, gateway and routes the same way. Then add each entry of `pinnedRoutes` to the primary interface as a route without a gateway. They matter when a further interface's subnet overlaps the primary's: without them, the instance can look for its DNS resolver in the wrong network.
+
+On Origin Linux, write `/etc/systemd/network/05-<device>.network`, which replaces the file cloud-init wrote for the interface, and run `sudo networkctl reload`:
+
+```ini
+[Match]
+Name=<device>
+
+[Link]
+MTUBytes=1500
+
+[Network]
+Address=10.0.2.9/24
+DHCP=no
+IPv6AcceptRA=no
+
+[Route]
+Destination=10.0.2.0/24
+Scope=link
+Table=10001
+
+[Route]
+Destination=0.0.0.0/0
+Gateway=10.0.2.1
+Table=10001
+
+[RoutingPolicyRule]
+From=10.0.2.9/32
+Table=10001
+Priority=10001
+```
+
+On AlmaLinux and Rocky Linux, change the interface's connection:
+
+```sh
+CONNECTION=$(nmcli -g GENERAL.CONNECTION device show <device>)
+sudo nmcli connection modify "$CONNECTION" \
+  ipv4.method manual ipv4.addresses 10.0.2.9/24 \
+  ipv6.method manual ipv6.addresses <ipv6-address>/64 \
+  +ipv4.routes "10.0.2.0/24 table=10001, 0.0.0.0/0 10.0.2.1 table=10001" \
+  +ipv4.routing-rules "priority 10001 from 10.0.2.9/32 table 10001"
+sudo nmcli connection up "$CONNECTION"
+```
+
+An instance with one network interface needs none of this. Its configuration comes over DHCP, as described above.
 
 ## Time synchronization
 

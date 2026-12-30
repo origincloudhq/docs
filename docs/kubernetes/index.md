@@ -7,7 +7,7 @@ page_type: overview
 parent: null
 nav_order: 0
 tags: [overview, kubernetes]
-last_reviewed: 2026-12-29
+last_reviewed: 2026-12-30
 ---
 
 # What is Origin Cloud Managed Kubernetes?
@@ -67,6 +67,7 @@ Run workloads:
 
 Operate the cluster:
 
+- [Autoscale a node pool](autoscale-node-pool.md): have nodes added and removed with what your Pods request, and find out why a node pool doesn't scale.
 - [Restrict access to a cluster's API](restrict-api-access.md): admit only the IPv4 ranges you list to the cluster's endpoint, and change them without cutting off clients.
 - [Upgrade a cluster's Kubernetes version](upgrade-cluster.md): move the control plane to the next minor version, and in which order your node pools follow.
 - [Upgrade a node pool to a new Kubernetes version](upgrade-node-pools.md): replace its nodes one by one, and resolve an upgrade that has paused.
@@ -86,7 +87,7 @@ Every running cluster gets these add-ons, their workloads in its `kube-system` n
 | metrics-server (Deployment `metrics-server`) | Serves the resource metrics API that `kubectl top` and the Horizontal Pod Autoscaler read. |
 | Origin cloud controller manager (runs in the control plane; in the cluster, ClusterRole `origincloud-cloud-controller-manager` and its leader-election Role) | Creates a network load balancer for each Service of type `LoadBalancer`, opens the Service's NodePorts in the [nodes group](expose-service.md#the-nodes-group), and sets each node's provider ID, addresses and zone. |
 | Origin CSI driver (the controller runs in the control plane; in the cluster, DaemonSet `origincloud-csi-node` and the controller's ClusterRoles and leader-election Role) | Provisions a Storage volume for each `PersistentVolumeClaim`, and attaches, resizes and snapshots it. |
-| Cluster Autoscaler (runs in the control plane while a node pool has [`autoscaling`](reference/index.md#autoscaling-settings) set; in the cluster, ClusterRole `origincloud-cluster-autoscaler` and its leader-election Role) | Adds nodes for Pods that fit on none, and removes nodes that are little used. |
+| Cluster Autoscaler (runs in the control plane while a node pool is [autoscaled](autoscale-node-pool.md); in the cluster, ClusterRole `origincloud-cluster-autoscaler` and its leader-election Role) | Adds nodes for Pods that fit on none, and removes nodes that are little used. |
 | snapshot-controller (Deployment `snapshot-controller`, with the `VolumeSnapshot` CRDs) | Takes and restores the CSI driver's volume snapshots. |
 
 Origin Cloud keeps them as pinned: within a few minutes, it puts back an add-on object that was deleted or changed, so make your changes elsewhere. Objects that Origin Cloud manages for kube-proxy, Cilium, metrics-server, the cloud controller manager, the CSI driver, the Cluster Autoscaler and the snapshot-controller carry the label `kubernetes.origincloudapis.eu/addon` with the add-on's name. Everything else in the cluster, including the rest of `kube-system`, is yours.
