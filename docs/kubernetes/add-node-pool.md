@@ -7,12 +7,12 @@ page_type: task
 parent: home
 nav_order: 32
 tags: [kubernetes, instances, networking]
-last_reviewed: 2026-12-29
+last_reviewed: 2026-12-30
 ---
 
 # Add a node pool to a cluster
 
-A node pool is a group of identical worker nodes. Its nodes are ordinary instances in the cluster's project and in a subnet of your VPC, and they're billed as instances. Origin Cloud launches them, joins them to the cluster and keeps the node pool at its `nodeCount`.
+A node pool is a group of identical worker nodes. Its nodes are ordinary instances in the cluster's project and in a subnet of your VPC, and they're billed as instances. Origin Cloud launches them, joins them to the cluster and keeps the node pool at its `nodeCount`. You set that count yourself, or [turn autoscaling on](autoscale-node-pool.md) to have it follow what your Pods request.
 
 ## Before you begin
 
@@ -91,7 +91,7 @@ Set the node count to the number you want:
 origin kubernetes update-node-pool --cluster <cluster-id> --node-pool <node-pool-id> --node-count 3
 ```
 
-A node that goes is drained first, for at most 15 minutes. After that, its instance is terminated with the Pods still on it. The node also [leaves the cluster's load balancers](upgrade-node-pools.md#how-the-nodes-are-replaced) before its instance is terminated. To have the count follow what your Pods request, set [`autoscaling`](reference/index.md#autoscaling-settings). Then change its minimum or maximum instead: `nodeCount` is refused. During an [upgrade](upgrade-node-pools.md#change-the-node-pool-during-an-upgrade), the count follows them once the upgrade is done. Change the node pool rather than the instances: an instance you delete is launched again.
+A node that goes is drained first, for at most 15 minutes. After that, its instance is terminated with the Pods still on it. The node also [leaves the cluster's load balancers](upgrade-node-pools.md#how-the-nodes-are-replaced) before its instance is terminated. To have the count follow what your Pods request, [autoscale the node pool](autoscale-node-pool.md). Then change its minimum or maximum instead: `nodeCount` is refused. During an [upgrade](upgrade-node-pools.md#change-the-node-pool-during-an-upgrade), the count follows them once the upgrade is done. Change the node pool rather than the instances: an instance you delete is launched again.
 
 ## If nodes can't be launched
 
@@ -145,6 +145,7 @@ A node pool is `FAILED` when its first nodes can't be launched, when its nodes d
 
 ## Next steps
 
+- [Autoscale the node pool](autoscale-node-pool.md)
 - [Expose a Service](expose-service.md)
 - [Use a persistent volume](use-volumes.md)
 - [Upgrade a node pool](upgrade-node-pools.md)

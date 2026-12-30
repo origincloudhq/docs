@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 100
 tags: [kubernetes, reference, api]
-last_reviewed: 2026-12-29
+last_reviewed: 2026-12-30
 ---
 
 # Managed Kubernetes reference
@@ -330,6 +330,8 @@ How old the answer can be depends on the change:
 - **While the instances can't be read**, and in a `FAILED` node pool, the nodes are shown as they were last seen.
 
 ### Autoscaling settings
+
+To turn autoscaling on, tune it, or find out why a node pool doesn't scale, see [Autoscale a node pool](../autoscale-node-pool.md).
 
 With `autoscaling` set, a node pool's `nodeCount` belongs to the cluster autoscaler, within `minNodeCount` and `maxNodeCount`. Origin Cloud runs the Kubernetes [Cluster Autoscaler](https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler) in the control plane of every cluster that has such a node pool. It's there within a few minutes of the first node pool you turn autoscaling on for, and gone after the last.
 

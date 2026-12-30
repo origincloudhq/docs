@@ -8,7 +8,7 @@ parent: reference
 nav_order: 30
 tags: [reference, compute, instances]
 related: [instances-guest-environment, instances-service-account]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-30
 ---
 
 # Instance metadata service
@@ -94,6 +94,7 @@ cloud-init's NoCloud datasource reads the instance's boot configuration from `ht
 | `/nocloud/meta-data` | The instance id and hostname. |
 | `/nocloud/vendor-data` | The platform's cloud-config: the login user with your public key, time synchronization and the resolver. See [Guest environment](../instances/guest-environment.md). |
 | `/nocloud/user-data` | The instance's user data, byte for byte as its launch or its last change while stopped gave it, or empty for an instance without any. See [Configure an instance at launch with user-data](../instances/user-data.md). |
+| `/nocloud/network-config` | For an instance with several network interfaces, the [network configuration](#network-configuration) in the form cloud-init reads. Routing tables, rules and pinned routes are only in the answer to Ubuntu's cloud-init, the one that applies them. Empty for an instance with one interface, which cloud-init configures over DHCP. |
 
 ## Image configuration
 
@@ -140,6 +141,76 @@ The block names secrets and objects and never holds their values. The instance r
 
 Without a valid session token the path answers `401`. An instance launched without a block gets `404`. Right after the machine hosting the instance restarted, the path can answer `503` for a short while: ask again.
 
+## Network configuration
+
+`GET /origin/v1/network` says what each of the instance's network interfaces is for: which one has the default route and DNS, and which routing table belongs to each further one. DHCP can't say that to an instance with several interfaces. See [Several network interfaces](../instances/guest-environment.md#several-network-interfaces).
+
+The path needs a [session token](#session-tokens), as the image configuration does:
+
+```sh
+TOKEN=$(curl -s -X PUT -H 'X-Origincloud-Metadata-Token-TTL-Seconds: 300' http://169.254.169.254/latest/api/token)
+curl -s -H "X-Origincloud-Metadata-Token: $TOKEN" http://169.254.169.254/origin/v1/network
+```
+
+The answer is JSON. This is the documented form, for an instance with two interfaces:
+
+```json
+{
+  "interfaces": [
+    {
+      "index": 0,
+      "macAddress": "52:54:00:12:34:56",
+      "primary": true,
+      "mtu": 1500,
+      "addresses": [
+        {"address": "10.0.1.5", "prefixLength": 24, "gateway": "10.0.1.1"},
+        {"address": "2001:db8:0:1::5", "prefixLength": 64, "gateway": "2001:db8:0:1::1"}
+      ]
+    },
+    {
+      "index": 1,
+      "macAddress": "52:54:00:65:43:21",
+      "primary": false,
+      "mtu": 1500,
+      "addresses": [
+        {"address": "10.0.2.9", "prefixLength": 24, "gateway": "10.0.2.1"},
+        {"address": "2001:db8:0:2::9", "prefixLength": 64, "gateway": "2001:db8:0:2::1"}
+      ]
+    }
+  ],
+  "defaultRoute": {"interfaceIndex": 0, "gateways": ["10.0.1.1", "2001:db8:0:1::1"]},
+  "dns": {"interfaceIndex": 0, "servers": ["10.0.1.2"], "searchDomains": ["internal"]},
+  "routingTables": [
+    {
+      "interfaceIndex": 1,
+      "table": 10001,
+      "rulePriority": 10001,
+      "sources": ["10.0.2.9/32", "2001:db8:0:2::9/128"],
+      "routes": [
+        {"destination": "10.0.2.0/24"},
+        {"destination": "0.0.0.0/0", "gateway": "10.0.2.1"},
+        {"destination": "2001:db8:0:2::/64"},
+        {"destination": "::/0", "gateway": "2001:db8:0:2::1"}
+      ]
+    }
+  ],
+  "pinnedRoutes": [
+    {"interfaceIndex": 0, "destination": "<metadata-service>/32"},
+    {"interfaceIndex": 0, "destination": "10.0.1.2/32"}
+  ]
+}
+```
+
+| Field | Value |
+|---|---|
+| `interfaces` | Each network interface, the primary first: its `index` in the instance, its `macAddress`, whether it is the `primary`, its `mtu`, and its IPv4 and IPv6 `addresses`, each with the subnet's `prefixLength` and `gateway`. |
+| `defaultRoute` | The interface that has the default route, always the primary, and its gateway for each IP version. |
+| `dns` | The interface whose subnet has the DNS resolver, always the primary, with the resolver and the search domain. |
+| `routingTables` | One for each further interface, none for an instance with one. Traffic sent from one of its `sources` uses the routing table with the number `table`, by a rule with the priority `rulePriority`. A route without a `gateway` is on the interface's own link. |
+| `pinnedRoutes` | Destinations that are always reached through the primary interface, on its own link, each a single address: the metadata service (`169.254.169.254`), and the DNS resolver, which also serves time. |
+
+Without a valid session token the path answers `401`. An instance that was started before the platform recorded its network configuration gets `404`, with the reason in the body, until it's stopped and started. The path never answers a part of the configuration.
+
 ## Credentials
 
 An instance that runs as a service account gets its credential from `/latest/meta-data/service-account/token`, with a session token from `PUT /latest/api/token`. These paths are described in [Run an instance as a service account](../instances/service-account.md#get-the-credential-on-the-instance).
@@ -171,7 +242,7 @@ An instance that runs as a service account gets temporary S3 credentials for it 
 
 The credentials are valid for an hour and are handed out with at least 30 minutes left. Asked again, the path answers the same credentials for about 20 minutes, then new ones.
 
-The credential paths and the image configuration are the only ones that need a session token. Without a valid one they answer `401`; to an instance that runs as no service account, or for another name, `404`; when the instance asks for new S3 credentials too often, `429`; and while the machine can't issue them, `503`.
+The credential paths, the image configuration and the network configuration are the only ones that need a session token. Without a valid one they answer `401`. The credential paths answer to an instance that runs as no service account, or for another name, `404`; when the instance asks for new S3 credentials too often, `429`; and while the machine can't issue them, `503`.
 
 ## Responses
 

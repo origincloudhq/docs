@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 46
 tags: [kubernetes]
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-30
 ---
 
 # Upgrade a node pool to a new Kubernetes version
@@ -84,7 +84,7 @@ Draining a node evicts its Pods through the Eviction API, so your PodDisruptionB
 
 You can change `nodeCount`, or delete the node pool or its cluster, while an upgrade is running or paused. When you lower `nodeCount`, old nodes go first, and a node that goes for that reason is deleted after 15 minutes even if its drain isn't finished. You can't [remove specific nodes](add-node-pool.md#remove-specific-nodes) until the upgrade is done.
 
-A node pool with [`autoscaling`](reference/index.md#autoscaling-settings) set doesn't scale during an upgrade. That includes a paused one: the node pool scales again only once the cause is resolved and the upgrade is done. You can still change its `autoscaling`. The new settings are stored at once, and a `nodeCount` outside a new minimum or maximum moves once the upgrade is done. If you need another number of nodes before then, turn `autoscaling` off and set the count in one command: `origin kubernetes update-node-pool` with `--no-autoscaling --node-count <count>`.
+An [autoscaled node pool](autoscale-node-pool.md) doesn't scale during an upgrade. That includes a paused one: the node pool scales again only once the cause is resolved and the upgrade is done. You can still change its `autoscaling`. The new settings are stored at once, and a `nodeCount` outside a new minimum or maximum moves once the upgrade is done. If you need another number of nodes before then, turn `autoscaling` off and set the count in one command: `origin kubernetes update-node-pool` with `--no-autoscaling --node-count <count>`.
 
 ## Resolve a paused upgrade
 
