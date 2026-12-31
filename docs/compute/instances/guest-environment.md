@@ -7,7 +7,7 @@ parent: instances
 nav_order: 50
 tags: [compute, instances, images]
 related: [images, key-pairs, images-create]
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 ---
 
 # Guest environment
@@ -53,22 +53,59 @@ The interface's IPv6 address is available the same way, over DHCPv6. The subnet'
 On an instance with several network interfaces, each has one job:
 
 - **The primary interface**, the one the instance was launched with, has the default route and the DNS resolver. The metadata service and the resolver are always reached through it.
-- **Each further interface** has a routing table of its own, which applies to traffic sent from that interface's addresses. So an answer leaves by the interface the question came in on. Give it its addresses statically: DHCP on it answers with the address alone, without a router or DNS resolver, and router advertisements don't reach it.
+- **Each further interface** gets its addresses statically: DHCP on it answers with the address alone, without a router or DNS resolver, and router advertisements don't reach it.
+
+Every interface, the primary included, has a routing table of its own, which applies to traffic sent from that interface's addresses. So an answer leaves by the interface the question came in on. The primary needs one too when a further interface is in the same VPC: otherwise its answers to clients in the further interface's subnet leave by the wrong interface, and the platform drops them.
 
 The platform describes this to the guest in two places that say the same: as JSON at [`/origin/v1/network`](../reference/metadata-service.md#network-configuration), and as cloud-init's `network-config`. Whether the guest is configured from it depends on the image:
 
 | Image | cloud-init | Applied at first boot | Left to configure by hand |
 |---|---|---|---|
-| Ubuntu 22.04 and 24.04, minimal images included | 26.1 and later | Everything | Nothing |
-| Origin Linux 13, minimal image included, and the Kubernetes node images | 25.1.4 | Addresses and MTU | Each further interface's routing table and rules, and the pinned routes |
+| Ubuntu 22.04 and 24.04, minimal images included | 26.1 and later | Nothing: Ubuntu's package for these releases doesn't ask for `network-config` | Everything |
+| Origin Linux 13, minimal image included, and the Kubernetes node images | 25.1.4 | Addresses and MTU | The routing tables and rules, and the pinned routes |
 | AlmaLinux 9 and Rocky Linux 9 | 24.4 | Addresses and MTU | The same |
 | Origin Linux 13 container image | None | Nothing | Not possible: the image has no login |
-| Your own image, with cloud-init 24.3 or later | | Everything with Ubuntu's cloud-init package, otherwise addresses and MTU | The same as above |
+| Your own Ubuntu 26.04 image | 26.2 | Everything | Nothing |
+| Your own image of another system, with cloud-init 24.3 or later | | Addresses and MTU | The routing tables and rules, and the pinned routes |
 | Your own image, with an older cloud-init | | Nothing: it doesn't ask for `network-config` | Everything |
 
 cloud-init applies the configuration once, at the instance's first boot. Configure an interface that was attached later by hand. An image that uses DHCP on every interface does so on that one too until you configure it.
 
-Until its routing table is set up, a further interface answers only clients in its own subnet. To set it up, read the values from `/origin/v1/network`. The examples use the interface `<device>` with the address `10.0.2.9/24`, the gateway `10.0.2.1` and the table `10001`. Add its IPv6 address, gateway and routes the same way. Then add each entry of `pinnedRoutes` to the primary interface as a route without a gateway. They matter when a further interface's subnet overlaps the primary's: without them, the instance can look for its DNS resolver in the wrong network.
+Until its routing table is set up, a further interface answers only clients in its own subnet. To set it up, read the values from `/origin/v1/network`. The examples use:
+
+- the primary interface `<primary-device>` with the address `10.0.1.5/24`, the gateway `10.0.1.1`, the DNS resolver `10.0.1.2` and the table `10000`
+- the further interface `<device>` with the address `10.0.2.9/24`, the gateway `10.0.2.1` and the table `10001`
+
+Add the IPv6 addresses, gateways and routes of both the same way. The two routes of the primary without a table are the entries of `pinnedRoutes`. They keep the metadata service and the DNS resolver on the primary, whatever a further interface's subnet is.
+
+On Ubuntu, write `/etc/netplan/60-interfaces.yaml`, readable by root only (`sudo chmod 600`), and run `sudo netplan apply`. It adds to the file cloud-init wrote for the primary interface:
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    <primary-device>:
+      routes:
+        - {to: 169.254.169.254, scope: link}
+        - {to: 10.0.1.2, scope: link}
+        - {to: 169.254.169.254, scope: link, table: 10000}
+        - {to: 10.0.1.2, scope: link, table: 10000}
+        - {to: 10.0.1.0/24, scope: link, table: 10000}
+        - {to: 0.0.0.0/0, via: 10.0.1.1, on-link: true, table: 10000}
+      routing-policy:
+        - {from: 10.0.1.5, table: 10000, priority: 10000}
+    <device>:
+      addresses: [10.0.2.9/24]
+      mtu: 1500
+      dhcp4: false
+      dhcp6: false
+      accept-ra: false
+      routes:
+        - {to: 10.0.2.0/24, scope: link, table: 10001}
+        - {to: 0.0.0.0/0, via: 10.0.2.1, on-link: true, table: 10001}
+      routing-policy:
+        - {from: 10.0.2.9, table: 10001, priority: 10001}
+```
 
 On Origin Linux, write `/etc/systemd/network/05-<device>.network`, which replaces the file cloud-init wrote for the interface, and run `sudo networkctl reload`:
 
@@ -100,9 +137,55 @@ Table=10001
 Priority=10001
 ```
 
-On AlmaLinux and Rocky Linux, change the interface's connection:
+For the primary interface, add to the file cloud-init wrote instead of replacing it. `networkctl status <primary-device>` shows its name as `Network File`. Write `/etc/systemd/network/<file-name>.d/table.conf`, with `<file-name>` such as `10-cloud-init-ens3.network`, and run `sudo networkctl reload` again:
+
+```ini
+[Route]
+Destination=169.254.169.254
+Scope=link
+
+[Route]
+Destination=10.0.1.2
+Scope=link
+
+[Route]
+Destination=169.254.169.254
+Scope=link
+Table=10000
+
+[Route]
+Destination=10.0.1.2
+Scope=link
+Table=10000
+
+[Route]
+Destination=10.0.1.0/24
+Scope=link
+Table=10000
+
+[Route]
+Destination=0.0.0.0/0
+Gateway=10.0.1.1
+GatewayOnLink=yes
+Table=10000
+
+[RoutingPolicyRule]
+From=10.0.1.5/32
+Table=10000
+Priority=10000
+```
+
+On AlmaLinux and Rocky Linux, change both interfaces' connections:
 
 ```sh
+PRIMARY=$(nmcli -g GENERAL.CONNECTION device show <primary-device>)
+sudo nmcli connection modify "$PRIMARY" \
+  +ipv4.routes "169.254.169.254, 10.0.1.2" \
+  +ipv4.routes "169.254.169.254 table=10000, 10.0.1.2 table=10000" \
+  +ipv4.routes "10.0.1.0/24 table=10000, 0.0.0.0/0 10.0.1.1 table=10000" \
+  +ipv4.routing-rules "priority 10000 from 10.0.1.5/32 table 10000"
+sudo nmcli connection up "$PRIMARY"
+
 CONNECTION=$(nmcli -g GENERAL.CONNECTION device show <device>)
 sudo nmcli connection modify "$CONNECTION" \
   ipv4.method manual ipv4.addresses 10.0.2.9/24 \
