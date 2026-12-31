@@ -8,7 +8,7 @@ parent: reference
 nav_order: 30
 tags: [reference, compute, instances]
 related: [instances-guest-environment, instances-service-account]
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 ---
 
 # Instance metadata service
@@ -94,7 +94,7 @@ cloud-init's NoCloud datasource reads the instance's boot configuration from `ht
 | `/nocloud/meta-data` | The instance id and hostname. |
 | `/nocloud/vendor-data` | The platform's cloud-config: the login user with your public key, time synchronization and the resolver. See [Guest environment](../instances/guest-environment.md). |
 | `/nocloud/user-data` | The instance's user data, byte for byte as its launch or its last change while stopped gave it, or empty for an instance without any. See [Configure an instance at launch with user-data](../instances/user-data.md). |
-| `/nocloud/network-config` | For an instance with several network interfaces, the [network configuration](#network-configuration) in the form cloud-init reads. Routing tables, rules and pinned routes are only in the answer to Ubuntu's cloud-init, the one that applies them. Empty for an instance with one interface, which cloud-init configures over DHCP. |
+| `/nocloud/network-config` | For an instance with several network interfaces, the [network configuration](#network-configuration) in the form cloud-init reads. Routing tables, rules and pinned routes are only in the answer to Ubuntu's cloud-init, the one that applies them. Ubuntu's package for 22.04 and 24.04 doesn't ask for this path. Empty for an instance with one interface, which cloud-init configures over DHCP. |
 
 ## Image configuration
 
@@ -182,6 +182,20 @@ The answer is JSON. This is the documented form, for an instance with two interf
   "dns": {"interfaceIndex": 0, "servers": ["10.0.1.2"], "searchDomains": ["internal"]},
   "routingTables": [
     {
+      "interfaceIndex": 0,
+      "table": 10000,
+      "rulePriority": 10000,
+      "sources": ["10.0.1.5/32", "2001:db8:0:1::5/128"],
+      "routes": [
+        {"destination": "<metadata-service>/32"},
+        {"destination": "10.0.1.2/32"},
+        {"destination": "10.0.1.0/24"},
+        {"destination": "0.0.0.0/0", "gateway": "10.0.1.1"},
+        {"destination": "2001:db8:0:1::/64"},
+        {"destination": "::/0", "gateway": "2001:db8:0:1::1"}
+      ]
+    },
+    {
       "interfaceIndex": 1,
       "table": 10001,
       "rulePriority": 10001,
@@ -206,7 +220,7 @@ The answer is JSON. This is the documented form, for an instance with two interf
 | `interfaces` | Each network interface, the primary first: its `index` in the instance, its `macAddress`, whether it is the `primary`, its `mtu`, and its IPv4 and IPv6 `addresses`, each with the subnet's `prefixLength` and `gateway`. |
 | `defaultRoute` | The interface that has the default route, always the primary, and its gateway for each IP version. |
 | `dns` | The interface whose subnet has the DNS resolver, always the primary, with the resolver and the search domain. |
-| `routingTables` | One for each further interface, none for an instance with one. Traffic sent from one of its `sources` uses the routing table with the number `table`, by a rule with the priority `rulePriority`. A route without a `gateway` is on the interface's own link. |
+| `routingTables` | One for each interface, the primary included, or none for an instance with one interface. Traffic sent from one of its `sources` uses the routing table with the number `table`, by a rule with the priority `rulePriority`. A route without a `gateway` is on the interface's own link. |
 | `pinnedRoutes` | Destinations that are always reached through the primary interface, on its own link, each a single address: the metadata service (`169.254.169.254`), and the DNS resolver, which also serves time. |
 
 Without a valid session token the path answers `401`. An instance that was started before the platform recorded its network configuration gets `404`, with the reason in the body, until it's stopped and started. The path never answers a part of the configuration.
