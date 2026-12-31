@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 32
 tags: [kubernetes, instances, networking]
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 ---
 
 # Add a node pool to a cluster
@@ -82,6 +82,21 @@ A node pool's subnet and security groups can't be changed later. You can change 
    ```
 
    Each node is `Ready`.
+
+## Labels and taints
+
+To have workloads choose the nodes, or keep other workloads off them, create the node pool with `--node-label` and `--node-taint`, such as `--node-label workload=batch --node-taint key=dedicated,value=batch,effect=NO_SCHEDULE`. Every node gets them as it joins the cluster, before it counts as registered, also when the node pool is autoscaled or upgraded.
+
+You can change the labels later. Give every label to keep, as the new set replaces the old one:
+
+```sh
+origin kubernetes update-node-pool --cluster <cluster-id> --node-pool <node-pool-id> \
+  --node-label workload=batch --node-label tier=low
+```
+
+The nodes the pool has are relabeled in place, and the node pool is `UPDATING` until all of them carry the new labels. Labels you removed from the node pool are taken off its nodes; labels you set with `kubectl` stay. If you change or remove one of the node pool's labels or taints with `kubectl`, Origin Cloud puts it back within about a minute.
+
+Taints are fixed when the node pool is created. For other taints, create another node pool.
 
 ## Change the number of nodes
 
