@@ -7,7 +7,7 @@ page_type: reference
 parent: home
 nav_order: 100
 tags: [kubernetes, reference, api]
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 ---
 
 # Managed Kubernetes reference
@@ -299,10 +299,10 @@ The reason goes on with its cause:
 | `subnet` | Required at creation, and fixed after it. The subnet the nodes are in, by its full name, `//network.origincloudapis.eu/projects/<project-id>/zones/<zone>/subnets/<subnet-id>`: one of the cluster's project, in the pool's `zone`. Its VPC's IPv4 range must not overlap `10.244.0.0/16` or `10.96.0.0/16`, the cluster's Pod and Service ranges: see [Pod network and MTU](../index.md#pod-network-and-mtu). |
 | `securityGroups` | Fixed at creation. The security groups the nodes are in, by their full names, `//network.origincloudapis.eu/projects/<project-id>/regions/<region>/securityGroups/<security-group-id>`, of the cluster's project and region. Left empty, the VPC's default security group when it has one. Every node is also in a security group that Origin Cloud creates for the cluster's nodes in that VPC, which isn't listed here: see [What the nodes' network needs](../add-node-pool.md#what-the-nodes-network-needs). |
 | `bootVolumeSizeGib` | Fixed at creation. Each node's boot volume size in GiB, at least 20; 30 when left at 0. |
-| `nodeLabels` | The Kubernetes labels every node carries, such as `workload: batch`, in Kubernetes's label syntax. Keys under `kubernetes.io/` and `k8s.io/` are refused. |
-| `nodeTaints` | Fixed at creation. The Kubernetes taints every node carries, each a `key`, an optional `value` and an `effect`: `NO_SCHEDULE`, `PREFER_NO_SCHEDULE` or `NO_EXECUTE`. A node carries one taint per key and effect. |
+| `nodeLabels` | The Kubernetes labels every node carries, such as `workload: batch`, in Kubernetes's label syntax. Keys under `kubernetes.io/` and `k8s.io/` are refused. A new node gets them as it joins the cluster, before it counts as registered. A change of `nodeLabels` reaches the nodes the pool has too, without replacing them: labels you add or change are set, and labels you remove are taken off. Labels that you or the cluster's components set on a node stay. |
+| `nodeTaints` | Fixed at creation. The Kubernetes taints every node carries, each a `key`, an optional `value` and an `effect`: `NO_SCHEDULE`, `PREFER_NO_SCHEDULE` or `NO_EXECUTE`. A node carries one taint per key and effect. A new node gets them as it joins the cluster, before it counts as registered. Other taints on the node stay. |
 | `state` | Output only. `PROVISIONING`, `RUNNING`, `UPDATING`, `DELETING` or `FAILED`, as a cluster's [states](#states): `PROVISIONING` until its first nodes have registered in the cluster, `UPDATING` while nodes are added, removed, labelled or replaced, or [can't be launched](../add-node-pool.md#if-nodes-cant-be-launched), and `FAILED` when its first nodes couldn't be launched, its nodes couldn't be removed or don't join the cluster, or a binding of the Kubernetes service agent is missing. |
-| `stateReason` | Output only. Why the node pool is `FAILED`. While it's `PROVISIONING` or `UPDATING`, how many of its nodes haven't registered in the cluster yet, such as `2 of 3 nodes not registered in the cluster yet`; during an upgrade, how many nodes run the new version, or why the upgrade is paused. While nodes can't be launched, the cause and when it's tried again. Empty otherwise. |
+| `stateReason` | Output only. Why the node pool is `FAILED`. While it's `PROVISIONING` or `UPDATING`, how many of its nodes haven't registered in the cluster yet, such as `2 of 3 nodes not registered in the cluster yet`; during an upgrade, how many nodes run the new version, or why the upgrade is paused. While nodes can't be launched, the cause and when it's tried again. While a node's labels and taints can't be set, for example because an admission webhook of yours refuses the change, the node and the cause. Empty otherwise. |
 | `upgrade` | Output only. Set while the nodes are [upgraded](../upgrade-node-pools.md) to `kubernetesVersion`, also while the upgrade is paused. Its `state` is `RUNNING` or `PAUSED`. A node pool being upgraded [doesn't scale](#autoscaling-settings). |
 | `nodes` | Output only. The node pool's nodes, the first launched first: each one's `instance`, by its full name, and its `state`. See [Nodes](#nodes). |
 | `tags` | Labels of your own, at most 50, on the node pool and not on its nodes. The `origin:name` tag is the name the console shows. See [Tags](../../platform/tags.md). |
