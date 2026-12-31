@@ -524,7 +524,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 | Permission | Title | Description |
 |---|---|---|
 | `observability.log_entry.create` | Write log entries | Write entries to a log group, without reading any. |
-| `observability.log_entry.read` | Read log entries | Reserved for reading and searching the entries in a log group; no operation checks it today. |
+| `observability.log_entry.read` | Read log entries | Read, search and count the entries in a log group. |
 
 ## Secret Manager (`secretmanager`)
 
