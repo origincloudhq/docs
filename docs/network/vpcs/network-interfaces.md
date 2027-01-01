@@ -6,7 +6,7 @@ page_type: concept
 parent: vpcs
 nav_order: 30
 tags: [networking, vpc]
-last_reviewed: 2026-12-29
+last_reviewed: 2027-01-01
 ---
 
 # Network interfaces
@@ -44,7 +44,7 @@ When you terminate the instance, an interface you created is released: it's `AVA
 An interface's `state` shows whether it's in use:
 
 **`AVAILABLE`**  
-Not attached to anything.
+Not attached to anything. Its addresses stay reserved, but carry no traffic: nothing in the VPC can send to them or from them, whichever instance uses them. That includes connections through a VPN gateway or a load balancer.
 
 **`ATTACHED`**  
 In use. The `instance` field names the instance it's attached to, and `attachment` the network interface attachment that holds it.
@@ -82,6 +82,8 @@ The check applies to everything the instance sends, including to other instances
 - Kubernetes pod networking that routes pod addresses directly between nodes, such as flannel's `host-gw` backend
 - a virtual IP shared between instances, with keepalived/VRRP, kube-vip or MetalLB in L2 mode
 - a DHCP or DHCPv6 server for other instances
+
+A virtual IP must be an address that no interface has. Don't reserve it by creating an interface that you leave `AVAILABLE`: traffic to and from that interface's addresses is dropped, also with the check off.
 
 ### Turning the check off
 

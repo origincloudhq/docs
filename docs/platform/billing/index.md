@@ -6,7 +6,7 @@ page_type: overview
 parent: home
 nav_order: 40
 tags: [billing, overview]
-last_reviewed: 2026-12-24
+last_reviewed: 2027-01-01
 ---
 
 # Billing
@@ -47,7 +47,7 @@ Issued per billing account and calendar month, and emailed to the invoice email 
 An amount in EUR, net, that Origin Cloud grants a billing account for a set period, for example for a partner or a promotion. At the end of each month, the month's usage is paid from the account's credits before it is invoiced, starting with the credit that expires first. What a credit doesn't pay carries over to the next month until it expires; then the rest lapses. Usage beyond the credits is invoiced as usual. Usage and cost figures and the spend limit show cost before credits. A billing account with credits still needs a payment method. Read each credit's remaining balance and expiry with `ListCredits`. Its invoice email address and the organisation's owners are emailed when a credit is granted, nearly used, used up and about to expire. See [Credits](credits.md).
 
 **Spend limit**  
-An amount per calendar month that triggers email alerts when the month's spend crosses the thresholds you set, such as 80 % and 100 %. A spend limit only alerts; it doesn't stop or refuse anything. Manage it with `setSpendLimit`, `clearSpendLimit` and `spendLimitStatus`, or in the [REST API](rest-api.md) with `UpdateSpendLimit` and `GetSpendLimit`.
+An amount per calendar month that triggers email alerts when the month's spend crosses the thresholds you set, such as 80 % and 100 %. A spend limit only alerts; it doesn't stop or refuse anything. Set, change or remove it in the [REST API](rest-api.md) with `UpdateSpendLimit`, and read it with `GetSpendLimit`.
 
 **Legal documents**  
 The Terms of Service, Data Processing Agreement, Service Level Agreement and Acceptable Use Policy a billing account accepts, in fixed versions. See [Legal documents and acceptance](legal-documents.md).
@@ -57,11 +57,11 @@ What a project or the whole organization has used and what it costs, by hour or 
 
 ## Billing details
 
-Billing details are stored on the billing account. A new organization's default billing account has none. To set or change them, call `UpdateBillingAccount` in the [billing REST API](rest-api.md). Only the fields named in `updateMask` are replaced, and the account must have complete billing details afterwards.
+Billing details are stored on the billing account. `CreateOrganization` takes no billing details, so a new organization's default billing account has none. To set or change them, call `UpdateBillingAccount` in the [billing REST API](rest-api.md). Only the fields named in `updateMask` are replaced, and the account must have complete billing details afterwards.
 
-The same rules apply when you create an organization: the invoice email must be a valid email address, the country must be an EU member state given as its ISO code, and every country except `DE` needs a VAT identification number. `ListBillingCountries` lists the accepted countries and which need a VAT identification number.
+The same rules apply when you create a billing account with `CreateBillingAccount`: the invoice email must be a valid email address, the country must be an EU member state given as its ISO code, and every country except `DE` needs a VAT identification number. `ListBillingCountries` lists the accepted countries and which need a VAT identification number.
 
-To rename a billing account, call `updateBillingAccountDisplayName`. The name appears in spend limit alert emails and can't be empty.
+To rename a billing account, call `UpdateBillingAccount` with the new `displayName` and `updateMask=displayName`. This works without billing details too. The name appears in spend limit alert emails and can't be empty.
 
 ## What you can do
 
