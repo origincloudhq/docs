@@ -6,7 +6,7 @@ page_type: task
 parent: home
 nav_order: 30
 tags: [iam, roles, cli, api]
-last_reviewed: 2026-12-29
+last_reviewed: 2027-01-01
 ---
 
 # Assign and revoke roles

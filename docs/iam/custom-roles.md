@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 22
 tags: [iam, roles, api]
-last_reviewed: 2026-12-29
+last_reviewed: 2027-01-01
 ---
 
 # Manage custom roles
@@ -110,6 +110,7 @@ A role granted to you narrowed to a list of resources doesn't count. It is the s
 
 
 If you are missing any permission you add, the platform refuses the change with [`FORBIDDEN`](../platform/reference/errors.md#forbidden). The message lists each missing permission, and the role stays as it was. Only the permissions you add are checked. You can remove a permission you don't hold, or change only the display name or description, with `iam.role.update` alone.
+
 
 ## Delete and restore a custom role
 

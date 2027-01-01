@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 25
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-29
+last_reviewed: 2027-01-01
 ---
 
 # Permissions
@@ -324,7 +324,7 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 |---|---|---|
 | `network.interface.get` | View network interfaces | View a network interface's details and the security groups it is in. |
 | `network.interface.list` | List network interfaces | List a project's network interfaces. |
-| `network.interface.create` | Create network interfaces | Create network interfaces in a subnet. |
+| `network.interface.create` | Create network interfaces | Create network interfaces in a subnet, checked on that subnet. |
 | `network.interface.delete` | Delete network interfaces | Delete a network interface. |
 | `network.interface.attach` | Attach network interfaces | Attach an existing network interface to an instance, or launch one with it, beside the instance's own permission; an interface the launch creates doesn't need it. |
 | `network.interface.update` | Update network interfaces | Change a network interface's source address check and tags, and the security groups it is in. |
