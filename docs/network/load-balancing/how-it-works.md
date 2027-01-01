@@ -31,7 +31,7 @@ The zonal parts are fixed at creation, at most one per zone, all in subnets of o
 
 ## DNS name
 
-Every network load balancer has a name, its `dnsName`, such as `<network-load-balancer-id>.nlb.<region>.origincloud.zone`. Clients connect by this name, not by an address. The name answers with the address of every zone whose part has a healthy target, and leaves out a zone whose part has none. Its records have a TTL of 60 seconds, so a client that looks the name up again reaches the zones that are healthy now.
+Every network load balancer has a name, its `dnsName`, such as `<network-load-balancer-id>.nlb.<region>.origincloud.zone`. Clients connect by this name, not by an address. The name answers with the address of every zone whose part has a healthy target, and leaves out a zone whose part has none. While no part has a healthy target, it answers with the addresses of all parts: the name keeps resolving, connections time out, and clients that retry get through once a target is healthy again. So a name that resolves doesn't mean that a target is healthy; read the [state](#states) for that. Its records have a TTL of 60 seconds, so a client that looks the name up again reaches the zones that are healthy now.
 
 The name is public and answers from anywhere. To reach the network load balancer under your own domain, create an alias record set that follows it in a public hosted zone of yours; see [Aliases in DNS](../../dns/record-sets/index.md#aliases-to-a-floating-ip). A `CNAME` to `dnsName` works too.
 
@@ -140,7 +140,7 @@ A network load balancer and each of its zonal parts have a `state`:
 |---|---|
 | `PROVISIONING` | Created, and no health check has decided on a target of the part yet: there is no listener, no target, or the first checks are still running. A network load balancer is `PROVISIONING` while any of its parts is. |
 | `ACTIVE` | Serving. A part is `ACTIVE` while one of its targets is healthy; a network load balancer while all its parts are. |
-| `DEGRADED` | A part has no healthy target, so its zone is left out of the name. A network load balancer is `DEGRADED` while any of its parts is `DEGRADED` or `FAILED`. |
+| `DEGRADED` | A part has no healthy target, so its zone is left out of the name while another part has one. A network load balancer is `DEGRADED` while any of its parts is `DEGRADED` or `FAILED`. |
 | `FAILED` | Not serving. |
 
 ## Related

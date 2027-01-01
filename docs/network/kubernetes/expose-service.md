@@ -87,7 +87,7 @@ To open only one Service's NodePorts, give the rule that Service's `nodePort` va
 
    `status.loadBalancer.ingress` then lists one address per zonal part.
 
-3. Read the load balancer's DNS name, which answers with the address of every zone that has a healthy node:
+3. Read the load balancer's DNS name, which answers with the address of every zone that has a healthy node, or of every zone while none has one:
 
    ```sh
    kubectl get service web -o jsonpath='{.metadata.annotations.load-balancer\.origincloud\.eu/dns-name}'

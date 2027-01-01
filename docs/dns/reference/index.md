@@ -114,7 +114,7 @@ Paths are relative to `https://dns.origincloudapis.eu/v1beta1/`.
 | `ttl` | 30 seconds to 7 days; 300 seconds when left out. |
 | `basic.values` | The record set's own values. See [Record value formats](record-values.md). |
 | `alias.floatingIp` | The full name of the Floating IP whose address an `A` alias answers with. |
-| `alias.networkLoadBalancer` | The full name of the network load balancer whose healthy zones' addresses an `A` alias answers with, as the network load balancer's own DNS name does. Only in a public zone; the record set's TTL is then 60 seconds, whatever `ttl` says. |
+| `alias.networkLoadBalancer` | The full name of the network load balancer whose healthy zones' addresses, or all zones' while none is healthy, an `A` alias answers with, as the network load balancer's own DNS name does. Only in a public zone; the record set's TTL is then 60 seconds, whatever `ttl` says. |
 | `createTime`, `updateTime` | When the record set was created and last changed. |
 
 A record set has either `basic` or `alias`, never both, and an alias names either a `floatingIp` or a `networkLoadBalancer`.

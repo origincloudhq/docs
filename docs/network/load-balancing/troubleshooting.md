@@ -49,7 +49,7 @@ last_reviewed: 2026-12-13
 
 **Symptom:** The DNS name answers with fewer addresses than the network load balancer has parts.
 
-**Cause:** A part without a healthy target is left out of the name, and a part whose health can't be reported counts as having none.
+**Cause:** A part without a healthy target is left out of the name while another part has one, and a part whose health can't be reported counts as having none. While no part has a healthy target, the name answers with every part's address, and connections to them time out.
 
 **Resolution:** Read the network load balancer, find the part that isn't `ACTIVE`, and fix its zone's targets as above. Clients that cached the old answer move within the name's TTL, 60 seconds.
 

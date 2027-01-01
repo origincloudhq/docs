@@ -164,11 +164,11 @@ Health checks need no rule: they come from `169.254.169.254` on the instance's o
    curl -v https://<network-load-balancer-id>.nlb.<region>.origincloud.zone/
    ```
 
-   The name answers with the address of each zone that has a healthy target. The TLS certificate is the one your targets present; see [Serve TLS behind a network load balancer](tls.md).
+   The name answers with the address of each zone that has a healthy target. Until a first target is healthy, it answers with every zone's address, and connections time out. The TLS certificate is the one your targets present; see [Serve TLS behind a network load balancer](tls.md).
 
 ## Use your own domain
 
-Clients usually connect by a name of yours, such as `www.example.com`. In a public hosted zone of that domain, create an alias record set that follows the network load balancer, so it answers with the same healthy addresses:
+Clients usually connect by a name of yours, such as `www.example.com`. In a public hosted zone of that domain, create an alias record set that follows the network load balancer, so it answers with the same addresses:
 
 ```sh
 curl -sS -X POST \
