@@ -6,7 +6,7 @@ page_type: overview
 parent: home
 nav_order: 35
 tags: [networking, vpn, vpc]
-last_reviewed: 2026-12-24
+last_reviewed: 2027-01-01
 ---
 
 # Site-to-site VPN
@@ -54,7 +54,7 @@ A tunnel carries packets of up to 1400 bytes. TCP adjusts to that by itself; oth
 - [Rotate a VPN connection's key](rotate-key.md)
 - [Delete a site-to-site VPN](delete.md)
 
-The `origin` CLI has commands for site-to-site VPN: see [`origin network` commands](../reference/cli.md#create-vpn-gateway). The pages in this topic use the REST API; see [Use the REST APIs](../../platform/access/api.md).
+These pages show each step with the `origin` CLI and the REST API. For every flag, see [`origin network` commands](../reference/cli.md#create-vpn-gateway); for how to call the API, see [Use the REST APIs](../../platform/access/api.md).
 
 ## Limits and quotas
 

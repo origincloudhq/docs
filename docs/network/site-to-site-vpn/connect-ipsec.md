@@ -2,12 +2,12 @@
 id: site-to-site-vpn-connect-ipsec
 title: Connect an office over IPsec
 nav_title: Connect over IPsec
-description: Create a VPN gateway, a customer gateway and an IPsec VPN connection with the REST API, configure your device, and route a subnet's traffic through the tunnel.
+description: Create a VPN gateway, a customer gateway and an IPsec VPN connection with the CLI or the REST API, configure your device, and route a subnet's traffic through the tunnel.
 page_type: task
 parent: site-to-site-vpn
 nav_order: 30
-tags: [networking, vpn, api]
-last_reviewed: 2026-12-01
+tags: [networking, vpn, cli, api]
+last_reviewed: 2027-01-01
 ---
 
 # Connect an office over IPsec
@@ -21,7 +21,7 @@ The examples use an office network of `192.168.0.0/16`. Replace `<project-id>`, 
 - A VPC, and the subnets that should reach your office, each associated with a route table you can change. See [Create a VPC and subnets](../vpcs/create.md) and [Route tables](../internet-access/route-tables.md).
 - An office network whose prefixes don't overlap the VPC's IPv4 range.
 - A router or firewall that supports IKEv2 with a preshared key, with a public IPv4 address that doesn't change.
-- The `origin` CLI, logged in, for the access token in the examples. See [Use the CLI](../../platform/access/cli.md).
+- The `origin` CLI, logged in, with a default project, zone and region. See [Use the CLI](../../platform/access/cli.md#set-a-default-project-zone-and-region). The REST examples use it for the access token.
 - `roles/owner` on the project. See [Roles](../../iam/roles.md#rolesowner).
 - A payment method on your organization. See [Add a payment method](../../platform/billing/payment-method.md).
 
@@ -29,7 +29,13 @@ The examples use an office network of `192.168.0.0/16`. Replace `<project-id>`, 
 
 If the VPC already has a VPN gateway in the zone, you can use it and skip to the next section: one gateway serves any number of IPsec and WireGuard connections.
 
-1. Create the VPN gateway in the VPC:
+1. Create the VPN gateway in the VPC, and note its id:
+
+   ```sh
+   origin network create-vpn-gateway --vpc <vpc-id> --tag origin:name=office-vpn
+   ```
+
+   With the REST API:
 
    ```sh
    curl -sS -X POST \
@@ -42,9 +48,15 @@ If the VPC already has a VPN gateway in the zone, you can use it and skip to the
      }'
    ```
 
-   The response is an operation. Once `done` is `true`, its `response` is the gateway; note its `name`.
+   The response is an operation. Once `done` is `true`, its `response` is the gateway; its `name` ends with its id.
 
 2. Read the gateway until its `state` is `ACTIVE`:
+
+   ```sh
+   origin network get-vpn-gateway --vpn-gateway <vpn-gateway-id>
+   ```
+
+   With the REST API:
 
    ```sh
    curl -sS "https://network.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/vpnGateways/<vpn-gateway-id>" \
@@ -53,7 +65,7 @@ If the VPC already has a VPN gateway in the zone, you can use it and skip to the
 
 ## Allocate the connection's address
 
-Allocate a Floating IP in the gateway's zone, and note its `name` and `address`. It becomes the tunnel's public address, the one your device connects to:
+Allocate a Floating IP in the gateway's zone, and note its id and `address`. It becomes the tunnel's public address, the one your device connects to:
 
 ```sh
 origin network create-floating-ip --tag origin:name=office-vpn
@@ -63,7 +75,14 @@ Leave it unassociated. It stays yours if you delete the connection later, so a n
 
 ## Describe your device
 
-Create a customer gateway with your device's public IPv4 address, and note its `name`:
+Create a customer gateway with your device's public IPv4 address, and note its id:
+
+```sh
+origin network create-customer-gateway --ip-address <office-public-ip> \
+  --display-name office-router
+```
+
+With the REST API:
 
 ```sh
 curl -sS -X POST \
@@ -77,7 +96,18 @@ For IPsec, give no WireGuard public key: a connection of type `IPSEC` is refused
 
 ## Create the VPN connection
 
-1. Create the connection with your office's prefixes. Leave out `ipsecProfile` to use `MODERN`, or set it to `COMPATIBLE` if your device doesn't support `MODERN`; see [IPsec profiles](reference.md#ipsec-profiles).
+1. Create the connection with your office's prefixes. It uses the profile `MODERN`. If your device doesn't support that, add `--ipsec-profile COMPATIBLE`, or `"ipsecProfile": "COMPATIBLE"` with the REST API; see [IPsec profiles](reference.md#ipsec-profiles).
+
+   ```sh
+   origin network create-vpn-connection --type IPSEC \
+     --vpn-gateway <vpn-gateway-id> --customer-gateway <customer-gateway-id> \
+     --floating-ip <floating-ip-id> --remote-prefix 192.168.0.0/16 \
+     --tag origin:name=office
+   ```
+
+   For several prefixes, repeat `--remote-prefix`.
+
+   With the REST API:
 
    ```sh
    curl -sS -X POST \
@@ -96,18 +126,27 @@ For IPsec, give no WireGuard public key: a connection of type `IPSEC` is refused
 
    The request is refused if the Floating IP is in another zone, is associated, or is held by a NAT gateway or another VPN connection.
 
-2. Copy `response.preSharedKey` from this response and store it safely, for example in your password manager or straight in your device's configuration.
+2. Copy `preSharedKey` from the command's output, or `response.preSharedKey` from the REST response, and store it safely, for example in your password manager or straight in your device's configuration.
 
-   > **Important:** The preshared key is shown in this response only. A later read of the connection or of the operation, and a repeat of the request with the same `requestId`, don't show it. If you lose it, [rotate the key](rotate-key.md).
+   > **Important:** The preshared key is shown this once only. A later read of the connection or of the operation, and a repeat of the request with the same request id, don't show it. If you lose it, [rotate the key](rotate-key.md).
 
 ## Configure your device
 
-Configure an IKEv2 connection on your device with these values. The [reference](reference.md#ipsec-settings) lists every setting.
+Print the addresses, identities and proposals of this connection for your device:
+
+```sh
+origin network render-vpn-connection-config --vpn-connection <vpn-connection-id> \
+  --device generic-ipsec
+```
+
+The output is a list of parameters, not a file for a particular device. It has the placeholder `<PRESHARED_KEY>` where the preshared key goes. The traffic selectors it lists, your networks and the VPC's range, are for a policy-based device; see [Narrow traffic selectors](reference.md#narrow-traffic-selectors).
+
+Configure an IKEv2 connection on your device with these values, which include the settings the command doesn't print. The [reference](reference.md#ipsec-settings) lists every setting.
 
 | Setting | Value |
 |---|---|
 | Remote peer | The connection's Floating IP address |
-| Authentication | Preshared key: the `preSharedKey` from the create response |
+| Authentication | Preshared key: the `preSharedKey` shown when you created the connection |
 | Local identity (your device's IKE ID) | Its public IPv4 address, the customer gateway's `ipAddress`. Behind NAT, set it explicitly: the default, the device's own address, isn't accepted |
 | Remote identity | The connection's Floating IP address |
 | IKE version | IKEv2 |
@@ -125,6 +164,15 @@ Allow UDP 500 and UDP 4500 from the connection's Floating IP on your device's fi
 ## Route subnets through the tunnel
 
 1. Add a route for each remote prefix to the route table of each subnet that should reach your office:
+
+   ```sh
+   origin network create-route --route-table <route-table-id> \
+     --destination 192.168.0.0/16 --vpn-gateway <vpn-gateway-id>
+   ```
+
+   If the VPN gateway isn't in your default zone, give `--vpn-gateway` its full name.
+
+   With the REST API:
 
    ```sh
    curl -sS -X POST \
@@ -150,6 +198,12 @@ Allow UDP 500 and UDP 4500 from the connection's Floating IP on your device's fi
 ## Verify the connection
 
 1. Read the connection until its `tunnelState` is `UP`:
+
+   ```sh
+   origin network get-vpn-connection --vpn-connection <vpn-connection-id>
+   ```
+
+   With the REST API:
 
    ```sh
    curl -sS "https://network.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/vpnConnections/<vpn-connection-id>" \

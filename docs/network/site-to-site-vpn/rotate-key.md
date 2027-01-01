@@ -6,8 +6,8 @@ description: Replace a VPN connection's preshared key, and for WireGuard the gat
 page_type: task
 parent: site-to-site-vpn
 nav_order: 60
-tags: [networking, vpn, security, api]
-last_reviewed: 2026-12-01
+tags: [networking, vpn, security, cli, api]
+last_reviewed: 2027-01-01
 ---
 
 # Rotate a VPN connection's key
@@ -18,12 +18,19 @@ Rotating a connection's key replaces its preshared key with a newly generated on
 
 ## Before you begin
 
+- The `origin` CLI, logged in, with a default project, zone and region. See [Use the CLI](../../platform/access/cli.md#set-a-default-project-zone-and-region). The REST examples use it for the access token.
 - `roles/owner` on the project: rotating needs `network.vpn_connection.rotate_key`, which only Owner holds. See [Roles](../../iam/roles.md#rolesowner).
 - Access to your device's configuration.
 
 ## Rotate the key
 
-1. Rotate the key:
+1. Rotate the key. The CLI refuses to without `--yes`, because the old key can't be brought back:
+
+   ```sh
+   origin network rotate-vpn-connection-key --vpn-connection <vpn-connection-id> --yes
+   ```
+
+   With the REST API:
 
    ```sh
    curl -sS -X POST \
@@ -33,9 +40,9 @@ Rotating a connection's key replaces its preshared key with a newly generated on
      -d '{}'
    ```
 
-2. Copy `response.preSharedKey` from this response. On a WireGuard connection, also copy `response.wireguardPublicKey`.
+2. Copy `preSharedKey` from the command's output. On a WireGuard connection, also copy `wireguardPublicKey`. In the REST response, both are in `response`.
 
-   The new preshared key is shown in this response only, as when the connection was created. A later read of the connection or of the operation doesn't show it, and neither does a repeat of the request with the same `requestId`. If you lose it, rotate again.
+   The new preshared key is shown this once only, as when the connection was created. A later read of the connection or of the operation doesn't show it, and neither does a repeat of the request with the same request id. If you lose it, rotate again.
 
 3. Update your device:
 
@@ -43,6 +50,12 @@ Rotating a connection's key replaces its preshared key with a newly generated on
    - **WireGuard:** replace the peer's `PresharedKey` and `PublicKey`. With `wg-quick`, edit the configuration and run `sudo wg-quick down wg-office && sudo wg-quick up wg-office`.
 
 4. Read the connection until its `tunnelState` is `UP` and its `lastHandshakeTime` is after the rotation:
+
+   ```sh
+   origin network get-vpn-connection --vpn-connection <vpn-connection-id>
+   ```
+
+   With the REST API:
 
    ```sh
    curl -sS "https://network.origincloudapis.eu/v1beta1/projects/<project-id>/zones/<zone>/vpnConnections/<vpn-connection-id>" \

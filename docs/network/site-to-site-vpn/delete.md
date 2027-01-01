@@ -6,8 +6,8 @@ description: Delete a VPN connection and release its address, then the routes to
 page_type: task
 parent: site-to-site-vpn
 nav_order: 70
-tags: [networking, vpn, api]
-last_reviewed: 2026-12-01
+tags: [networking, vpn, cli, api]
+last_reviewed: 2027-01-01
 ---
 
 # Delete a site-to-site VPN
@@ -18,11 +18,20 @@ To stop only one tunnel and keep the others of the gateway, delete just its conn
 
 ## Before you begin
 
+- The `origin` CLI, logged in, with a default project, zone and region. See [Use the CLI](../../platform/access/cli.md#set-a-default-project-zone-and-region). The REST examples use it for the access token.
 - `roles/owner` on the project. See [Roles](../../iam/roles.md#rolesowner).
+
+The CLI refuses each delete without `--yes`.
 
 ## Delete the connection
 
 1. Delete the VPN connection:
+
+   ```sh
+   origin network delete-vpn-connection --vpn-connection <vpn-connection-id> --yes
+   ```
+
+   With the REST API:
 
    ```sh
    curl -sS -X DELETE \
@@ -45,11 +54,23 @@ To stop only one tunnel and keep the others of the gateway, delete just its conn
 1. Delete every route that sends traffic to the gateway, in every route table of the VPC. List a table's routes:
 
    ```sh
+   origin network list-routes --route-table <route-table-id>
+   ```
+
+   With the REST API:
+
+   ```sh
    curl -sS "https://network.origincloudapis.eu/v1beta1/projects/<project-id>/regions/<region>/routeTables/<route-table-id>/routes" \
      -H "$(origin id token --as-header --raw)"
    ```
 
    Delete each route whose `vpnGateway` is the gateway:
+
+   ```sh
+   origin network delete-route --route-table <route-table-id> --route <route-id> --yes
+   ```
+
+   With the REST API:
 
    ```sh
    curl -sS -X DELETE \
@@ -58,6 +79,12 @@ To stop only one tunnel and keep the others of the gateway, delete just its conn
    ```
 
 2. Delete the gateway once no connection and no route names it:
+
+   ```sh
+   origin network delete-vpn-gateway --vpn-gateway <vpn-gateway-id> --yes
+   ```
+
+   With the REST API:
 
    ```sh
    curl -sS -X DELETE \
@@ -70,6 +97,12 @@ To stop only one tunnel and keep the others of the gateway, delete just its conn
 ## Delete the customer gateway
 
 Delete the customer gateway once no connection names it, in any zone:
+
+```sh
+origin network delete-customer-gateway --customer-gateway <customer-gateway-id> --yes
+```
+
+With the REST API:
 
 ```sh
 curl -sS -X DELETE \
