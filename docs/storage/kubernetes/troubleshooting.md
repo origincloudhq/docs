@@ -7,7 +7,7 @@ page_type: troubleshooting
 parent: kubernetes
 nav_order: 50
 tags: [storage, kubernetes, troubleshooting, errors]
-last_reviewed: 2026-11-27
+last_reviewed: 2027-01-01
 ---
 
 # Troubleshoot the Origin CSI driver
@@ -36,8 +36,24 @@ For the logs of the node plugin on one node, pick its pod with `kubectl -n kube-
 
 **Resolution:**
 1. Read the pod's events and find the message in the sections below: [Attach refused](#attach-refused-because-the-volume-is-on-another-node), [another zone](#attach-refused-because-the-volume-is-in-another-zone), [`PERMISSION_DENIED`](#requests-refused-with-permission_denied), or [the disk doesn't show up](#the-disk-doesnt-show-up-on-the-node).
-2. Check that the node plugin runs on the pod's node: `kubectl -n kube-system get pods -l app.kubernetes.io/name=origincloud-csi-node -o wide`. A node without it can't mount the driver's volumes.
+2. Check that the node plugin runs on the pod's node: `kubectl -n kube-system get pods -l app.kubernetes.io/name=origincloud-csi-node -o wide`. A node without it can't mount the driver's volumes. If its pod is there but not ready, see [The node plugin doesn't start after its pod was replaced](#the-node-plugin-doesnt-start-after-its-pod-was-replaced).
 3. Check the attachment Kubernetes asked for: `kubectl get volumeattachment` lists each volume's node and whether it's `ATTACHED`.
+
+## The node plugin doesn't start after its pod was replaced
+
+**Symptom:** The `driver` container of an `origincloud-csi-node` pod keeps failing to start, and new pods with a volume on that node stay in `Init` or `ContainerCreating`. `kubectl -n kube-system describe pod <origincloud-csi-node-pod>` shows `error mounting ... "/dev/termination-log" ... no such file or directory`. Pods that already run keep their volumes.
+
+**Cause:** Driver v0.3.0 and earlier can leave a dead mount at `/dev/termination-log` on the node when the node plugin's pod is replaced, by an update or because the pod was deleted. The next pod's container can't start over it.
+
+**Resolution:**
+1. Upgrade the driver to v0.3.1; see [Upgrade or remove the driver](install.md#upgrade-or-remove-the-driver). It also starts on a node that has the dead mount, so there's nothing to do on the node.
+2. Check that the node plugin is ready on every node: `kubectl -n kube-system rollout status daemonset/origincloud-csi-node`.
+
+If you can't upgrade yet, run this on the affected node as root, and repeat it until it says that nothing is mounted there. The driver starts on its next attempt, but the problem can come back the next time the pod is replaced.
+
+```sh
+nsenter --target 1 --mount -- umount /dev/termination-log
+```
 
 ## Attach refused because the volume is on another node
 

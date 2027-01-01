@@ -8,7 +8,7 @@ parent: kubernetes
 nav_order: 20
 tags: [storage, kubernetes, service-accounts, iam]
 related: [kubernetes-storage-classes, kubernetes-troubleshooting]
-last_reviewed: 2026-12-29
+last_reviewed: 2027-01-01
 ---
 
 # Install the Origin CSI driver
@@ -85,7 +85,7 @@ The manifests are in the `deploy/` directory of [origincloudhq/csi-driver-origin
    apiVersion: kustomize.config.k8s.io/v1beta1
    kind: Kustomization
    resources:
-     - https://github.com/origincloudhq/csi-driver-origincloud/deploy?ref=v0.1.1
+     - https://github.com/origincloudhq/csi-driver-origincloud/deploy?ref=v0.3.1
    configMapGenerator:
      - name: origincloud-csi-controller
        namespace: kube-system
@@ -213,7 +213,11 @@ If the pod stays `Pending` or `ContainerCreating`, see [Troubleshoot the Origin 
 
 ## Upgrade or remove the driver
 
-To upgrade, change the `?ref=` in the overlay to the new release tag and apply it again. To remove the driver, delete the claims that use it first, so that their volumes are deleted, then run `kubectl delete -k origin-csi/`. Volumes left behind stay in Storage and are billed until you [delete them](../volumes/delete.md).
+To upgrade, change the `?ref=` in the overlay to the new release tag, apply it again and wait for both rollouts, as in [Install the driver](#install-the-driver).
+
+> **Important:** If you run v0.3.0 or earlier, upgrade to v0.3.1. In those versions, the node plugin can fail to start after its pod is replaced, for example because the pod was deleted. Its `driver` container then reports `error mounting ... "/dev/termination-log" ... no such file or directory`, and no new pod with a volume starts on that node. The upgrade also repairs nodes that already have the problem. See [The node plugin doesn't start after its pod was replaced](troubleshooting.md#the-node-plugin-doesnt-start-after-its-pod-was-replaced).
+
+To remove the driver, delete the claims that use it first, so that their volumes are deleted, then run `kubectl delete -k origin-csi/`. Volumes left behind stay in Storage and are billed until you [delete them](../volumes/delete.md).
 
 ## Related
 
