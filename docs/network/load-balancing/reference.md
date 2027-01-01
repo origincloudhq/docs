@@ -35,7 +35,7 @@ Every create, update and delete returns an operation, which is done once the cha
 | `scheme` | You, at create | `INTERNET_FACING` or `INTERNAL`. See [Scheme](how-it-works.md#scheme). |
 | `zonalParts` | You, at create | One part per zone, at least one, all in subnets of one VPC. Fixed once created. See [Zonal part fields](#zonal-part-fields). |
 | `vpc` | Platform | Full name of the VPC of the parts' subnets. |
-| `dnsName` | Platform | `<network-load-balancer-id>.nlb.<region>.origincloud.zone`, which answers with the address of each part that has a healthy target. Empty until published. |
+| `dnsName` | Platform | `<network-load-balancer-id>.nlb.<region>.origincloud.zone`, which answers with the address of each part that has a healthy target, or of every part while none has one. Empty until published. |
 | `state` | Platform | `PROVISIONING`, `ACTIVE`, `DEGRADED` or `FAILED`. See [States](how-it-works.md#states). |
 | `createTime`, `creator` | Platform | When and by whom it was created. |
 | `tags` | You | At most 50. The only changeable field (`updateMask=tags`). |

@@ -34,7 +34,7 @@ flowchart LR
 ## Key concepts
 
 **Network load balancer**  
-A regional resource with a zonal part in each zone you enable it in, and one DNS name that answers with the address of every zone whose part has a healthy target. See [How a network load balancer works](how-it-works.md).
+A regional resource with a zonal part in each zone you enable it in, and one DNS name that answers with the address of every zone whose part has a healthy target, or of every zone while none has one. See [How a network load balancer works](how-it-works.md).
 
 **Scheme**  
 Internet-facing, reached from the internet on a Floating IP of yours in each zone. See [Scheme](how-it-works.md#scheme).

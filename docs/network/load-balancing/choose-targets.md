@@ -118,7 +118,7 @@ To update the instances behind a network load balancer without an interruption:
 3. Remove the tag from an old instance, wait for the deregistration delay, then terminate it.
 4. Repeat for each old instance.
 
-Keep at least one healthy target in every zone of the network load balancer while you do this; a zone without one is left out of the DNS name until a target there is healthy again.
+Keep at least one healthy target in every zone of the network load balancer while you do this; a zone without one is left out of the DNS name until a target there is healthy again, and if no zone has one, the name answers with every zone's address and connections time out.
 
 To send all new connections to another set of instances at once, tag them for a second target group of the same protocol, and point the listener at it. The old group's targets aren't drained by this, so prefer the steps above for long-lived connections:
 
