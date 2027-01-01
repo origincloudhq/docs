@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 30
 tags: [quotas, reference, organizations, projects]
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-31
 ---
 
 # Limits
@@ -34,7 +34,7 @@ curl -sS https://resourcemanager.origincloudapis.eu/v1beta1/organizations/<org-i
   -H "Authorization: Bearer <access-token>"
 ```
 
-The response holds the limits (`maxInstances`, `maxVcpu`, `maxVolumeGib`, `maxVpcs`, `maxPublicIps`, `maxHostedZones`, `maxRecordSets`, `maxDatabases`, `maxDatabaseVcpu`, `maxDatabaseStorageGib`) and, in `usage`, how much the organization's projects use together (`instances`, `vcpu`, `volumeGib`, `vpcs`, `publicIps`, `hostedZones`, `recordSets`). Usage of [managed databases](#managed-databases) isn't in `usage` yet.
+The response holds the limits (`maxInstances`, `maxVcpu`, `maxVolumeGib`, `maxVpcs`, `maxPublicIps`, `maxHostedZones`, `maxRecordSets`, `maxDatabases`, `maxDatabaseVcpu`, `maxDatabaseStorageGib`) and, in `usage`, how much the organization's projects use together (`instances`, `vcpu`, `volumeGib`, `vpcs`, `publicIps`, `hostedZones`, `recordSets`, `databases`, `databaseVcpu`, `databaseStorageGib`). The two DNS figures and the three of [managed databases](#managed-databases) are left out while they can't be counted; the others are returned all the same.
 
 `GET /v1beta1/projects/<project-id>/quota` (`GetProjectQuota`) returns the same fields for one project. There, a `max*` field is left out when the project has no budget for that dimension.
 
@@ -174,7 +174,7 @@ A larger value is refused with `BAD_REQUEST`. A node pool's nodes are instances,
 | Database vCPU | `maxDatabaseVcpu` | vCPUs of all nodes, by instance type. A database with a standby counts twice | Create a database |
 | Database storage | `maxDatabaseStorageGib` | Storage of all nodes in GiB. A database with a standby counts twice | Create a database |
 
-An organization may hold 10 databases, 16 database vCPUs and 500 GiB of database storage in a region unless Origin Cloud support has raised its quota. Databases don't count against the compute and storage quotas above.
+An organization may hold 10 databases, 16 database vCPUs and 500 GiB of database storage in a region unless Origin Cloud support has raised its quota. The limits apply to each region on its own, while `usage` adds up every region. Databases don't count against the compute and storage quotas above.
 
 ## IAM
 
