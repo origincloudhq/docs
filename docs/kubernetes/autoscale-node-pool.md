@@ -7,7 +7,7 @@ page_type: task
 parent: home
 nav_order: 33
 tags: [kubernetes, instances]
-last_reviewed: 2026-12-30
+last_reviewed: 2027-01-01
 ---
 
 # Autoscale a node pool
@@ -142,7 +142,7 @@ Set `node_count` within the bounds and `scale_down_unneeded_duration` in seconds
 
 ## If the node pool doesn't scale up
 
-Ask the waiting Pod. The autoscaler writes `TriggeredScaleUp` to its events when it adds a node for it, and `NotTriggerScaleUp` with the reason when it doesn't:
+Ask the waiting Pod. The autoscaler writes `TriggeredScaleUp` to its events when it adds a node for it, and `NotTriggerScaleUp` when it doesn't, in most cases with the reason:
 
 ```sh
 kubectl describe pod <pod-name>
@@ -153,7 +153,7 @@ kubectl describe pod <pod-name>
 | The node pool is at its maximum | The event says `max node group size reached` | [Raise the maximum](#change-the-minimum-or-the-maximum). |
 | The Pod wouldn't fit on a new node either | The event names what doesn't fit, such as `Insufficient memory`, a node selector or a taint | Lower the Pod's requests, correct its node selector or tolerations, or [add a node pool](add-node-pool.md) with a larger instance type or the right labels. Part of each node is taken by the system and by DaemonSets. |
 | A quota is used up, or the zone has no capacity for the instance type | The event says `in backoff after failed scale-up`. While a launch is tried, the node pool's `stateReason` names the cause | Free some of the quota or ask Origin Cloud support for more. For missing capacity, wait, or add an autoscaled node pool of another instance type. The autoscaler tries again by itself, after 5 minutes at first and up to 30 minutes later. |
-| The node pool is being upgraded, or its upgrade is paused | The node pool has an `upgrade` | Wait, or [resolve what pauses it](upgrade-node-pools.md#resolve-a-paused-upgrade). |
+| The node pool is being upgraded, or its upgrade is paused | The event says `pod didn't trigger scale-up:` with no reason after the colon, and the node pool has an `upgrade`. If the cluster has other autoscaled node pools, the event gives only their reasons | Wait, or [resolve what pauses it](upgrade-node-pools.md#resolve-a-paused-upgrade). |
 | The Pods have no requests | They run, but slowly: nothing is `Pending` | [Set resource requests](#set-resource-requests). |
 
 A Pod that waits for something else, such as a volume, gets no node either.
