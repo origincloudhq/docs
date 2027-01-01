@@ -59,7 +59,7 @@ sequenceDiagram
 | `hostname` | The instance's hostname, from its first network interface's private IPv4 address. |
 | `loginUser` | The login user the platform created. See [Guest environment](../instances/guest-environment.md#login-user). |
 | `publicKeys` | The public key of the instance's key pair. Empty for an instance launched without one. |
-| `networkInterfaces` | Each network interface: its full `name`, its `privateIpv4` and `ipv6` addresses, and `publicIpv4`, the floating IP associated with it. `publicIpv4` is left out for an interface without one. |
+| `networkInterfaces` | Each network interface: its full `name`, its `privateIpv4` and `ipv6` addresses, and `publicIpv4`, the floating IP associated with it. `publicIpv4` and `ipv6` are left out for an interface without one. |
 
 For example, with Python, which the platform's Debian images include:
 
@@ -78,7 +78,7 @@ Tools written for EC2's metadata service can read the same facts under `/latest/
 | `/latest/meta-data/hostname` | The instance's hostname. |
 | `/latest/meta-data/local-hostname` | The same hostname. |
 | `/latest/meta-data/local-ipv4` | The first network interface's private IPv4 address. |
-| `/latest/meta-data/ipv6` | The first network interface's IPv6 address. |
+| `/latest/meta-data/ipv6` | The first network interface's IPv6 address, if it has one. |
 | `/latest/meta-data/public-ipv4` | The floating IP associated with the first network interface. `404` without one. |
 | `/latest/meta-data/placement/availability-zone` | The zone, such as `eu-central1-az1`. |
 | `/latest/meta-data/public-keys/0/openssh-key` | The public key of the instance's key pair. `404` for an instance launched without one, whose `/latest/meta-data/` listing has no `public-keys/`. |
@@ -217,7 +217,7 @@ The answer is JSON. This is the documented form, for an instance with two interf
 
 | Field | Value |
 |---|---|
-| `interfaces` | Each network interface, the primary first: its `index` in the instance, its `macAddress`, whether it is the `primary`, its `mtu`, and its IPv4 and IPv6 `addresses`, each with the subnet's `prefixLength` and `gateway`. |
+| `interfaces` | Each network interface, the primary first: its `index` in the instance, its `macAddress`, whether it is the `primary`, its `mtu`, and its `addresses`, IPv4 and, if it has one, IPv6, each with the subnet's `prefixLength` and `gateway`. |
 | `defaultRoute` | The interface that has the default route, always the primary, and its gateway for each IP version. |
 | `dns` | The interface whose subnet has the DNS resolver, always the primary, with the resolver and the search domain. |
 | `routingTables` | One for each interface, the primary included, or none for an instance with one interface. Traffic sent from one of its `sources` uses the routing table with the number `table`, by a rule with the priority `rulePriority`. A route without a `gateway` is on the interface's own link. |
