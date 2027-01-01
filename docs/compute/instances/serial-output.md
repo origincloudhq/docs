@@ -8,7 +8,7 @@ parent: instances
 nav_order: 67
 tags: [compute, instances, api, troubleshooting]
 related: [instances-user-data, instances-guest-environment, troubleshooting]
-last_reviewed: 2026-12-26
+last_reviewed: 2027-01-01
 ---
 
 # Read an instance's serial output
@@ -31,6 +31,8 @@ Everything an instance's guest writes to its first serial port, `ttyS0`, is reco
 Of each recording, the last 768 KiB to 1 MiB are kept. A boot with cloud-init usually writes much less. Older output drops out when the guest writes more.
 
 An instance that has kept running since before Origin Cloud started recording serial output has no recording until you [stop and start](stop-start.md) it.
+
+**The project's logs keep a copy.** Origin Cloud also writes the output, line by line, to the project's log group `platform`, which it creates and keeps for 7 days: up to 10 MB per instance and day, also after the instance is terminated. You can't read log groups yet, as logs aren't offered so far. Once they are, whoever may read that log group's entries can read the output there without `compute.instance.get_serial_output`. Of the predefined roles, [Observability Log Viewer and Log Admin](../../iam/roles.md) include that, and Viewer doesn't.
 
 > **Warning:** The output is whatever the guest printed. It can hold passwords, keys and tokens, for example from a script in your [user data](user-data.md) that prints its commands. That's why reading it needs a permission of its own.
 
