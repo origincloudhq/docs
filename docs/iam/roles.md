@@ -68,6 +68,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/database.node-account-user`](#rolesdatabasenode-account-user) | Database Node Account User | The database service's agent only, narrowed to a database's service account in the platform's own project: acting as it |
 | [`roles/database.endpoint-agent`](#rolesdatabaseendpoint-agent) | Database Endpoint Agent | The database service's agent only: a project's private endpoints, and creating secrets |
 | [`roles/database.admin-secret-agent`](#rolesdatabaseadmin-secret-agent) | Database Admin Secret Agent | The database service's agent only, narrowed to a database's admin secret: adding a version with a new password, without reading any |
+| [`roles/database.interface-creator-agent`](#rolesdatabaseinterface-creator-agent) | Database Interface Creator Agent | The database service's agent only, narrowed to a subnet you chose for a database: creating the database's network interface there |
 | [`roles/database.key-creator`](#rolesdatabasekey-creator) | Database Key Creator | The database service's agent only, on the platform's own project: creating KMS keys and viewing them |
 | [`roles/database.ca-signer`](#rolesdatabaseca-signer) | Database CA Signer | The database service's agent only, narrowed to the KMS keys of the certificate authority for databases: signing with them |
 | [`roles/database.verifier-sealer`](#rolesdatabaseverifier-sealer) | Database Verifier Sealer | The database service's agent only, narrowed to the KMS key that protects what databases check their administrators' passwords with: generating data keys with it and decrypting them |
@@ -757,6 +758,20 @@ It is bound only with a [list of resources](access-model.md#bindings-limited-to-
 |---|---|
 | `secretmanager.secret` | `get` |
 | `secretmanager.secret_version` | `get`, `list`, `add` |
+
+## roles/database.interface-creator-agent
+
+> **Not yet available.** Managed databases aren't offered yet, so nothing is bound this role.
+
+For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on a subnet you name for a database: it creates the database's network interface there. It can't view, change, attach or delete a network interface, or change the subnet.
+
+It is bound only with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming the subnet: a binding on a whole project or organization is refused with `BAD_REQUEST` on its `resources`. A binding of it to anyone but the database service's agent, or an invitation to it, is refused with `BAD_REQUEST`.
+
+**Scope:** named subnets.
+
+| Resource | Actions |
+|---|---|
+| `network.interface` | `create` |
 
 ## roles/database.key-creator
 
