@@ -7,7 +7,7 @@ parent: instances
 nav_order: 50
 tags: [compute, instances, images]
 related: [images, key-pairs, images-create]
-last_reviewed: 2026-12-31
+last_reviewed: 2027-01-02
 ---
 
 # Guest environment
@@ -59,7 +59,7 @@ Every interface, the primary included, has a routing table of its own, which app
 
 The platform describes this to the guest in two places that say the same: as JSON at [`/origin/v1/network`](../reference/metadata-service.md#network-configuration), and as cloud-init's `network-config`. Whether the guest is configured from it depends on the image:
 
-| Image | cloud-init | Applied at first boot | Left to configure by hand |
+| Image | cloud-init | Applied at every boot | Left to configure by hand |
 |---|---|---|---|
 | Ubuntu 22.04 and 24.04, minimal images included | 26.1 and later | Nothing: Ubuntu's package for these releases doesn't ask for `network-config` | Everything |
 | Origin Linux 13, minimal image included, and the Kubernetes node images | 25.1.4 | Addresses and MTU | The routing tables and rules, and the pinned routes |
@@ -69,7 +69,11 @@ The platform describes this to the guest in two places that say the same: as JSO
 | Your own image of another system, with cloud-init 24.3 or later | | Addresses and MTU | The routing tables and rules, and the pinned routes |
 | Your own image, with an older cloud-init | | Nothing: it doesn't ask for `network-config` | Everything |
 
-cloud-init applies the configuration once, at the instance's first boot. Configure an interface that was attached later by hand. An image that uses DHCP on every interface does so on that one too until you configure it.
+cloud-init applies the configuration at every boot, so an interface you attach to a stopped instance is configured at its next start. An image that uses DHCP on every interface does so on one that nobody has configured.
+
+An instance that last booted before the platform asked cloud-init for this applies the configuration from its second start on. Until then only its first boot did, and a restart left a further interface unconfigured. Stop and start the instance twice to repair it.
+
+[User data](user-data.md) that sets cloud-init's `updates.network.when` itself replaces the platform's setting. Include `boot-legacy` in your list, or a restart leaves a further interface unconfigured. `boot` alone isn't enough.
 
 Until its routing table is set up, a further interface answers only clients in its own subnet. To set it up, read the values from `/origin/v1/network`. The examples use:
 
@@ -194,6 +198,14 @@ sudo nmcli connection modify "$CONNECTION" \
   +ipv4.routing-rules "priority 10001 from 10.0.2.9/32 table 10001"
 sudo nmcli connection up "$CONNECTION"
 ```
+
+These commands change the files that cloud-init writes, and cloud-init writes them anew at every boot. To keep your changes, turn off its network configuration:
+
+```sh
+echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+```
+
+From then on, configure an interface you attach yourself. To have cloud-init do it again, delete the file.
 
 An instance with one network interface needs none of this. Its configuration comes over DHCP, as described above.
 

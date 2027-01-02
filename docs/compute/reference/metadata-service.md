@@ -94,7 +94,7 @@ cloud-init's NoCloud datasource reads the instance's boot configuration from `ht
 | `/nocloud/meta-data` | The instance id and hostname. |
 | `/nocloud/vendor-data` | The platform's cloud-config: the login user with your public key, time synchronization and the resolver. See [Guest environment](../instances/guest-environment.md). |
 | `/nocloud/user-data` | The instance's user data, byte for byte as its launch or its last change while stopped gave it, or empty for an instance without any. See [Configure an instance at launch with user-data](../instances/user-data.md). |
-| `/nocloud/network-config` | For an instance with several network interfaces, the [network configuration](#network-configuration) in the form cloud-init reads. Routing tables, rules and pinned routes are only in the answer to Ubuntu's cloud-init, the one that applies them. Ubuntu's package for 22.04 and 24.04 doesn't ask for this path. Empty for an instance with one interface, which cloud-init configures over DHCP. |
+| `/nocloud/network-config` | For an instance with several network interfaces, the [network configuration](#network-configuration) in the form cloud-init reads. Routing tables, rules and pinned routes are only in the answer to Ubuntu's cloud-init, the one that applies them. Ubuntu's package for 22.04 and 24.04 doesn't ask for this path. Empty for an instance with one interface, which cloud-init configures over DHCP. The vendor-data has cloud-init apply it at every boot. |
 
 ## Image configuration
 
