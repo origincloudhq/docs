@@ -6,7 +6,7 @@ page_type: reference
 parent: reference
 nav_order: 10
 tags: [reference, pricing, api]
-last_reviewed: 2026-12-28
+last_reviewed: 2027-01-02
 ---
 
 # Price list API
@@ -86,7 +86,7 @@ Fields of each entry in `prices`:
 |---|---|---|
 | `product_key` | string | What the price bills, for example `compute.gp1.core.2`. Usage and cost reports use the same key. |
 | `dimensions` | object | The parts of the product key, already split out: `instance_type` for `compute_instance`, `storage_class` for `storage_volume`, and the same two for `database_node` and `database_storage`. The field is absent when the family has no dimensions. |
-| `unit_type` | string | The unit the price is per: `seconds`, `gib_hours`, `gb`, `metric_months`, `requests`, `samples`, or `queries`. |
+| `unit_type` | string | The unit the price is per: `seconds`, `gib_hours`, `gb`, `gb_hours`, `metric_months`, `requests`, `samples`, or `queries`. |
 | `unit_count` | integer | How many units `amount` is for. `3600` `seconds` is an hourly rate; `730` `gib_hours` is a rate per GiB for 730 hours. |
 | `amount` | string | The price in euro for `unit_count` units, as a decimal string so no rounding is introduced. |
 | `valid_from` | string | RFC 3339 timestamp, in UTC, from which the price applies. |
@@ -132,6 +132,7 @@ The families appear in the following order. Traffic in `gb` is counted in decima
 | `database_node` | `database.<instance_type>` | `instance_type` | `seconds` |
 | `database_storage` | `database.storage.<storage_class>` | `storage_class` | `gib_hours` |
 | `database_backup_storage` | `database.backup_storage` | – | `gib_hours` |
+
 
 ### compute_instance
 
@@ -184,6 +185,7 @@ Each successful `observability.metrics` query, however many metrics or data poin
 Each value the platform collects for your instances, volumes, and network interfaces: one per metric and resource every 30 seconds while the instance runs. See [Metrics reference](../../observability/reference/metrics.md).
 
 A health check's history (`compute.origincloudapis.eu/health_check/healthy_seconds` and `compute.origincloudapis.eu/health_check/unhealthy_seconds`) isn't counted: it is included in the check's price under [`health_check`](#health_check), and a target-group check's in the load balancer's.
+
 
 ### dns_hosted_zone
 
