@@ -83,7 +83,7 @@ The cluster is gone, and what it left stays in your project until you delete it:
   ```
 
   See [Delete a volume](../storage/volumes/delete.md) and [Delete a snapshot](../storage/snapshots/delete.md). One without this tag, but with `csi.origincloud.eu/volume-name` or `csi.origincloud.eu/snapshot-name`, was created before clusters set it: make sure that no other cluster uses it.
-- **Load balancers, target groups and Floating IPs** are left only if Origin Cloud wasn't allowed to delete them, such as when the Kubernetes service agent's binding `roles/kubernetes.node-pool-agent` was removed from the project, or if something else still uses them, such as a load balancer of your own that forwards to the target group. The cluster's delete succeeds all the same. They carry the tag `ccm.origincloud.eu/cluster` with the cluster's id. See [Delete a network load balancer](../network/load-balancing/delete.md).
+- **Load balancers, target groups and Floating IPs** are left only if Origin Cloud wasn't allowed to delete them, such as when the Kubernetes service agent's binding `roles/kubernetes.node-pool-agent` was removed from the project, or if something else still uses them, such as a load balancer of your own that forwards to the target group, or a network interface that you associated one of the Floating IPs with. The cluster's delete succeeds all the same. They carry the tag `ccm.origincloud.eu/cluster` with the cluster's id. See [Delete a network load balancer](../network/load-balancing/delete.md).
 - **Security groups of the nodes** are left only if Origin Cloud wasn't allowed to delete them. They carry the tag `kubernetes.origincloud.eu/cluster` with the cluster's id.
 
 ## Delete only a node pool
