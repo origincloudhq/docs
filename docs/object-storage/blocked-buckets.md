@@ -6,7 +6,7 @@ page_type: concept
 parent: home
 nav_order: 30
 tags: [object-storage, buckets, security]
-last_reviewed: 2026-12-15
+last_reviewed: 2027-01-02
 ---
 
 # Blocked buckets
@@ -42,6 +42,7 @@ stateDiagram-v2
   Blocked --> Blocked: DeleteBucket refused (FAILED_PRECONDITION)
   Blocked --> [*]: operator removes it, case unresolved
 ```
+
 
 ## Getting a block lifted
 
