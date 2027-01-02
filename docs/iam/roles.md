@@ -6,7 +6,7 @@ page_type: reference
 parent: home
 nav_order: 20
 tags: [iam, roles, reference]
-last_reviewed: 2026-12-28
+last_reviewed: 2027-01-02
 ---
 
 # Built-in roles
@@ -69,6 +69,7 @@ Each section lists the role's ID, where you can assign it, and every permission 
 | [`roles/database.endpoint-agent`](#rolesdatabaseendpoint-agent) | Database Endpoint Agent | The database service's agent only: a project's private endpoints, and creating secrets |
 | [`roles/database.admin-secret-agent`](#rolesdatabaseadmin-secret-agent) | Database Admin Secret Agent | The database service's agent only, narrowed to a database's admin secret: adding a version with a new password, without reading any |
 | [`roles/database.interface-creator-agent`](#rolesdatabaseinterface-creator-agent) | Database Interface Creator Agent | The database service's agent only, narrowed to a subnet you chose for a database: creating the database's network interface there |
+| [`roles/database.interface-operator-agent`](#rolesdatabaseinterface-operator-agent) | Database Interface Operator Agent | The database service's agent only, narrowed to a database's network interface in your subnet: viewing, changing, attaching and deleting it |
 | [`roles/database.key-creator`](#rolesdatabasekey-creator) | Database Key Creator | The database service's agent only, on the platform's own project: creating KMS keys and viewing them |
 | [`roles/database.ca-signer`](#rolesdatabaseca-signer) | Database CA Signer | The database service's agent only, narrowed to the KMS keys of the certificate authority for databases: signing with them |
 | [`roles/database.verifier-sealer`](#rolesdatabaseverifier-sealer) | Database Verifier Sealer | The database service's agent only, narrowed to the KMS key that protects what databases check their administrators' passwords with: generating data keys with it and decrypting them |
@@ -772,6 +773,20 @@ It is bound only with a [list of resources](access-model.md#bindings-limited-to-
 | Resource | Actions |
 |---|---|
 | `network.interface` | `create` |
+
+## roles/database.interface-operator-agent
+
+> **Not yet available.** Managed databases aren't offered yet, so nothing is bound this role.
+
+For the database service's agent, `//iam.origincloudapis.eu/serviceAgents/database`, only, on the network interface it created for a database in your subnet: it views the interface, changes its security groups and tags, attaches it to the database's server, and deletes it with the database. It can't detach it, create another one, or reach any other network interface of yours.
+
+It is bound only with a [list of resources](access-model.md#bindings-limited-to-a-list-of-resources) naming that one network interface: a binding on a whole project or organization, or on several network interfaces, is refused with `BAD_REQUEST` on its `resources`. A binding of it to anyone but the database service's agent, or an invitation to it, is refused with `BAD_REQUEST`.
+
+**Scope:** one named network interface.
+
+| Resource | Actions |
+|---|---|
+| `network.interface` | `get`, `update`, `attach`, `delete` |
 
 ## roles/database.key-creator
 
