@@ -324,9 +324,9 @@ A permission described as reserved is in the catalog, and roles hold it, but no 
 |---|---|---|
 | `network.interface.get` | View network interfaces | View a network interface's details and the security groups it is in. |
 | `network.interface.list` | List network interfaces | List a project's network interfaces. |
-| `network.interface.create` | Create network interfaces | Create network interfaces in a subnet, checked on that subnet. |
+| `network.interface.create` | Create network interfaces | Create network interfaces in a subnet, directly or by launching an instance, checked on that subnet. |
 | `network.interface.delete` | Delete network interfaces | Delete a network interface. |
-| `network.interface.attach` | Attach network interfaces | Attach an existing network interface to an instance, or launch one with it, beside the instance's own permission; an interface the launch creates doesn't need it. |
+| `network.interface.attach` | Attach network interfaces | Attach an existing network interface to an instance, or launch one with it, beside the instance's own permission; an interface the launch creates needs the permission to create network interfaces on its subnet instead. |
 | `network.interface.update` | Update network interfaces | Change a network interface's source address check and tags, and the security groups it is in. |
 
 ### `network.internet_gateway`
