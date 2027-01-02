@@ -6,7 +6,7 @@ page_type: concept
 parent: vpcs
 nav_order: 30
 tags: [networking, vpc]
-last_reviewed: 2027-01-01
+last_reviewed: 2027-01-02
 ---
 
 # Network interfaces
@@ -58,9 +58,31 @@ An instance holds its interface through a network interface attachment, a resour
 - `attachment`: the attachment's full name, `//compute.origincloudapis.eu/projects/<project>/zones/<zone>/instances/<instance-id>/networkInterfaceAttachments/<attachment-id>`
 - `attachmentState`: the attachment's state with the prefix `ATTACHMENT_`, such as `ATTACHMENT_ATTACHED`. It can be missing for a moment while `attachment` is set.
 
+Both stay empty on [an interface a service placed](#interfaces-that-origin-cloud-services-place): only `attachmentState` is shown there.
+
 An instance has exactly one network interface, the one it's launched with. You can't attach a second one or detach it from the instance: to free the interface, terminate the instance.
 
 The states, and how to read the attachments of an instance or of a whole zone, are in the [Compute reference](../../compute/reference/index.md#network-interface-attachments).
+
+## Interfaces that Origin Cloud services place
+
+An Origin Cloud service, such as managed databases, can place a network interface in one of your subnets, for a resource of yours that you reach through it. No service does this yet. Two fields, both read-only, tell such an interface from your own:
+
+- `managedBy`: the full name of the resource the interface is there for, such as `//database.origincloudapis.eu/projects/<project>/regions/<region>/databases/<database-id>`. It's empty on every other interface.
+- `servicePorts`: the TCP ports the service answers on, such as `5432`. Nothing else gets in through the interface, whatever its security groups allow. The security groups decide who reaches these ports; with none, nobody does.
+
+The interface is in your project and takes an IPv4 address of your subnet, and an IPv6 address if the subnet's range is private. It's never reachable from the internet and doesn't count against your quota. What it's attached to belongs to the service, so its `instance` and `attachment` are empty, also while its `state` is `ATTACHED`.
+
+You can read the interface and change its security groups and tags. These are refused with `FAILED_PRECONDITION`, and the message names `managedBy`:
+
+- deleting the interface, or its subnet or VPC
+- turning its source-address check off
+- associating a Floating IP with it
+- launching an instance with it
+
+When a service places an interface, your organization's [audit log](../../iam/audit-log.md) gets a `network.interface.create` entry with the service as its actor, and your project's `platform` log group gets an entry from the source `network.managed_interface`.
+
+The API's `consent` field is for these services only: a request of yours that sets it is refused with `INVALID_ARGUMENT`, as is one that sets `managedBy` or `servicePorts`.
 
 ## Source-address check
 
